@@ -1,0 +1,16 @@
+import { chromium } from "playwright";
+const base = process.env.BASE ?? "http://localhost:3000"; const s = Date.now();
+const b = await chromium.launch();
+const watcher = await (await b.newContext()).newPage();
+await watcher.goto(base + "/activity", { waitUntil: "networkidle" });
+const actor = await (await b.newContext()).newPage();
+await actor.goto(base + "/join");
+await actor.getByLabel("Name").first().fill(`Live Check ${s}`);
+await actor.getByLabel("Email").first().fill(`live.check+${s}@example.com`);
+await actor.locator("input[type=password]").first().fill("live-check-123");
+await actor.locator('label:has-text("participant")').first().click();
+await actor.locator("form button[type=submit]").last().click(); await actor.waitForURL(/\/me/);
+const t0 = Date.now();
+await watcher.getByText(`Live Check ${s}`).first().waitFor({ timeout: 40000 });
+console.log(`watcher saw new activity without reload after ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+await b.close();

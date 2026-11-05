@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LiveRefresh } from "@/components/engagement/live-refresh";
 import { CardLink, EmptyState, LinkButton, PageHeader, Progress, Section, Stat, StatusBadge } from "@/components/ui";
 import { TaskCard } from "@/components/organise/tasks";
 import { pickArtwork } from "@/content/artworks";
@@ -22,6 +23,7 @@ export default async function OrganisePage() {
 
   return (
     <>
+      <LiveRefresh />
       <PageHeader
         eyebrow="Organise"
         title="Everything it takes, in the open"

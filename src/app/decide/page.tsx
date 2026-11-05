@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LiveRefresh } from "@/components/engagement/live-refresh";
 import type { Metadata } from "next";
 import { Card, CardLink, EmptyState, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
 import { DecideTabs, PollCard } from "@/components/decide/bits";
@@ -28,6 +29,7 @@ export default async function DecidePage() {
 
   return (
     <>
+      <LiveRefresh />
       <PageHeader
         eyebrow="Decide"
         title="Nothing is settled until we settle it together."

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LiveRefresh } from "@/components/engagement/live-refresh";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Avatar, Card, PageHeader, Progress, Section, StatusBadge } from "@/components/ui";
@@ -43,6 +44,7 @@ export default async function ProposalPage({ params }: Props) {
 
   return (
     <>
+      <LiveRefresh />
       <PageHeader
         eyebrow={`Proposal #${p.number} · ${p.category} · ${p.decisionMethod}`}
         title={p.title}

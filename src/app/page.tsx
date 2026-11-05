@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LiveRefresh } from "@/components/engagement/live-refresh";
 import { artworks, artworksByArtist, pickArtwork } from "@/content/artworks";
 import { getKeyDecisionMap, getKeyDecisions } from "@/lib/key-decisions";
 import { getPulse, getRecentActivity } from "@/lib/art-pulse";
@@ -39,6 +40,7 @@ export default async function Home() {
 
   return (
     <>
+      <LiveRefresh />
       {/* HERO */}
       <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
         <div className="absolute inset-0 -z-10">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Avatar, Badge, Card, EmptyState, LinkButton, Section } from "@/components/ui";
 import { activityForUser, getPersonByHandle, groupsForUser } from "@/lib/people";
 import { getCurrentUser } from "@/lib/session";
+import { setPlatformRoleAction } from "../../actions";
 import { formatDate, timeAgo } from "@/lib/utils";
 
 type Props = { params: Promise<{ handle: string }> };
@@ -48,6 +49,18 @@ export default async function PersonPage({ params }: Props) {
             ) : null}
           </div>
           {isMe ? <LinkButton href="/me#edit" variant="secondary" size="sm">Edit profile</LinkButton> : null}
+          {me?.platformRole === "admin" && !isMe ? (
+            <form action={setPlatformRoleAction} className="flex items-center gap-2">
+              <input type="hidden" name="userId" value={p.id} />
+              <label htmlFor="role" className="eyebrow">Platform role</label>
+              <select id="role" name="role" defaultValue={p.platformRole} className="rounded-full bg-ink-2 px-3 py-1.5 text-sm ring-1 ring-inset ring-line">
+                <option value="member">Member</option>
+                <option value="steward">Steward</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit" className="rounded-full bg-ivory/8 px-3.5 py-1.5 text-sm ring-1 ring-inset ring-line-strong hover:bg-ivory/14">Save role</button>
+            </form>
+          ) : null}
         </div>
       </header>
 

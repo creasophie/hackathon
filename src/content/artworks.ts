@@ -58,10 +58,10 @@ export const artworks: Artwork[] = [
     "width": 1024,
     "height": 720,
     "palette": [
-      "#cdeadb",
-      "#7b5442",
-      "#b68667",
-      "#cdbeac"
+      "#cde9da",
+      "#7a5342",
+      "#b68666",
+      "#cdbdab"
     ],
     "moods": [
       "future",
@@ -80,10 +80,10 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 2398,
     "palette": [
-      "#e3cfc9",
-      "#3c4b3c",
-      "#92aba8",
-      "#c8706c"
+      "#e2cfc9",
+      "#3b4b3c",
+      "#c7706c",
+      "#92aba8"
     ],
     "moods": [
       "energy",
@@ -102,10 +102,10 @@ export const artworks: Artwork[] = [
     "width": 1028,
     "height": 720,
     "palette": [
-      "#887460",
-      "#a39c93",
+      "#87735f",
+      "#a39b91",
       "#ccdad3",
-      "#534338"
+      "#524337"
     ],
     "moods": [
       "energy",
@@ -121,12 +121,12 @@ export const artworks: Artwork[] = [
     "series": "Exhibition #11",
     "src": "/art/nicolas-bets/crazy-bathroom-02-1600.webp",
     "width": 720,
-    "height": 1080,
+    "height": 1079,
     "palette": [
-      "#62685c",
-      "#95806a",
-      "#78a486",
-      "#c5bba0"
+      "#64685b",
+      "#97826b",
+      "#78a387",
+      "#c6bca1"
     ],
     "moods": [
       "future",
@@ -143,9 +143,9 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 2397,
     "palette": [
-      "#bba99f",
-      "#4f4c1d",
-      "#947a6a",
+      "#bca9a0",
+      "#504c1f",
+      "#967c6b",
       "#e3dcdb"
     ],
     "moods": [
@@ -165,10 +165,10 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 2845,
     "palette": [
-      "#070705",
-      "#9f9892",
-      "#3e5655",
-      "#e5dad4"
+      "#060604",
+      "#9d9791",
+      "#3c5251",
+      "#e5d8d3"
     ],
     "moods": [
       "ai",
@@ -186,9 +186,9 @@ export const artworks: Artwork[] = [
     "height": 1600,
     "palette": [
       "#050505",
-      "#485453",
-      "#e2dfdc",
-      "#a1938d"
+      "#495554",
+      "#e3e0dd",
+      "#a59791"
     ],
     "moods": [
       "ai",
@@ -206,12 +206,13 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 2845,
     "palette": [
-      "#d4c8c2",
-      "#040404",
-      "#7b7e78",
-      "#2d4948"
+      "#040504",
+      "#d5cac4",
+      "#304c4a",
+      "#86837d"
     ],
     "moods": [
+      "ai",
       "calm",
       "energy"
     ]
@@ -226,10 +227,10 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 2400,
     "palette": [
-      "#049896",
-      "#04423e",
-      "#9e455c",
-      "#64bec6"
+      "#049795",
+      "#03413d",
+      "#9c435a",
+      "#64bdc5"
     ],
     "moods": [
       "future",
@@ -247,10 +248,10 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 1028,
     "palette": [
-      "#d8d3c3",
-      "#a8aea7",
-      "#6f8b8e",
-      "#634e26"
+      "#d8d2c3",
+      "#a8aea6",
+      "#6f8c8e",
+      "#634f28"
     ],
     "moods": [
       "energy",
@@ -269,9 +270,9 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 1071,
     "palette": [
-      "#926454",
+      "#936454",
       "#af7b63",
-      "#bfc2af",
+      "#c0c2af",
       "#7c9c9b"
     ],
     "moods": [
@@ -292,8 +293,8 @@ export const artworks: Artwork[] = [
     "palette": [
       "#e2cbb7",
       "#632919",
-      "#c19277",
-      "#a04e3a"
+      "#c29277",
+      "#a04f3b"
     ],
     "moods": [
       "energy",
@@ -332,9 +333,9 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 2845,
     "palette": [
-      "#4b4b42",
-      "#0e0e0e",
-      "#cec3aa",
+      "#0f0f0f",
+      "#4c4b43",
+      "#cdc3aa",
       "#8b836f"
     ],
     "moods": [
@@ -352,10 +353,10 @@ export const artworks: Artwork[] = [
     "width": 1600,
     "height": 1600,
     "palette": [
-      "#090a09",
-      "#5d5c54",
-      "#bdb094",
-      "#ebebeb"
+      "#090909",
+      "#5e5d54",
+      "#bdb096",
+      "#ededed"
     ],
     "moods": [
       "ai",
@@ -374,8 +375,8 @@ export const artworks: Artwork[] = [
     "height": 2845,
     "palette": [
       "#cac0a7",
-      "#40413a",
-      "#0a0a0a",
+      "#3f3f39",
+      "#090a0a",
       "#817966"
     ],
     "moods": [

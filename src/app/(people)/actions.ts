@@ -106,3 +106,29 @@ export async function updateProfileAction(_prev: ActionState, fd: FormData): Pro
   revalidatePath(`/people/${me.handle}`);
   return { ok: true, message: "Profile saved." };
 }
+
+/** Admins appoint or revoke stewards (and other admins). Logged publicly for transparency. */
+export async function setPlatformRoleAction(fd: FormData) {
+  const me = await getCurrentUser();
+  if (!me || me.platformRole !== "admin") throw new Error("Only admins can change roles.");
+  const userId = str(fd.get("userId"));
+  const role = str(fd.get("role"));
+  if (!["member", "steward", "admin"].includes(role)) throw new Error("Unknown role.");
+  if (userId === me.id && role !== "admin") throw new Error("You cannot remove your own admin role.");
+  const [u] = await db
+    .update(users)
+    .set({ platformRole: role as "member" | "steward" | "admin" })
+    .where(eq(users.id, userId))
+    .returning({ name: users.name, handle: users.handle });
+  if (!u) return;
+  await logActivity({
+    actorId: me.id,
+    verb: "changed role of",
+    targetType: "user",
+    targetId: userId,
+    summary: `made ${u.name} ${role === "member" ? "a member" : `a${role === "admin" ? "n" : ""} ${role}`}`,
+    href: `/people/${u.handle}`,
+  });
+  revalidatePath(`/people/${u.handle}`);
+  revalidatePath("/people");
+}

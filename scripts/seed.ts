@@ -5,9 +5,19 @@
  */
 import { pool } from "./seed/db";
 import { seedCore } from "./seed/core";
+import { seedOrganise } from "./seed/organise";
+import { seedProgramme } from "./seed/programme";
+import { seedResults } from "./seed/results";
+import { seedDecide } from "./seed/decide";
+import { seedResources } from "./seed/resources";
 
 const steps: [string, () => Promise<void>][] = [
   ["core", seedCore],
+  ["resources", seedResources],
+  ["decide", seedDecide],
+  ["programme", seedProgramme],
+  ["results", seedResults],
+  ["organise", seedOrganise],
   // AGENTS: register your seed step here, e.g. ["organise", seedOrganise],
 ];
 

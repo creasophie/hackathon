@@ -1,0 +1,108 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { eq, sql } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+import type { ActionState } from "@/lib/action";
+import { hashPassword, verifyPassword } from "@/lib/password";
+import { createSession, destroySession, getCurrentUser } from "@/lib/session";
+import { logActivity } from "@/lib/activity";
+import { slugify, str } from "@/lib/utils";
+import { parseProfile, safeNext } from "@/lib/people";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function uniqueHandle(name: string) {
+  const base = slugify(name).slice(0, 40) || "member";
+  let candidate = base;
+  for (let i = 0; i < 6; i++) {
+    const [hit] = await db.select({ id: users.id }).from(users).where(eq(users.handle, candidate)).limit(1);
+    if (!hit) return candidate;
+    candidate = `${base}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+  return `${base}-${randomBytes(4).toString("hex")}`;
+}
+
+export async function registerAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const name = str(fd.get("name"));
+  const email = str(fd.get("email")).toLowerCase();
+  const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
+  const fieldErrors: Record<string, string> = {};
+  if (name.length < 2) fieldErrors.name = "Tell us your name.";
+  if (!EMAIL_RE.test(email)) fieldErrors.email = "Enter a valid email address.";
+  if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
+  const profile = parseProfile(fd);
+  if (profile.participationRoles.length === 0) fieldErrors.participationRoles = "Pick at least one way to take part.";
+  if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors };
+
+  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  if (existing) return { error: "An account with this email already exists. Sign in instead.", fieldErrors: { email: "Already registered." } };
+
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
+  const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const platformRole = n === 0 || admins.includes(email) ? "admin" : "member";
+
+  const handle = await uniqueHandle(name);
+  let userId: string;
+  try {
+    const [u] = await db
+      .insert(users)
+      .values({
+        name: name.slice(0, 120),
+        email,
+        passwordHash: await hashPassword(password),
+        handle,
+        platformRole,
+        avatarSeed: randomBytes(8).toString("hex"),
+        isPublic: fd.get("isPublic") === "on",
+        ...profile,
+      })
+      .returning({ id: users.id });
+    userId = u.id;
+  } catch (e) {
+    console.error("register failed", e);
+    return { error: "Could not create your account. Try a different email." };
+  }
+  await createSession(userId);
+  await logActivity({ actorId: userId, verb: "joined", targetType: "user", targetId: userId, summary: `joined as ${profile.participationRoles.join(", ")}`, href: `/people/${handle}` });
+  revalidatePath("/people");
+  revalidatePath("/");
+  const next = safeNext(fd.get("next"), "");
+  redirect(next || "/me?welcome=1");
+}
+
+export async function loginAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const email = str(fd.get("email")).toLowerCase();
+  const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
+  const generic = { error: "That email and password don't match an account." };
+  if (!email || !password) return generic;
+  const [u] = await db.select({ id: users.id, hash: users.passwordHash }).from(users).where(eq(users.email, email)).limit(1);
+  if (!u || !(await verifyPassword(password, u.hash))) return generic;
+  await createSession(u.id);
+  redirect(safeNext(fd.get("next"), "/me"));
+}
+
+export async function logoutAction() {
+  await destroySession();
+  redirect("/");
+}
+
+export async function updateProfileAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await getCurrentUser();
+  if (!me) return { error: "Please sign in again." };
+  const name = str(fd.get("name"));
+  if (name.length < 2) return { error: "Please fix the highlighted fields.", fieldErrors: { name: "Tell us your name." } };
+  const profile = parseProfile(fd);
+  await db
+    .update(users)
+    .set({ name: name.slice(0, 120), ...profile, isPublic: fd.get("isPublic") === "on", updatedAt: new Date() })
+    .where(eq(users.id, me.id));
+  await logActivity({ actorId: me.id, verb: "updated", targetType: "user", targetId: me.id, summary: "updated their profile", href: `/people/${me.handle}` });
+  revalidatePath("/me");
+  revalidatePath("/people");
+  revalidatePath(`/people/${me.handle}`);
+  return { ok: true, message: "Profile saved." };
+}

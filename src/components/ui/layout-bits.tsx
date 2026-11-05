@@ -28,14 +28,16 @@ export function PageHeader({
     <header className="relative isolate overflow-hidden border-b border-line">
       {art ? (
         <div className="absolute inset-0 -z-10">
-          <Image src={art} alt={artAlt} fill priority sizes="100vw" className="object-cover opacity-45" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/30" />
+          <Image src={art} alt={artAlt} fill priority sizes="100vw" className="kenburns object-cover opacity-55" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
         </div>
-      ) : null}
-      <div className="wrap pt-28 pb-10 sm:pt-36 sm:pb-14">
+      ) : (
+        <div className="absolute inset-0 -z-10 aurora" aria-hidden />
+      )}
+      <div className="wrap pt-28 pb-10 sm:pt-40 sm:pb-16">
         {eyebrow ? <p className="eyebrow mb-4">{eyebrow}</p> : null}
-        <h1 className="display max-w-4xl text-[clamp(2.6rem,7vw,5.5rem)]">{title}</h1>
+        <h1 className="display rise max-w-5xl text-[clamp(2.6rem,8vw,6.5rem)] leading-[0.92]">{title}</h1>
         {lede ? <div className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory-dim">{lede}</div> : null}
         {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}
         {children}
@@ -102,7 +104,7 @@ export function EmptyState({
 
 export function Stat({ label, value, hint, accent }: { label: string; value: ReactNode; hint?: ReactNode; accent?: string }) {
   return (
-    <div className="rounded-[var(--radius)] bg-ink-1 p-5 ring-1 ring-inset ring-line">
+    <div className="rounded-[var(--radius)] bg-gradient-to-b from-ink-2 to-ink-1 p-5 ring-1 ring-inset ring-line">
       <p className="eyebrow">{label}</p>
       <p className="display mt-2 text-5xl" style={accent ? { color: accent } : undefined}>
         {value}

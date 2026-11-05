@@ -9,7 +9,7 @@ import { BrandMark } from "./brand-mark";
 export async function SiteHeader() {
   const user = await getCurrentUser();
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/55 backdrop-blur-2xl backdrop-saturate-150">
       <div className="wrap flex h-16 items-center gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="World Peace Goes Public — home">
           <BrandMark className="size-8" />

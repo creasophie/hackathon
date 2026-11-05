@@ -4,7 +4,9 @@ import { BrandMark } from "./brand-mark";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line">
+    <footer className="relative isolate mt-24 overflow-hidden border-t border-line">
+      <div aria-hidden className="absolute inset-0 -z-10 aurora opacity-60" />
+      <p aria-hidden className="display outline-text pointer-events-none absolute -bottom-[0.18em] left-1/2 -z-10 -translate-x-1/2 whitespace-nowrap text-[18vw] leading-none opacity-[0.08]">Goes Public</p>
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="grid gap-4">
           <div className="flex items-center gap-3">

@@ -50,7 +50,7 @@ export default async function ProposalPage({ params }: Props) {
       >
         <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-ivory-dim">
           <StatusBadge status={p.status} />
-          <span>by {row.authorName ?? "unknown"}</span>
+          <span>by {row.authorName ?? "the starting set (open for change)"}</span>
           <span className="font-mono text-xs">{timeAgo(p.createdAt)}</span>
           <Link href="/decide/proposals" className="text-signal hover:underline">← All proposals</Link>
         </div>

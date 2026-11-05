@@ -392,7 +392,10 @@ export function getArtwork(slug: string | null | undefined): Artwork | undefined
 
 /** Deterministically pick an artwork for a context, preferring a mood. Never throws. */
 export function pickArtwork(key: string, mood?: string): Artwork | undefined {
-  const pool = (mood ? artworks.filter((a) => a.moods.includes(mood)) : []).concat(artworks);
+  // Exhibition promo visuals (posters, POAPs, museum screens) carry printed text: keep them for the gallery only.
+  const usable = artworks.filter((a) => !/exhibition-\d+-(poap|museum-screen|key-visual)/.test(a.slug));
+  const base = usable.length ? usable : artworks;
+  const pool = (mood ? base.filter((a) => a.moods.includes(mood)) : []).concat(base);
   if (pool.length === 0) return undefined;
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;

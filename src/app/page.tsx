@@ -2,6 +2,7 @@ import Link from "next/link";
 import { artworks, artworksByArtist, pickArtwork } from "@/content/artworks";
 import { getKeyDecisionMap, getKeyDecisions } from "@/lib/key-decisions";
 import { getPulse, getRecentActivity } from "@/lib/art-pulse";
+import { CollectiveNetwork } from "@/components/home/collective-network";
 import { ArtCredit, ArtImage } from "@/components/art/art-image";
 import { Ticker } from "@/components/home/ticker";
 import { ActivityList } from "@/components/home/activity-list";
@@ -128,6 +129,9 @@ export default async function Home() {
                 </p>
               </div>
             ) : null}
+            <div className="mt-10">
+              <CollectiveNetwork counts={pulse} />
+            </div>
           </div>
           <div className="rounded-[var(--radius)] bg-ink/80 p-5 ring-1 ring-inset ring-line backdrop-blur sm:p-6">
             <div className="mb-2 flex items-center justify-between">

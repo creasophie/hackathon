@@ -67,3 +67,12 @@ No stock photos, no doves, no globes-with-hands, no NGO clichés. Every empty st
 - Responsive from 360px. Keyboard accessible. `npm run typecheck` clean for your files.
 - Do NOT run `next build` or start another dev server while other agents work: one shared dev server runs on
   http://localhost:3000. Test your pages there (curl, or Playwright via `npx playwright`).
+
+## Running, testing, deploying
+- Node 22 (`.node-version`; Tailwind v4 needs Node ≥ 20.19). `npm run dev`, `npm run db:push`, `npm run db:seed`.
+- E2E: `node scripts/qa/e2e.mjs` (BASE=<url> to target a deployment) runs 14 signed-in workflows; then
+  `node scripts/qa/cleanup-e2e.mjs` removes the test rows. `node scripts/qa/shots.mjs <outdir> <paths…>` screenshots
+  desktop + mobile and flags horizontal overflow.
+- Art: `node scripts/process-art.mjs <betsDir> <jvdeDir>` regenerates `public/art/**` and `src/content/artworks.ts`.
+- Live: https://world-peace-goes-public-platform.vercel.app (Vercel project playground-amsterdam/world-peace-goes-public-platform, Neon Postgres).
+  Dev and production currently share one database.

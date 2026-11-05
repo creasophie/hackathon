@@ -1,26 +1,126 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   WORLD PEACE GOES PUBLIC — platform tokens
+   Continuity with the PEACE IPO concept site (ivory / ink / signal orange),
+   pushed into a dark, luminous, art-led interface.
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0b0a09;
+  --ink-1: #12100e;
+  --ink-2: #1b1815;
+  --ink-3: #26221e;
+  --line: rgba(243, 237, 226, 0.12);
+  --line-strong: rgba(243, 237, 226, 0.26);
+
+  --ivory: #f3ede2;
+  --ivory-dim: rgba(243, 237, 226, 0.68);
+  --ivory-mute: rgba(243, 237, 226, 0.46);
+
+  --signal: #ff5b1f;
+  --signal-soft: rgba(255, 91, 31, 0.14);
+  --lime: #d4f25a;
+  --lime-soft: rgba(212, 242, 90, 0.14);
+  --violet: #9d8cff;
+  --violet-soft: rgba(157, 140, 255, 0.14);
+  --cyan: #5ee0e6;
+  --cyan-soft: rgba(94, 224, 230, 0.14);
+  --burgundy: #7a1f33;
+  --danger: #ff6b6b;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --max: 1360px;
+  --gutter: clamp(1rem, 4vw, 3rem);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ivory: var(--ivory);
+  --color-ivory-dim: var(--ivory-dim);
+  --color-ivory-mute: var(--ivory-mute);
+  --color-signal: var(--signal);
+  --color-lime: var(--lime);
+  --color-violet: var(--violet);
+  --color-cyan: var(--cyan);
+  --color-burgundy: var(--burgundy);
+  --color-danger: var(--danger);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --font-display: var(--font-instrument-serif), "Iowan Old Style", serif;
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--ink);
+  color: var(--ivory);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ink);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ivory-mute);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Long-form text from users (markdown-ish plain text). */
+.prose-wpgp {
+  line-height: 1.7;
+  color: var(--ivory-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

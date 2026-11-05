@@ -1,16 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  // The platform is almost entirely live, session-aware collaborative data,
+  // so we use the classic dynamic rendering model instead of Cache Components.
+  images: {
+    formats: ["image/avif", "image/webp"],
   },
 };
 

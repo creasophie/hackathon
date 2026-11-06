@@ -4,6 +4,7 @@ import { artworks, artworksByArtist, pickArtwork } from "@/content/artworks";
 import { ArtCredit, ArtImage } from "@/components/art/art-image";
 import { Ticker } from "@/components/home/ticker";
 import { LinkButton } from "@/components/ui/button";
+import { TechStudy, type TechKind } from "@/components/art/tech-study";
 
 export const metadata: Metadata = {
   title: "Vision",
@@ -103,6 +104,31 @@ export default function VisionPage() {
         </div>
       </section>
 
+      {/* Exponential stack */}
+      <section className="wrap py-20 sm:py-28">
+        <p className="eyebrow mb-3">The exponential stack</p>
+        <h2 className="display max-w-4xl text-[clamp(2.2rem,5vw,4rem)]">
+          The same technologies that scale conflict can <em className="text-signal">scale peace.</em>
+        </h2>
+        <p className="mt-4 max-w-2xl text-ivory-dim">
+          Four generative studies, one per field the hackathon hacks on. Move your pointer through them: each responds the way its
+          technology does.
+        </p>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-[var(--radius)] bg-line ring-1 ring-line sm:grid-cols-2">
+          {STACK.map((s) => (
+            <Link key={s.kind} href={s.href} className="group bg-ink transition hover:bg-ink-1">
+              <TechStudy kind={s.kind} label={s.alt} />
+              <div className="border-t border-line p-6">
+                <p className="font-mono text-xs uppercase tracking-[0.12em]" style={{ color: s.color }}>{s.tag}</p>
+                <p className="display mt-2 text-3xl">{s.title}</p>
+                <p className="mt-2 text-sm text-ivory-dim">{s.body}</p>
+                <p className="mt-4 text-sm text-signal opacity-80 transition group-hover:opacity-100">{s.cta} →</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Who */}
       <section className="wrap py-20 sm:py-28">
         <p className="eyebrow mb-3">Who it is for</p>
@@ -182,3 +208,46 @@ export default function VisionPage() {
     </>
   );
 }
+
+const STACK: { kind: TechKind; tag: string; title: string; body: string; cta: string; href: string; color: string; alt: string }[] = [
+  {
+    kind: "ai",
+    tag: "AI & collective intelligence",
+    title: "Seeing escalation coming",
+    body: "Models that read weak signals across languages and communities, so prevention can start before violence does.",
+    cta: "Early-warning challenges",
+    href: "/programme/themes/early-warning-collective-intelligence",
+    color: "var(--violet)",
+    alt: "Generative neural lattice whose activations ripple toward the pointer",
+  },
+  {
+    kind: "chain",
+    tag: "Blockchain & verification",
+    title: "Commitments you can check",
+    body: "Tamper-evident records for ceasefires, aid and outcome payments, the trust infrastructure a peace economy needs.",
+    cta: "Trust infrastructure",
+    href: "/programme/themes/trust-infrastructure",
+    color: "var(--signal)",
+    alt: "Generative chain of blocks being appended and linked",
+  },
+  {
+    kind: "bio",
+    tag: "Biotech & health",
+    title: "Resilience as infrastructure",
+    body: "Health, food and water security remove the pressures that conflicts grow from. Prevention is also biology.",
+    cta: "Propose a theme",
+    href: "/programme/themes",
+    color: "var(--lime)",
+    alt: "Generative double helix whose twist follows the pointer",
+  },
+  {
+    kind: "robotics",
+    tag: "Robotics & hardware",
+    title: "Machines that rebuild",
+    body: "Demining, reconstruction and logistics: hardware that reaches where people can't safely go.",
+    cta: "Submit a challenge",
+    href: "/programme/challenges",
+    color: "var(--cyan)",
+    alt: "Generative robotic arm reaching for the pointer using inverse kinematics",
+  },
+];

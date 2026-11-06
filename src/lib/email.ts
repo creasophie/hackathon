@@ -8,7 +8,7 @@ import { emailTokens } from "@/db/schema";
 /** Email features (verification banner, password reset) only show once Resend is configured. */
 export const emailEnabled = () => Boolean(process.env.RESEND_API_KEY);
 
-const FROM = process.env.EMAIL_FROM ?? "World Peace Goes Public <noreply@fundtogether.app>";
+const FROM = process.env.EMAIL_FROM ?? "World Peace Goes Public <noreply@notifications.fundtogether.app>";
 
 /** Send a transactional email through the Resend HTTP API. Returns false (and logs) on failure. */
 export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<boolean> {

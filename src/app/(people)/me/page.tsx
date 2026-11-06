@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { emailEnabled } from "@/lib/email";
 import Link from "next/link";
 import { Avatar, Badge, Card, EmptyState, LinkButton, Section, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/ui/form";
@@ -47,7 +48,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <p role="status" className="rounded-[var(--radius-sm)] bg-lime/10 px-4 py-3 text-sm text-lime ring-1 ring-inset ring-lime/30">Your password has been changed.</p>
         </div>
       ) : null}
-      {!me.emailVerifiedAt ? (
+      {!me.emailVerifiedAt && emailEnabled() ? (
         <div className="wrap pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] bg-signal/10 px-4 py-3 ring-1 ring-inset ring-signal/30">
             <p className="text-sm text-ivory">Confirm your email: we sent a link to <strong>{me.email}</strong>.</p>

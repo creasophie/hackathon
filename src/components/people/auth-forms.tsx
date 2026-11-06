@@ -42,7 +42,7 @@ export function JoinForm({ next }: { next?: string }) {
   );
 }
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, canReset = false }: { next?: string; canReset?: boolean }) {
   const [state, action] = useActionState(loginAction, initialActionState);
   return (
     <form action={action} className="grid gap-5">
@@ -58,8 +58,12 @@ export function LoginForm({ next }: { next?: string }) {
         <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
         <p className="text-sm text-ivory-mute">
           New here? <Link href={next ? `/join?next=${encodeURIComponent(next)}` : "/join"} className="text-signal underline">Join</Link>
-          {" · "}
-          <Link href="/forgot" className="text-signal underline">Forgot password?</Link>
+          {canReset ? (
+            <>
+              {" · "}
+              <Link href="/forgot" className="text-signal underline">Forgot password?</Link>
+            </>
+          ) : null}
         </p>
       </div>
     </form>

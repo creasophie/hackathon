@@ -24,7 +24,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
         <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-ivory-mute">
           {doc.workstream ? <Link href={`/organise/${doc.workstream.slug}`} className="hover:text-ivory">{doc.workstream.title}</Link> : null}
           <span>updated {timeAgo(doc.updatedAt)}{doc.editorName ? ` by ${doc.editorName}` : ""}</span>
-          <span>{doc.revisions.length} revisions</span>
+          <span>{doc.revisions.length} {doc.revisions.length === 1 ? "revision" : "revisions"}</span>
         </div>
       </PageHeader>
       <div className="wrap grid gap-10 py-12 lg:grid-cols-[2fr_1fr]">

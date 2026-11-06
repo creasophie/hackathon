@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { docExcerpt } from "@/components/organise/doc-body";
 import { Badge, Card, EmptyState, PageHeader, Section } from "@/components/ui";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { ActionForm } from "@/components/organise/action-form";
@@ -23,7 +24,7 @@ export default async function DocsPage() {
                 <Link href={`/docs/${d.slug}`} className="grid gap-1 rounded-[var(--radius)] bg-ink-1 p-5 ring-1 ring-inset ring-line transition hover:bg-ink-2 sm:flex sm:items-center sm:justify-between">
                   <div>
                     <p className="display text-2xl">{d.title}</p>
-                    <p className="line-clamp-1 text-sm text-ivory-dim">{d.body.slice(0, 160)}</p>
+                    <p className="line-clamp-1 text-sm text-ivory-dim">{docExcerpt(d.body)}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-ivory-mute">
                     <Badge tone="cyan">{humanize(d.kind)}</Badge>

@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const base = process.env.BASE; const s = Date.now();
+const b = await chromium.launch(); const p = await (await b.newContext()).newPage();
+await p.goto(base + "/join");
+await p.getByLabel("Name").first().fill("Resend Check"); await p.getByLabel("Email").first().fill(`delivered+wpgp${s}@resend.dev`);
+await p.locator("input[type=password]").first().fill("resend-check-123");
+await p.locator('label:has-text("participant")').first().click();
+await p.locator("form button[type=submit]").last().click(); await p.waitForURL(/\/me/);
+console.log("banner:", await p.getByText("Confirm your email").count() > 0);
+await p.getByRole("button", { name: "Resend confirmation email" }).click();
+await p.getByText(/Sent\.|couldn't send/).first().waitFor({ timeout: 20000 });
+console.log("resend result:", (await p.getByText(/Sent\.|couldn't send/).first().textContent()).trim());
+await p.goto(base + "/forgot"); await p.getByLabel("Email").fill(`delivered+wpgp${s}@resend.dev`);
+await p.getByRole("button", { name: "Send reset link" }).click();
+await p.getByText("If an account exists").first().waitFor({ timeout: 20000 });
+console.log("forgot: ok");
+await b.close();

@@ -1,0 +1,95 @@
+import "server-only";
+import { createHash, randomBytes } from "node:crypto";
+import { headers } from "next/headers";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { db } from "@/db";
+import { emailTokens } from "@/db/schema";
+
+const FROM = process.env.EMAIL_FROM ?? "World Peace Goes Public <noreply@fundtogether.app>";
+
+/** Send a transactional email through the Resend HTTP API. Returns false (and logs) on failure. */
+export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    console.error("sendEmail: RESEND_API_KEY is not set");
+    return false;
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, text }),
+    });
+    if (!res.ok) console.error("sendEmail failed", res.status, await res.text());
+    return res.ok;
+  } catch (e) {
+    console.error("sendEmail error", e);
+    return false;
+  }
+}
+
+export async function appUrl() {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+const sha = (t: string) => createHash("sha256").update(t).digest("hex");
+
+/** Create a one-time token; only its hash is stored. */
+export async function issueToken(userId: string, purpose: "verify" | "reset") {
+  const token = randomBytes(32).toString("base64url");
+  const ttl = purpose === "reset" ? 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+  await db.insert(emailTokens).values({ userId, purpose, tokenHash: sha(token), expiresAt: new Date(Date.now() + ttl) });
+  return token;
+}
+
+/** Validate and consume a token. Returns the userId or null. */
+export async function consumeToken(token: string, purpose: "verify" | "reset") {
+  const [row] = await db
+    .update(emailTokens)
+    .set({ usedAt: new Date() })
+    .where(
+      and(
+        eq(emailTokens.tokenHash, sha(token)),
+        eq(emailTokens.purpose, purpose),
+        isNull(emailTokens.usedAt),
+        gt(emailTokens.expiresAt, new Date()),
+      ),
+    )
+    .returning({ userId: emailTokens.userId });
+  return row?.userId ?? null;
+}
+
+function layout(title: string, body: string, cta: { href: string; label: string }) {
+  return `<!doctype html><html><body style="margin:0;background:#0B0A09;color:#F3EDE2;font-family:Helvetica,Arial,sans-serif">
+<div style="max-width:520px;margin:0 auto;padding:40px 24px">
+<p style="font:12px monospace;letter-spacing:.14em;text-transform:uppercase;color:#8a8278">World Peace Goes Public</p>
+<h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:16px 0">${title}</h1>
+<p style="font-size:16px;line-height:1.6;color:#cfc8bd">${body}</p>
+<p style="margin:28px 0"><a href="${cta.href}" style="background:#FF5B1F;color:#0B0A09;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">${cta.label}</a></p>
+<p style="font-size:12px;color:#8a8278">Or paste this link into your browser:<br>${cta.href}</p>
+</div></body></html>`;
+}
+
+export async function sendVerificationEmail(user: { id: string; email: string; name: string }) {
+  const link = `${await appUrl()}/verify?token=${await issueToken(user.id, "verify")}`;
+  return sendEmail(
+    user.email,
+    "Confirm your email · World Peace Goes Public",
+    layout(`Welcome, ${user.name.split(" ")[0]}.`, "Confirm your email address so the community knows you're real, and so you can recover your account.", { href: link, label: "Confirm email" }),
+    `Welcome to World Peace Goes Public. Confirm your email: ${link}`,
+  );
+}
+
+export async function sendResetEmail(user: { id: string; email: string }) {
+  const link = `${await appUrl()}/reset?token=${await issueToken(user.id, "reset")}`;
+  return sendEmail(
+    user.email,
+    "Reset your password · World Peace Goes Public",
+    layout("Reset your password", "Someone (hopefully you) asked to reset the password for this account. The link is valid for one hour. If it wasn't you, ignore this email.", { href: link, label: "Choose a new password" }),
+    `Reset your password (valid 1 hour): ${link}`,
+  );
+}

@@ -12,6 +12,7 @@ import { createSession, destroySession, getCurrentUser } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import { slugify, str } from "@/lib/utils";
 import { parseProfile, safeNext } from "@/lib/people";
+import { consumeToken, sendResetEmail, sendVerificationEmail } from "@/lib/email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -67,6 +68,7 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
     return { error: "Could not create your account. Try a different email." };
   }
   await createSession(userId);
+  await sendVerificationEmail({ id: userId, email, name });
   await logActivity({ actorId: userId, verb: "joined", targetType: "user", targetId: userId, summary: `joined as ${profile.participationRoles.join(", ")}`, href: `/people/${handle}` });
   revalidatePath("/people");
   revalidatePath("/");
@@ -131,4 +133,39 @@ export async function setPlatformRoleAction(fd: FormData) {
   });
   revalidatePath(`/people/${u.handle}`);
   revalidatePath("/people");
+}
+
+/** Resend the verification email to the signed-in user. */
+export async function resendVerificationAction(_prev: ActionState, _fd: FormData): Promise<ActionState> {
+  const me = await getCurrentUser();
+  if (!me) return { error: "Sign in first." };
+  if (me.emailVerifiedAt) return { ok: true, message: "Your email is already confirmed." };
+  const sent = await sendVerificationEmail(me);
+  return sent ? { ok: true, message: `Sent. Check ${me.email}.` } : { error: "We couldn't send the email right now. Try again later." };
+}
+
+/** Always answers the same way, so it can't be used to discover which emails have accounts. */
+export async function forgotPasswordAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const email = str(fd.get("email")).toLowerCase();
+  if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", fieldErrors: { email: "Enter a valid email address." } };
+  const [u] = await db.select({ id: users.id, email: users.email }).from(users).where(eq(users.email, email)).limit(1);
+  if (u) await sendResetEmail(u);
+  return { ok: true, message: "If an account exists for that address, a reset link is on its way. It is valid for one hour." };
+}
+
+export async function resetPasswordAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const token = str(fd.get("token"));
+  const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
+  if (password.length < 8) return { error: "Use at least 8 characters.", fieldErrors: { password: "Use at least 8 characters." } };
+  const userId = await consumeToken(token, "reset");
+  if (!userId) return { error: "This reset link is invalid or has expired. Request a new one." };
+  // A working reset link proves control of the inbox, so the email counts as verified too.
+  const [u] = await db
+    .update(users)
+    .set({ passwordHash: await hashPassword(password), emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())` })
+    .where(eq(users.id, userId))
+    .returning({ id: users.id });
+  if (!u) return { error: "Account not found." };
+  await createSession(u.id);
+  redirect("/me?reset=1");
 }

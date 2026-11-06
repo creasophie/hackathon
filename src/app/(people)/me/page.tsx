@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar, Badge, Card, EmptyState, LinkButton, Section, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/ui/form";
-import { ProfileForm } from "@/components/people/auth-forms";
+import { ProfileForm, ResendVerification } from "@/components/people/auth-forms";
 import { requireUser } from "@/lib/session";
 import { groupsForUser, proposalsByUser, tasksForUser } from "@/lib/people";
 import { formatDate, humanize } from "@/lib/utils";
@@ -18,9 +18,9 @@ const NEXT_STEPS = [
   { href: "/resources/contribute", label: "Offer a resource", body: "Expertise, space, funding, equipment." },
 ];
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+export default async function MePage({ searchParams }: { searchParams: Promise<{ welcome?: string; reset?: string }> }) {
   const me = await requireUser("/me");
-  const { welcome } = await searchParams;
+  const { welcome, reset } = await searchParams;
   const [myGroups, myTasks, myProposals] = await Promise.all([groupsForUser(me.id), tasksForUser(me.id), proposalsByUser(me.id)]);
 
   return (
@@ -41,6 +41,20 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </div>
         </div>
       </header>
+
+      {reset ? (
+        <div className="wrap pt-6">
+          <p role="status" className="rounded-[var(--radius-sm)] bg-lime/10 px-4 py-3 text-sm text-lime ring-1 ring-inset ring-lime/30">Your password has been changed.</p>
+        </div>
+      ) : null}
+      {!me.emailVerifiedAt ? (
+        <div className="wrap pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] bg-signal/10 px-4 py-3 ring-1 ring-inset ring-signal/30">
+            <p className="text-sm text-ivory">Confirm your email: we sent a link to <strong>{me.email}</strong>.</p>
+            <ResendVerification />
+          </div>
+        </div>
+      ) : null}
 
       {welcome ? (
         <Section eyebrow="Welcome aboard" title="You're in. Here's where to start.">

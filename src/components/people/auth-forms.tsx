@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Field, FormMessage, Input, SubmitButton } from "@/components/ui/form";
 import { initialActionState } from "@/lib/action";
-import { loginAction, registerAction, updateProfileAction } from "@/app/(people)/actions";
+import { forgotPasswordAction, loginAction, registerAction, resendVerificationAction, resetPasswordAction, updateProfileAction } from "@/app/(people)/actions";
 import { ProfileFields, type ProfileDefaults } from "./profile-fields";
 
 export function JoinForm({ next }: { next?: string }) {
@@ -58,6 +58,8 @@ export function LoginForm({ next }: { next?: string }) {
         <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
         <p className="text-sm text-ivory-mute">
           New here? <Link href={next ? `/join?next=${encodeURIComponent(next)}` : "/join"} className="text-signal underline">Join</Link>
+          {" · "}
+          <Link href="/forgot" className="text-signal underline">Forgot password?</Link>
         </p>
       </div>
     </form>
@@ -77,6 +79,48 @@ export function ProfileForm({ name, d }: { name: string; d: ProfileDefaults }) {
       <div>
         <SubmitButton>Save profile</SubmitButton>
       </div>
+    </form>
+  );
+}
+
+export function ForgotForm() {
+  const [state, action] = useActionState(forgotPasswordAction, initialActionState);
+  if (state.ok) return <FormMessage state={state} />;
+  return (
+    <form action={action} className="grid gap-5">
+      <Field label="Email" htmlFor="email" error={state.fieldErrors?.email}>
+        <Input id="email" name="email" type="email" required autoComplete="email" />
+      </Field>
+      <FormMessage state={state} />
+      <div>
+        <SubmitButton pendingLabel="Sending…">Send reset link</SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+export function ResetForm({ token }: { token: string }) {
+  const [state, action] = useActionState(resetPasswordAction, initialActionState);
+  return (
+    <form action={action} className="grid gap-5">
+      <input type="hidden" name="token" value={token} />
+      <Field label="New password" htmlFor="password" hint="At least 8 characters." error={state.fieldErrors?.password}>
+        <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
+      </Field>
+      <FormMessage state={state} />
+      <div>
+        <SubmitButton pendingLabel="Saving…">Set new password</SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+export function ResendVerification() {
+  const [state, action] = useActionState(resendVerificationAction, initialActionState);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <SubmitButton size="sm" variant="secondary" pendingLabel="Sending…">Resend confirmation email</SubmitButton>
+      <FormMessage state={state} />
     </form>
   );
 }

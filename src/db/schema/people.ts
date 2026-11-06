@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 
 /** Platform-wide permission level. Stewards can move items through formal states (decide, schedule, confirm). */
@@ -62,6 +62,7 @@ export const users = pgTable(
     avatarSeed: text("avatar_seed").notNull(),
     isPublic: boolean("is_public").notNull().default(true),
     lookingForTeam: boolean("looking_for_team").notNull().default(false),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -85,4 +86,21 @@ export const activity = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("activity_created_idx").on(t.createdAt)],
+);
+
+/** One-time tokens for email verification and password reset. Only a SHA-256 of the token is stored. */
+export const emailTokens = pgTable(
+  "email_tokens",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: text("purpose").$type<"verify" | "reset">().notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("email_tokens_hash_idx").on(t.tokenHash)],
 );

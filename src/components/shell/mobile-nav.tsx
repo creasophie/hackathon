@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { BACKSTAGE, NAV } from "./nav-config";
 
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
@@ -22,7 +23,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   }, [open]);
 
   return (
-    <div className="xl:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -36,8 +37,9 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
           <span className={`absolute bottom-0 left-0 h-px w-4 bg-ivory transition ${open ? "-translate-y-1.5 -rotate-45" : ""}`} />
         </span>
       </button>
-      {open ? (
-        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-ink px-[var(--gutter)] py-8">
+      {/* Portalled to <body>: the header's backdrop-filter would otherwise make it the containing block of this fixed panel. */}
+      {open ? createPortal(
+        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 top-16 z-[55] overflow-y-auto bg-ink px-[var(--gutter)] py-8">
           <nav aria-label="Mobile" className="grid gap-1">
             {NAV.map((item) => (
               <Link key={item.href} href={item.href} className="display border-b border-line py-3 text-3xl">
@@ -61,7 +63,8 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
               ))}
             </div>
           </nav>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

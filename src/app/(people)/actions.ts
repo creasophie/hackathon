@@ -147,7 +147,7 @@ export async function clearLegacyProfileAction() {
 /** Organisers (stewards and admins) invite people. The link is shown once; email is sent when configured. */
 export async function createInvitationAction(_prev: ActionState, fd: FormData): Promise<ActionState & { link?: string; emailed?: boolean }> {
   const me = await getCurrentUser();
-  if (!isSteward(me)) return { error: "Only organisers can invite people." };
+  if (!isSteward(me)) return { error: "Only stewards can invite people." };
   const email = optStr(fd.get("email"))?.toLowerCase() ?? null;
   if (email && !EMAIL_RE.test(email)) return { error: "Please fix the highlighted fields.", fieldErrors: { email: "Enter a valid email address, or leave it empty." } };
   const maxUses = Math.min(Math.max(optInt(fd.get("maxUses")) ?? 1, 1), 100);
@@ -170,7 +170,7 @@ export async function createInvitationAction(_prev: ActionState, fd: FormData): 
 
 export async function revokeInvitationAction(fd: FormData) {
   const me = await getCurrentUser();
-  if (!isSteward(me)) throw new Error("Only organisers can revoke invitations.");
+  if (!isSteward(me)) throw new Error("Only stewards can revoke invitations.");
   const id = str(fd.get("id"));
   await db.update(invitations).set({ revokedAt: new Date() }).where(and(eq(invitations.id, id), isNull(invitations.revokedAt)));
   revalidatePath("/people/invite");

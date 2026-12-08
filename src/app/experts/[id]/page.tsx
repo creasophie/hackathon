@@ -136,7 +136,7 @@ export default async function ExpertPage({ params }: Props) {
             ) : null}
             {isSteward(user) ? (
               <Card>
-                <p className="eyebrow mb-3">Organisers · status</p>
+                <p className="eyebrow mb-3">Stewards · status</p>
                 <div className="flex flex-wrap gap-2">
                   <Badge tone="violet">{humanize(s.status)}</Badge>
                   {SPEAKER_STATUSES.filter((x) => x !== s.status).map((x) => (

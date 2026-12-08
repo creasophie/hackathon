@@ -176,7 +176,7 @@ export default async function ThemePage({ params }: Props) {
             </Card>
             {steward ? (
               <Card>
-                <p className="eyebrow mb-3">Organiser review</p>
+                <p className="eyebrow mb-3">Steward review</p>
                 <CurateThemeForm theme={theme} parents={mainThemes} />
               </Card>
             ) : (

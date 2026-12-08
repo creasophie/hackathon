@@ -12,7 +12,7 @@ import { str } from "@/lib/utils";
 
 export async function saveContent(_p: ActionState, fd: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!isSteward(user)) return { error: "Only organisers can edit this text." };
+  if (!isSteward(user)) return { error: "Only stewards can edit this text." };
   const key = str(fd.get("key")) as ContentKey;
   if (!CONTENT_KEYS.includes(key)) return { error: "Unknown text block." };
   const title = str(fd.get("title")).slice(0, 160);

@@ -24,7 +24,7 @@ The organising tools (tasks, decisions, docs) still live here, behind the scenes
   Always check auth inside the action itself, never only in the UI.
 
 ## Permissions
-In the interface "steward" is called **organiser** (the platform role values stay `member | steward | admin`).
+Platform roles are `member | steward | admin` and are shown as such. Do not confuse them with the participation role "organiser" (how someone takes part, chosen by the person; it grants no rights).
 - Visitors: read everything public.
 - Members (signed in): create & edit their own items, comment, upvote, vote, take positions, join groups, claim tasks, offer contributions.
 - Stewards / admins (`users.platform_role`): move items through formal states (decide proposals, confirm venue, schedule sessions,

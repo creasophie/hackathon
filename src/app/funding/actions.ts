@@ -71,7 +71,7 @@ export async function addVenue(_: ActionState, fd: FormData): Promise<ActionStat
 /** Organisers keep the venue details current (address, capacity, practical notes…) and mark the preferred one. */
 export async function updateVenue(_: ActionState, fd: FormData): Promise<ActionState> {
   const u = await steward();
-  if (!u) return { error: "Only organisers can edit venue details." };
+  if (!u) return { error: "Only stewards can edit venue details." };
   const id = str(fd.get("id"));
   const name = str(fd.get("name"));
   const city = str(fd.get("city"));
@@ -105,7 +105,7 @@ export async function updateVenue(_: ActionState, fd: FormData): Promise<ActionS
 
 export async function setVenueStatus(fd: FormData) {
   const u = await steward();
-  if (!u) throw new Error("Only organisers can change venue status.");
+  if (!u) throw new Error("Only stewards can change venue status.");
   const id = str(fd.get("id"));
   const status = oneOf(VENUE_STATUSES, str(fd.get("status")));
   if (!id || !status) return;
@@ -181,7 +181,7 @@ export async function addPartner(_: ActionState, fd: FormData): Promise<ActionSt
 
 export async function setPartnerStatus(fd: FormData) {
   const u = await steward();
-  if (!u) throw new Error("Only organisers can move partners.");
+  if (!u) throw new Error("Only stewards can move partners.");
   const id = str(fd.get("id"));
   const status = oneOf(PARTNER_STATUSES, str(fd.get("status")));
   if (!id || !status) return;
@@ -194,7 +194,7 @@ export async function setPartnerStatus(fd: FormData) {
 
 export async function saveBudgetLine(_: ActionState, fd: FormData): Promise<ActionState> {
   const u = await steward();
-  if (!u) return { error: "Only organisers can edit the budget." };
+  if (!u) return { error: "Only stewards can edit the budget." };
   const id = optStr(fd.get("id"));
   const kind = oneOf(BUDGET_KINDS, str(fd.get("kind")));
   const status = oneOf(BUDGET_STATUSES, str(fd.get("status"))) ?? "estimate";
@@ -218,7 +218,7 @@ export async function saveBudgetLine(_: ActionState, fd: FormData): Promise<Acti
 
 export async function deleteBudgetLine(fd: FormData) {
   const u = await steward();
-  if (!u) throw new Error("Only organisers can edit the budget.");
+  if (!u) throw new Error("Only stewards can edit the budget.");
   const id = str(fd.get("id"));
   const [row] = await db.delete(budgetLines).where(eq(budgetLines.id, id)).returning({ title: budgetLines.title });
   if (row) await logActivity({ actorId: u.id, verb: "removed", targetType: "budget", targetId: id, summary: `removed budget line “${row.title}”`, href: "/funding/budget" });
@@ -245,7 +245,7 @@ export async function offerContribution(_: ActionState, fd: FormData): Promise<A
 
 export async function setContributionStatus(fd: FormData) {
   const u = await steward();
-  if (!u) throw new Error("Only organisers can do this.");
+  if (!u) throw new Error("Only stewards can do this.");
   const id = str(fd.get("id"));
   const status = oneOf(CONTRIBUTION_STATUSES, str(fd.get("status")));
   if (!id || !status) return;
@@ -278,7 +278,7 @@ export async function proposeBounty(_: ActionState, fd: FormData): Promise<Actio
 
 export async function setBountyStatus(fd: FormData) {
   const u = await steward();
-  if (!u) throw new Error("Only organisers can do this.");
+  if (!u) throw new Error("Only stewards can do this.");
   const id = str(fd.get("id"));
   const status = oneOf(BOUNTY_STATUSES, str(fd.get("status")));
   if (!id || !status) return;

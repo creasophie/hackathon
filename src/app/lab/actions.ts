@@ -58,7 +58,7 @@ export async function createConversation(_p: ActionState, fd: FormData): Promise
 
 export async function updateTranscript(_p: ActionState, fd: FormData): Promise<ActionState> {
   const { row, ok } = await editable(str(fd.get("id")));
-  if (!row || !ok) return { error: "Only the group (or an organiser) can edit this conversation." };
+  if (!row || !ok) return { error: "Only the group (or a steward) can edit this conversation." };
   const transcript = str(fd.get("transcript"));
   if (transcript.length > MAX_TRANSCRIPT) return { error: "This transcript is very long; split it into parts." };
   await db
@@ -94,7 +94,7 @@ async function storeReply(conversationId: string, userId: string, reply: LabRepl
 
 export async function generateWithAI(_p: ActionState, fd: FormData): Promise<ActionState> {
   const { user, row, ok } = await editable(str(fd.get("id")));
-  if (!row || !ok || !user) return { error: "Only the group (or an organiser) can run the AI on this conversation." };
+  if (!row || !ok || !user) return { error: "Only the group (or a steward) can run the AI on this conversation." };
   if (row.c.transcript.trim().length < 200) return { error: "Add the transcript first (at least a few paragraphs)." };
   const assistant = getLabAssistant();
   if (!assistant) return { error: "No AI is connected to the platform. Use “Use your own AI” instead." };
@@ -112,7 +112,7 @@ export async function generateWithAI(_p: ActionState, fd: FormData): Promise<Act
 
 export async function importReply(_p: ActionState, fd: FormData): Promise<ActionState> {
   const { user, row, ok } = await editable(str(fd.get("id")));
-  if (!row || !ok || !user) return { error: "Only the group (or an organiser) can edit this conversation." };
+  if (!row || !ok || !user) return { error: "Only the group (or a steward) can edit this conversation." };
   const reply = parsePastedReply(str(fd.get("reply")));
   if (!reply) return { error: "That doesn't look like the JSON answer the prompt asks for. Paste the AI's full reply." };
   await storeReply(row.c.id, user.id, reply, "manual", optStr(fd.get("model"))?.slice(0, 80) ?? "own AI");
@@ -124,7 +124,7 @@ export async function importReply(_p: ActionState, fd: FormData): Promise<Action
 /** Participants correct and refine the summary. Once edited by people it is no longer marked as AI output. */
 export async function updateSummary(_p: ActionState, fd: FormData): Promise<ActionState> {
   const { row, ok } = await editable(str(fd.get("id")));
-  if (!row || !ok) return { error: "Only the group (or an organiser) can edit this conversation." };
+  if (!row || !ok) return { error: "Only the group (or a steward) can edit this conversation." };
   const insights: Insights = {
     insights: parseLines(fd.get("insights")),
     challenges: parseLines(fd.get("challenges")),
@@ -142,7 +142,7 @@ function parseLines(v: FormDataEntryValue | null) {
 
 export async function addDirection(_p: ActionState, fd: FormData): Promise<ActionState> {
   const { user, row, ok } = await editable(str(fd.get("id")));
-  if (!row || !ok || !user) return { error: "Only the group (or an organiser) can add directions." };
+  if (!row || !ok || !user) return { error: "Only the group (or a steward) can add directions." };
   const title = str(fd.get("title"));
   const summary = str(fd.get("summary"));
   if (title.length < 3 || summary.length < 10) return { error: "Give the direction a title and a sentence or two." };
@@ -156,7 +156,7 @@ export async function updateDirection(_p: ActionState, fd: FormData): Promise<Ac
   const [d] = UUID.test(id) ? await db.select().from(directions).where(eq(directions.id, id)).limit(1) : [];
   if (!d) return { error: "Direction not found." };
   const { ok } = await editable(d.conversationId);
-  if (!ok) return { error: "Only the group (or an organiser) can edit directions." };
+  if (!ok) return { error: "Only the group (or a steward) can edit directions." };
   const title = str(fd.get("title"));
   const summary = str(fd.get("summary"));
   if (title.length < 3 || summary.length < 10) return { error: "Keep a title and a sentence or two." };
@@ -172,7 +172,7 @@ export async function setDirectionStatus(fd: FormData) {
   const [d] = UUID.test(id) ? await db.select().from(directions).where(eq(directions.id, id)).limit(1) : [];
   if (!d) throw new Error("Not found");
   const { user, row, ok } = await editable(d.conversationId);
-  if (!ok || !user || !row) throw new Error("Only the group (or an organiser) can choose directions.");
+  if (!ok || !user || !row) throw new Error("Only the group (or a steward) can choose directions.");
   await db.update(directions).set({ status }).where(eq(directions.id, id));
   if (status === "selected") {
     await logActivity({ actorId: user.id, verb: "selected", targetType: "direction", targetId: id, summary: `selected the direction “${d.title}” in “${row.c.title}”`, href: `/lab/${row.c.id}` });
@@ -186,7 +186,7 @@ export async function developDirection(fd: FormData) {
   const [d] = UUID.test(id) ? await db.select().from(directions).where(eq(directions.id, id)).limit(1) : [];
   if (!d) throw new Error("Not found");
   const { user, row, ok } = await editable(d.conversationId);
-  if (!ok || !user || !row) throw new Error("Only the group (or an organiser) can develop directions.");
+  if (!ok || !user || !row) throw new Error("Only the group (or a steward) can develop directions.");
   if (d.projectId) {
     const [p] = await db.select({ slug: projects.slug }).from(projects).where(eq(projects.id, d.projectId)).limit(1);
     if (p) redirect(`/results/${p.slug}`);

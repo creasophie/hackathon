@@ -155,7 +155,7 @@ export default async function ProposalPage({ params }: Props) {
 
           {steward && p.status !== "withdrawn" ? (
             <Card>
-              <p className="eyebrow mb-3">Organisers · move status</p>
+              <p className="eyebrow mb-3">Stewards · move status</p>
               <MoveProposalForm proposalId={p.id} options={stewardOptions} />
             </Card>
           ) : null}

@@ -19,7 +19,7 @@ export async function EditableContent({ contentKey, path }: { contentKey: Conten
       {isSteward(user) ? (
         <Card className="max-w-3xl">
           <details>
-            <summary className="cursor-pointer text-sm font-medium">Edit this text (organisers)</summary>
+            <summary className="cursor-pointer text-sm font-medium">Edit this text (stewards)</summary>
             <div className="mt-4">
               <ActionForm action={saveContent} submitLabel="Save text" resetOnSuccess={false}>
                 <input type="hidden" name="key" value={contentKey} />

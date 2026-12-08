@@ -102,7 +102,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
             <p className="font-medium text-ivory">What makes a good contribution?</p>
             <p>A real problem you run into, an opportunity nobody is using, or a question you can&apos;t answer alone. It doesn&apos;t need to be finished.</p>
             <p>Experts can add subthemes to an existing theme, and mention the expertise they bring.</p>
-            {isSteward(user) ? <p className="text-signal">As an organiser you review each one on its page.</p> : null}
+            {isSteward(user) ? <p className="text-signal">As a steward you review each one on its page.</p> : null}
           </div>
         </div>
       </Section>

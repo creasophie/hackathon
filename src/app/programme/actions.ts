@@ -14,7 +14,7 @@ import { CHALLENGE_STATUSES, SESSION_KINDS, SPEAKER_STATUSES, getThemeById } fro
 import { DISCIPLINES, METHOD_STAGES, type MethodStage } from "@/lib/taxonomy";
 
 const SIGN_IN = "Sign in to take part.";
-const STEWARD = "Only organisers can do this.";
+const STEWARD = "Only stewards can do this.";
 
 /**
  * Share a theme, problem or challenge. Deliberately low-threshold: a title and a sentence or two.

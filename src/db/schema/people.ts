@@ -1,7 +1,7 @@
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 
-/** Platform-wide permission level. Organisers can move items through formal states (decide, schedule, confirm). */
+/** Platform-wide permission level. Stewards can move items through formal states (decide, schedule, confirm). */
 export type PlatformRole = "member" | "steward" | "admin";
 
 /** Roles and disciplines live in the client-safe taxonomy module (relative path: drizzle-kit has no "@/" alias). */

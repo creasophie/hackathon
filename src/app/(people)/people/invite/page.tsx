@@ -16,7 +16,7 @@ export default async function InvitePage() {
   if (!isSteward(me)) {
     return (
       <>
-        <PageHeader eyebrow="Invitations" title="Invite someone" lede="Invitations are sent by the organisers for now." />
+        <PageHeader eyebrow="Invitations" title="Invite someone" lede="For now, invitations are sent by stewards." />
         <Section>
           <EmptyState
             title="Know someone who should be here?"
@@ -32,7 +32,7 @@ export default async function InvitePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Invitations · organisers"
+        eyebrow="Invitations · stewards"
         title="Invite people"
         lede="The platform grows through personal invitations. Invite hackers, but also people who simply know something valuable: they can share a theme without joining the day."
       />

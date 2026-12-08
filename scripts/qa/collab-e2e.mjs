@@ -117,7 +117,7 @@ await step("member edits profile", async () => {
 
 await step("member cannot see organiser tools", async () => {
   await guest.goto(base + "/people/invite");
-  await expectText(guest, "Invitations are sent by the organisers");
+  await expectText(guest, "invitations are sent by stewards");
   if (await guest.locator("#inv-email").count()) throw new Error("invite form visible to member");
 });
 
@@ -134,7 +134,7 @@ await step("member shares a theme in two sentences", async () => {
   await guest.getByRole("link", { name: themeTitle }).click();
   await guest.waitForURL(/\/themes\//);
   themeUrl = guest.url();
-  if (await guest.getByText("Organiser review").count()) throw new Error("member sees curation panel");
+  if (await guest.getByText("Steward review").count()) throw new Error("member sees curation panel");
 });
 
 await step("member adds themselves as expert and links the theme", async () => {
@@ -174,7 +174,7 @@ await step("organiser adds a scheduled session in the Collect stage", async () =
 
 await step("organiser edits the funding approach in place", async () => {
   await org.goto(base + "/funding");
-  await org.getByText("Edit this text (organisers)").click();
+  await org.getByText("Edit this text (stewards)").click();
   await org.locator("#funding\\.approach-body").fill(`E2E funding approach ${stamp}. Nothing is collected here.`);
   await org.getByRole("button", { name: "Save text" }).click();
   await expectText(org, `E2E funding approach ${stamp}`);
@@ -248,7 +248,7 @@ await step("server-side authorisation: a member replaying an organiser's request
   const replay = await guest.request.post(req.url(), { headers, data: body });
   const after = (await db.query("select curator_note from themes where id=$1", [themeId])).rows[0].curator_note;
   if (after !== "Before replay") throw new Error("member replay changed the theme");
-  if (!(await replay.text()).includes("Only organisers")) throw new Error("no refusal message");
+  if (!(await replay.text()).includes("Only stewards")) throw new Error("no refusal message");
   // Control: the organiser replaying the same request does apply it, so the refusal is the authorisation check.
   await org.request.post(req.url(), { headers, data: body });
   const ctrl = (await db.query("select curator_note from themes where id=$1", [themeId])).rows[0].curator_note;

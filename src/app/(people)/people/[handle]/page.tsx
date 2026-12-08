@@ -43,7 +43,7 @@ export default async function PersonPage({ params }: Props) {
             {p.organisation ? <p className="mt-1 text-lg text-ivory-dim">{p.organisation}</p> : null}
             <div className="mt-3 flex flex-wrap gap-1.5">
               {p.participationRoles.map((r) => <Badge key={r} tone="signal">{ROLE_INFO[r]?.label ?? r}</Badge>)}
-              {p.platformRole !== "member" ? <Badge tone="violet">{p.platformRole === "steward" ? "organiser" : p.platformRole}</Badge> : null}
+              {p.platformRole !== "member" ? <Badge tone="violet">{p.platformRole === "steward" ? "Steward" : "Admin"}</Badge> : null}
             </div>
           </div>
           {isMe ? <LinkButton href="/me#edit" variant="secondary" size="sm">Edit profile</LinkButton> : null}

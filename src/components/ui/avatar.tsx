@@ -10,7 +10,7 @@ function hash(seed: string) {
   return h >>> 0;
 }
 
-const PALETTE = ["#FF5B1F", "#D4F25A", "#9D8CFF", "#5EE0E6", "#F3EDE2", "#7A1F33"];
+const PALETTE = ["#0f7a4f", "#2a78d6", "#6250d6", "#1baf7a", "#e87ba4", "#eda100"];
 
 export function Avatar({
   seed,
@@ -46,15 +46,15 @@ export function Avatar({
         <defs>
           <linearGradient id={`g${h}`} gradientTransform={`rotate(${angle} .5 .5)`}>
             <stop offset="0" stopColor={a} />
-            <stop offset="1" stopColor="#12100E" />
+            <stop offset="1" stopColor="#f2f1eb" />
           </linearGradient>
         </defs>
         <rect width="100" height="100" fill={`url(#g${h})`} />
         <circle cx={cx} cy={cy} r={r} fill={b} opacity="0.85" style={{ mixBlendMode: "screen" }} />
-        <circle cx={100 - cx} cy={100 - cy} r={r / 2} fill="none" stroke="#F3EDE2" strokeOpacity=".5" strokeWidth="2" />
+        <circle cx={100 - cx} cy={100 - cy} r={r / 2} fill="none" stroke="#ffffff" strokeOpacity=".7" strokeWidth="2" />
       </svg>
       {initials && size >= 28 ? (
-        <span className="relative font-mono font-medium text-ink mix-blend-normal" style={{ fontSize: size * 0.34 }}>
+        <span className="relative font-mono font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)]" style={{ fontSize: size * 0.34 }}>
           {initials}
         </span>
       ) : null}

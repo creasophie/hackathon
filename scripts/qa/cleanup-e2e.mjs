@@ -1,5 +1,5 @@
 import pg from "pg"; import fs from "node:fs";
-const env = Object.fromEntries(fs.readFileSync(".env.local","utf8").split("\n").filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i),l.slice(i+1).replace(/^"|"$/g,"")]}));
+const env = Object.fromEntries(fs.readFileSync(fs.existsSync(".env.development.local") ? ".env.development.local" : ".env.local","utf8").split("\n").filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i),l.slice(i+1).replace(/^"|"$/g,"")]}));
 const c = new pg.Client({ connectionString: env.DATABASE_URL_UNPOOLED }); await c.connect();
 const q = async (s) => { const r = await c.query(s); console.log(r.rowCount, s.slice(0,70)); };
 await q("delete from tasks where title like 'E2E %'");

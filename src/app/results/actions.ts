@@ -5,12 +5,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { projectUpdates, projects } from "@/db/schema";
-import type { ProjectStage } from "@/db/schema";
+import type { ProjectKind, ProjectStage } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import type { ActionState } from "@/lib/action";
-import { optStr, parseList, str, uniqueSlug } from "@/lib/utils";
-import { PROJECT_STAGES, canEditProject } from "@/lib/results";
+import { optStr, optUuid, parseList, str, uniqueSlug } from "@/lib/utils";
+import { PROJECT_KINDS, PROJECT_STAGES, canEditProject } from "@/lib/results";
 
 function url(v: FormDataEntryValue | null) {
   const s = optStr(v);
@@ -20,7 +20,7 @@ function url(v: FormDataEntryValue | null) {
 
 export async function createProject(_p: ActionState, fd: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { error: "Sign in to add a project." };
+  if (!user) return { error: "Sign in to add a result." };
   const title = str(fd.get("title"));
   const tagline = str(fd.get("tagline"));
   const description = str(fd.get("description"));
@@ -29,6 +29,8 @@ export async function createProject(_p: ActionState, fd: FormData): Promise<Acti
   if (tagline.length < 3) return { error: "Add a one-line tagline." };
   if (description.length < 10) return { error: "Describe the project in a few sentences." };
   if (!PROJECT_STAGES.includes(stage)) return { error: "Pick a stage." };
+  const kind = (str(fd.get("kind")) || "project") as ProjectKind;
+  if (!PROJECT_KINDS.includes(kind)) return { error: "Pick what kind of result this is." };
   const repo = url(fd.get("repoUrl"));
   const demo = url(fd.get("demoUrl"));
   if ("error" in repo || "error" in demo) return { error: "Links should start with http:// or https://" };
@@ -41,6 +43,8 @@ export async function createProject(_p: ActionState, fd: FormData): Promise<Acti
       tagline,
       description,
       stage,
+      kind,
+      themeId: optUuid(fd.get("themeId")),
       challengeId: optStr(fd.get("challengeId")),
       repoUrl: repo.value,
       demoUrl: demo.value,

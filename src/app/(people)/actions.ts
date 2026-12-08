@@ -1,18 +1,19 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { invitations, users } from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { createSession, destroySession, getCurrentUser } from "@/lib/session";
+import { createSession, destroySession, getCurrentUser, isSteward } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
-import { slugify, str } from "@/lib/utils";
-import { parseProfile, safeNext } from "@/lib/people";
-import { consumeToken, sendResetEmail, sendVerificationEmail } from "@/lib/email";
+import { optInt, optStr, slugify, str } from "@/lib/utils";
+import { parseProfile, profileErrors, safeNext } from "@/lib/people";
+import { claimInvitation, createInvitation, findOpenInvitation, releaseInvitation } from "@/lib/invitations";
+import { appUrl, consumeToken, emailEnabled, sendInvitationEmail, sendResetEmail, sendVerificationEmail } from "@/lib/email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,16 +28,21 @@ async function uniqueHandle(name: string) {
   return `${base}-${randomBytes(4).toString("hex")}`;
 }
 
+/**
+ * Joining is by invitation. The very first account (bootstrap) and addresses in ADMIN_EMAILS
+ * need none; everyone else needs a valid link, whose email (if set) must match.
+ */
 export async function registerAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const name = str(fd.get("name"));
   const email = str(fd.get("email")).toLowerCase();
   const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
+  const token = str(fd.get("invite"));
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2) fieldErrors.name = "Tell us your name.";
   if (!EMAIL_RE.test(email)) fieldErrors.email = "Enter a valid email address.";
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
   const profile = parseProfile(fd);
-  if (profile.participationRoles.length === 0) fieldErrors.participationRoles = "Pick at least one way to take part.";
+  Object.assign(fieldErrors, profileErrors(profile));
   if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors };
 
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
@@ -44,7 +50,19 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
 
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
   const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const platformRole = n === 0 || admins.includes(email) ? "admin" : "member";
+  const bootstrap = n === 0 || admins.includes(email);
+  const platformRole = bootstrap ? "admin" : "member";
+
+  let invitation: Awaited<ReturnType<typeof claimInvitation>> | null = null;
+  if (!bootstrap) {
+    const open = await findOpenInvitation(token);
+    if (!open) return { error: "This invitation is no longer valid. Ask the person who invited you for a new link." };
+    if (open.invitation.email && open.invitation.email !== email) {
+      return { error: "Please fix the highlighted fields.", fieldErrors: { email: "This invitation is for a different email address." } };
+    }
+    invitation = await claimInvitation(token);
+    if (!invitation) return { error: "This invitation has just been used up. Ask for a new link." };
+  }
 
   const handle = await uniqueHandle(name);
   let userId: string;
@@ -59,16 +77,19 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
         platformRole,
         avatarSeed: randomBytes(8).toString("hex"),
         isPublic: fd.get("isPublic") === "on",
+        invitedById: invitation?.invitedById ?? null,
+        invitationId: invitation?.id ?? null,
         ...profile,
       })
       .returning({ id: users.id });
     userId = u.id;
   } catch (e) {
     console.error("register failed", e);
+    if (invitation) await releaseInvitation(invitation.id);
     return { error: "Could not create your account. Try a different email." };
   }
   await createSession(userId);
-  await sendVerificationEmail({ id: userId, email, name });
+  if (emailEnabled()) await sendVerificationEmail({ id: userId, email, name });
   await logActivity({ actorId: userId, verb: "joined", targetType: "user", targetId: userId, summary: `joined as ${profile.participationRoles.join(", ")}`, href: `/people/${handle}` });
   revalidatePath("/people");
   revalidatePath("/");
@@ -96,8 +117,10 @@ export async function updateProfileAction(_prev: ActionState, fd: FormData): Pro
   const me = await getCurrentUser();
   if (!me) return { error: "Please sign in again." };
   const name = str(fd.get("name"));
-  if (name.length < 2) return { error: "Please fix the highlighted fields.", fieldErrors: { name: "Tell us your name." } };
   const profile = parseProfile(fd);
+  const fieldErrors = profileErrors(profile);
+  if (name.length < 2) fieldErrors.name = "Tell us your name.";
+  if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors };
   await db
     .update(users)
     .set({ name: name.slice(0, 120), ...profile, isPublic: fd.get("isPublic") === "on", updatedAt: new Date() })
@@ -107,6 +130,50 @@ export async function updateProfileAction(_prev: ActionState, fd: FormData): Pro
   revalidatePath("/people");
   revalidatePath(`/people/${me.handle}`);
   return { ok: true, message: "Profile saved." };
+}
+
+/** The first profile form asked much more. Let people remove those older details themselves. */
+export async function clearLegacyProfileAction() {
+  const me = await getCurrentUser();
+  if (!me) return;
+  await db
+    .update(users)
+    .set({ headline: null, bio: null, location: null, skills: [], interests: [], motivation: null, availability: null, lookingForTeam: false })
+    .where(eq(users.id, me.id));
+  revalidatePath("/me");
+  revalidatePath(`/people/${me.handle}`);
+}
+
+/** Organisers (stewards and admins) invite people. The link is shown once; email is sent when configured. */
+export async function createInvitationAction(_prev: ActionState, fd: FormData): Promise<ActionState & { link?: string; emailed?: boolean }> {
+  const me = await getCurrentUser();
+  if (!isSteward(me)) return { error: "Only organisers can invite people." };
+  const email = optStr(fd.get("email"))?.toLowerCase() ?? null;
+  if (email && !EMAIL_RE.test(email)) return { error: "Please fix the highlighted fields.", fieldErrors: { email: "Enter a valid email address, or leave it empty." } };
+  const maxUses = Math.min(Math.max(optInt(fd.get("maxUses")) ?? 1, 1), 100);
+  const days = Math.min(Math.max(optInt(fd.get("days")) ?? 30, 1), 365);
+  if (email && maxUses > 1) return { error: "Please fix the highlighted fields.", fieldErrors: { maxUses: "A link for one email address can be used once." } };
+  if (email) {
+    const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+    if (taken) return { error: "Please fix the highlighted fields.", fieldErrors: { email: "This person already has an account." } };
+  }
+  const name = optStr(fd.get("name"))?.slice(0, 120) ?? null;
+  const note = optStr(fd.get("note"))?.slice(0, 500) ?? null;
+  const roles = parseProfile(fd).participationRoles;
+  const { token, invitation } = await createInvitation({ email, name, roles, note, maxUses, days, invitedById: me!.id });
+  const link = `${await appUrl()}/join?invite=${token}`;
+  const emailed = email && emailEnabled() ? await sendInvitationEmail({ email, name, inviterName: me!.name, note, link }) : false;
+  await logActivity({ actorId: me!.id, verb: "invited", targetType: "user", targetId: invitation.id, summary: name ? `invited ${name}` : "created an invitation link", href: "/people/invite" });
+  revalidatePath("/people/invite");
+  return { ok: true, message: emailed ? `Invitation sent to ${email}.` : "Invitation created. Copy the link now: it is shown only once.", link, emailed };
+}
+
+export async function revokeInvitationAction(fd: FormData) {
+  const me = await getCurrentUser();
+  if (!isSteward(me)) throw new Error("Only organisers can revoke invitations.");
+  const id = str(fd.get("id"));
+  await db.update(invitations).set({ revokedAt: new Date() }).where(and(eq(invitations.id, id), isNull(invitations.revokedAt)));
+  revalidatePath("/people/invite");
 }
 
 /** Admins appoint or revoke stewards (and other admins). Logged publicly for transparency. */

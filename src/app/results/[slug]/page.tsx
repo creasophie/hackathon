@@ -5,7 +5,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { UpvoteButton } from "@/components/engagement/upvote-button";
 import { Discussion } from "@/components/engagement/discussion";
 import { ActionForm } from "@/components/programme/action-form";
-import { PROJECT_STAGES, canEditProject, getProject, getProjectUpdates } from "@/lib/results";
+import { KIND_LABEL, PROJECT_STAGES, canEditProject, getProject, getProjectUpdates } from "@/lib/results";
 import { getUpvotes } from "@/lib/engagement";
 import { getCurrentUser } from "@/lib/session";
 import { formatDate, humanize } from "@/lib/utils";
@@ -15,20 +15,27 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const data = await getProject(slug);
   if (!data) notFound();
-  const { project: p, creator, challenge } = data;
+  const { project: p, creator, challenge, theme, conversation } = data;
   const user = await getCurrentUser();
   const [updates, votes, canEdit] = await Promise.all([getProjectUpdates(p.id), getUpvotes("project", [p.id], user?.id), canEditProject(p, user)]);
   const path = `/results/${slug}`;
 
   return (
     <>
-      <PageHeader eyebrow="Project" title={p.title} lede={p.tagline}>
+      <PageHeader eyebrow={`Result · ${KIND_LABEL[p.kind]}`} title={p.title} lede={p.tagline}>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <UpvoteButton targetType="project" targetId={p.id} count={votes.counts.get(p.id) ?? 0} upvoted={votes.mine.has(p.id)} signedIn={!!user} path={path} />
           <StatusBadge status={p.stage} />
           {p.repoUrl ? <LinkButton href={p.repoUrl} variant="secondary" size="sm" target="_blank" rel="noopener noreferrer">Code ↗</LinkButton> : null}
           {p.demoUrl ? <LinkButton href={p.demoUrl} size="sm" target="_blank" rel="noopener noreferrer">Demo ↗</LinkButton> : null}
         </div>
+        {theme || conversation ? (
+          <p className="mt-4 text-sm text-ivory-dim">
+            {theme ? <>Theme: <Link href={`/themes/${theme.slug}`} className="text-signal underline">{theme.title}</Link></> : null}
+            {theme && conversation ? " · " : null}
+            {conversation ? <>Grew from the Lab conversation <Link href={`/lab/${conversation.id}`} className="text-signal underline">{conversation.title}</Link></> : null}
+          </p>
+        ) : null}
       </PageHeader>
       <Section>
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">

@@ -67,13 +67,13 @@ export async function consumeToken(token: string, purpose: "verify" | "reset") {
 }
 
 function layout(title: string, body: string, cta: { href: string; label: string }) {
-  return `<!doctype html><html><body style="margin:0;background:#0B0A09;color:#F3EDE2;font-family:Helvetica,Arial,sans-serif">
+  return `<!doctype html><html><body style="margin:0;background:#fbfaf6;color:#15201c;font-family:Geneva,Verdana,Helvetica,Arial,sans-serif">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px">
-<p style="font:12px monospace;letter-spacing:.14em;text-transform:uppercase;color:#8a8278">World Peace Goes Public</p>
-<h1 style="font-family:Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:16px 0">${title}</h1>
-<p style="font-size:16px;line-height:1.6;color:#cfc8bd">${body}</p>
-<p style="margin:28px 0"><a href="${cta.href}" style="background:#FF5B1F;color:#0B0A09;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">${cta.label}</a></p>
-<p style="font-size:12px;color:#8a8278">Or paste this link into your browser:<br>${cta.href}</p>
+<p style="font:12px monospace;letter-spacing:.14em;text-transform:uppercase;color:#5d6661">World Peace Goes Public</p>
+<h1 style="font-weight:400;font-size:32px;line-height:1.1;margin:16px 0">${title}</h1>
+<p style="font-size:16px;line-height:1.6;color:#33403b">${body}</p>
+<p style="margin:28px 0"><a href="${cta.href}" style="background:#0f7a4f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">${cta.label}</a></p>
+<p style="font-size:12px;color:#5d6661">Or paste this link into your browser:<br>${cta.href}</p>
 </div></body></html>`;
 }
 
@@ -95,4 +95,23 @@ export async function sendResetEmail(user: { id: string; email: string }) {
     layout("Reset your password", "Someone (hopefully you) asked to reset the password for this account. The link is valid for one hour. If it wasn't you, ignore this email.", { href: link, label: "Choose a new password" }),
     `Reset your password (valid 1 hour): ${link}`,
   );
+}
+
+export async function sendInvitationEmail(input: { email: string; name: string | null; inviterName: string; note: string | null; link: string }) {
+  const hello = input.name ? `Hi ${input.name.split(" ")[0]},` : "Hi,";
+  const note = input.note ? `<br><br>“${escapeHtml(input.note)}”` : "";
+  return sendEmail(
+    input.email,
+    `${input.inviterName} invites you · World Peace Goes Public`,
+    layout(
+      "You're invited.",
+      `${hello} ${escapeHtml(input.inviterName)} invites you to World Peace Goes Public: people, knowledge and technology coming together to build peace. Join to share a theme, your expertise, or to hack along.${note}`,
+      { href: input.link, label: "Accept the invitation" },
+    ),
+    `${input.inviterName} invites you to World Peace Goes Public. Accept: ${input.link}`,
+  );
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

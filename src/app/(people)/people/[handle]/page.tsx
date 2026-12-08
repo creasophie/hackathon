@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar, Badge, Card, EmptyState, LinkButton, Section } from "@/components/ui";
-import { activityForUser, getPersonByHandle, groupsForUser } from "@/lib/people";
+import { activityForUser, getPersonByHandle, groupsForUser, themesByUser } from "@/lib/people";
+import { DISCIPLINE_COLOR, ROLE_INFO, normalizeDisciplines } from "@/lib/taxonomy";
 import { getCurrentUser } from "@/lib/session";
 import { setPlatformRoleAction } from "../../actions";
 import { formatDate, timeAgo } from "@/lib/utils";
@@ -28,7 +29,8 @@ export default async function PersonPage({ params }: Props) {
   const [p, me] = await Promise.all([getPersonByHandle(handle), getCurrentUser()]);
   const isMe = me?.id === p?.id;
   if (!p || (!p.isPublic && !isMe)) notFound();
-  const [myGroups, recent] = await Promise.all([groupsForUser(p.id), activityForUser(p.id)]);
+  const [myGroups, recent, submitted] = await Promise.all([groupsForUser(p.id), activityForUser(p.id), themesByUser(p.id)]);
+  const disciplines = normalizeDisciplines(p.disciplines);
 
   return (
     <>
@@ -38,15 +40,11 @@ export default async function PersonPage({ params }: Props) {
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-2">Member since {formatDate(p.createdAt)}{!p.isPublic ? " · hidden from directory" : ""}</p>
             <h1 className="display text-[clamp(2.4rem,6vw,4.5rem)]">{p.name}</h1>
-            {p.headline ? <p className="mt-1 text-lg text-ivory-dim">{p.headline}</p> : null}
+            {p.organisation ? <p className="mt-1 text-lg text-ivory-dim">{p.organisation}</p> : null}
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {p.participationRoles.map((r) => <Badge key={r} tone="signal">{r}</Badge>)}
-              {p.lookingForTeam ? <Badge tone="lime">looking for team</Badge> : null}
-              {p.platformRole !== "member" ? <Badge tone="violet">{p.platformRole}</Badge> : null}
+              {p.participationRoles.map((r) => <Badge key={r} tone="signal">{ROLE_INFO[r]?.label ?? r}</Badge>)}
+              {p.platformRole !== "member" ? <Badge tone="violet">{p.platformRole === "steward" ? "organiser" : p.platformRole}</Badge> : null}
             </div>
-            {p.location || p.organisation ? (
-              <p className="mt-3 font-mono text-xs uppercase tracking-wider text-ivory-mute">{[p.organisation, p.location].filter(Boolean).join(" — ")}</p>
-            ) : null}
           </div>
           {isMe ? <LinkButton href="/me#edit" variant="secondary" size="sm">Edit profile</LinkButton> : null}
           {me?.platformRole === "admin" && !isMe ? (
@@ -67,24 +65,33 @@ export default async function PersonPage({ params }: Props) {
       <Section>
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
           <div className="grid content-start gap-8">
-            {p.bio ? <Block label="About">{p.bio}</Block> : null}
             {p.offer ? <Block label="Can contribute">{p.offer}</Block> : null}
-            {p.motivation ? <Block label="Why I'm here">{p.motivation}</Block> : null}
-            {p.availability ? <Block label="Availability">{p.availability}</Block> : null}
-            {p.disciplines.length ? (
+            {disciplines.length ? (
               <div>
-                <p className="eyebrow mb-2">Disciplines</p>
-                <div className="flex flex-wrap gap-1.5">{p.disciplines.map((d) => <Link key={d} href={`/people?discipline=${encodeURIComponent(d)}`}><Badge tone="cyan">{d}</Badge></Link>)}</div>
+                <p className="eyebrow mb-2">Field</p>
+                <div className="flex flex-wrap gap-2">
+                  {disciplines.map((d) => (
+                    <Link key={d} href={`/people?discipline=${encodeURIComponent(d)}`} className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm ring-1 ring-inset ring-line hover:ring-line-strong">
+                      <span aria-hidden className="size-2.5 rounded-full" style={{ background: DISCIPLINE_COLOR[d].light }} />
+                      {d}
+                    </Link>
+                  ))}
+                </div>
               </div>
             ) : null}
-            {p.skills.length || p.interests.length ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {p.skills.length ? <Block label="Skills">{p.skills.join(", ")}</Block> : null}
-                {p.interests.length ? <Block label="Interests">{p.interests.join(", ")}</Block> : null}
+            {p.bio ? <Block label="About">{p.bio}</Block> : null}
+            {submitted.length ? (
+              <div>
+                <p className="eyebrow mb-2">Themes shared</p>
+                <ul className="grid gap-1.5">
+                  {submitted.map((t) => (
+                    <li key={t.id}><Link href={`/themes/${t.slug}`} className="hover:text-signal">{t.title}</Link></li>
+                  ))}
+                </ul>
               </div>
             ) : null}
-            {!p.bio && !p.offer && !p.motivation && !p.skills.length ? (
-              <EmptyState title="Profile still forming" body={isMe ? "Add what you offer and know so others can find you." : "This person hasn't filled in much yet."} action={isMe ? <LinkButton href="/me#edit">Complete profile</LinkButton> : undefined} />
+            {!p.offer && !disciplines.length && !p.bio && !submitted.length ? (
+              <EmptyState title="Profile still forming" body={isMe ? "Add your field and what you can contribute so others can find you." : "This person hasn't filled in much yet."} action={isMe ? <LinkButton href="/me#edit">Complete profile</LinkButton> : undefined} />
             ) : null}
           </div>
           <div className="grid content-start gap-4">

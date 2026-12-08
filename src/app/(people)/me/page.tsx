@@ -4,24 +4,26 @@ import Link from "next/link";
 import { Avatar, Badge, Card, EmptyState, LinkButton, Section, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/ui/form";
 import { ProfileForm, ResendVerification } from "@/components/people/auth-forms";
-import { requireUser } from "@/lib/session";
+import { isSteward, requireUser } from "@/lib/session";
+import { normalizeDisciplines } from "@/lib/taxonomy";
 import { groupsForUser, proposalsByUser, tasksForUser } from "@/lib/people";
 import { formatDate, humanize } from "@/lib/utils";
-import { logoutAction } from "../actions";
+import { clearLegacyProfileAction, logoutAction } from "../actions";
 
 export const metadata: Metadata = { title: "My profile" };
 
 const NEXT_STEPS = [
-  { href: "/organise", label: "Pick up organising work", body: "Workstreams, tasks and milestones that need hands." },
-  { href: "/decide", label: "Shape the key decisions", body: "Date, venue, format: nothing is fixed until we decide." },
-  { href: "/programme/challenges", label: "Explore the challenges", body: "Find a problem worth a weekend." },
-  { href: "/groups", label: "Join a group or team", body: "Working groups and hackathon teams." },
-  { href: "/resources/contribute", label: "Offer a resource", body: "Expertise, space, funding, equipment." },
+  { href: "/themes#suggest", label: "Share a theme or problem", body: "One or two sentences about what we should work on." },
+  { href: "/people", label: "See who is here", body: "The community map: who knows what." },
+  { href: "/programme", label: "How the day works", body: "Collect, experiment, realize." },
+  { href: "/experts", label: "Meet the experts", body: "Or add yourself as one." },
+  { href: "/funding#contribute", label: "Offer support", body: "Time, a space, a network, funding." },
 ];
 
 export default async function MePage({ searchParams }: { searchParams: Promise<{ welcome?: string; reset?: string }> }) {
   const me = await requireUser("/me");
   const { welcome, reset } = await searchParams;
+  const legacy = Boolean(me.headline || me.bio || me.location || me.motivation || me.availability || me.skills.length || me.interests.length);
   const [myGroups, myTasks, myProposals] = await Promise.all([groupsForUser(me.id), tasksForUser(me.id), proposalsByUser(me.id)]);
 
   return (
@@ -32,9 +34,10 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-2">My profile · {me.platformRole}</p>
             <h1 className="display text-[clamp(2.4rem,6vw,4.5rem)]">{me.name}</h1>
-            {me.headline ? <p className="mt-1 text-ivory-dim">{me.headline}</p> : null}
+            {me.organisation ? <p className="mt-1 text-ivory-dim">{me.organisation}</p> : null}
           </div>
           <div className="flex flex-wrap gap-2">
+            {isSteward(me) ? <LinkButton href="/people/invite" size="sm">Invite people</LinkButton> : null}
             <LinkButton href={`/people/${me.handle}`} variant="secondary" size="sm">View public profile</LinkButton>
             <form action={logoutAction}>
               <SubmitButton variant="ghost" size="sm" pendingLabel="Signing out…">Sign out</SubmitButton>
@@ -121,25 +124,29 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       </Section>
 
       <Section eyebrow="Edit" title="My profile" id="edit">
-        <div className="max-w-3xl">
+        <div className="grid max-w-3xl gap-8">
           <ProfileForm
             name={me.name}
             d={{
-              headline: me.headline,
-              bio: me.bio,
-              location: me.location,
               organisation: me.organisation,
               participationRoles: me.participationRoles,
-              disciplines: me.disciplines,
-              skills: me.skills,
-              interests: me.interests,
+              disciplines: normalizeDisciplines(me.disciplines),
               offer: me.offer,
-              motivation: me.motivation,
-              availability: me.availability,
-              lookingForTeam: me.lookingForTeam,
               isPublic: me.isPublic,
             }}
           />
+          {legacy ? (
+            <Card className="grid gap-3">
+              <p className="eyebrow">Older profile details</p>
+              <p className="text-sm text-ivory-dim">
+                The first version of this form also asked for a headline, bio, location, skills, interests, motivation and availability. We no longer ask for these.
+                {me.bio ? " Your bio is still shown on your profile." : ""}
+              </p>
+              <form action={clearLegacyProfileAction}>
+                <SubmitButton size="sm" variant="secondary" pendingLabel="Removing…">Remove these older details</SubmitButton>
+              </form>
+            </Card>
+          ) : null}
         </div>
       </Section>
     </>

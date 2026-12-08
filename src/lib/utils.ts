@@ -80,3 +80,11 @@ export function humanize(s: string) {
   const t = s.replace(/_/g, " ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** An optional uuid from a form field; anything that isn't a uuid becomes null instead of a database error. */
+export function optUuid(value: FormDataEntryValue | null | undefined): string | null {
+  const s = str(value);
+  return UUID_RE.test(s) ? s : null;
+}

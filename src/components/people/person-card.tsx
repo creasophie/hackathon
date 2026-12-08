@@ -1,32 +1,33 @@
 import Link from "next/link";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar } from "@/components/ui";
 import type { PublicPerson } from "@/lib/people";
+import { DISCIPLINE_COLOR, ROLE_INFO } from "@/lib/taxonomy";
 
 export function PersonCard({ p }: { p: PublicPerson }) {
   return (
     <Link
       href={`/people/${p.handle}`}
-      className="group grid gap-3 rounded-[var(--radius)] bg-ink-1 p-5 ring-1 ring-inset ring-line transition hover:ring-line-strong"
+      className="group grid content-start gap-3 rounded-[var(--radius)] bg-ink-1 p-5 ring-1 ring-inset ring-line transition hover:ring-line-strong"
     >
       <div className="flex items-center gap-3">
-        <Avatar seed={p.avatarSeed} name={p.name} size={48} />
+        <Avatar seed={p.avatarSeed} name={p.name} size={44} />
         <div className="min-w-0">
           <p className="truncate font-medium group-hover:text-signal">{p.name}</p>
-          {p.headline ? <p className="line-clamp-2 text-sm text-ivory-dim">{p.headline}</p> : null}
+          {p.organisation ? <p className="truncate text-sm text-ivory-dim">{p.organisation}</p> : null}
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {p.participationRoles.map((r) => (
-          <Badge key={r} tone="signal">{r}</Badge>
-        ))}
-        {p.lookingForTeam ? <Badge tone="lime">looking for team</Badge> : null}
-      </div>
-      {p.skills.length ? <p className="text-xs text-ivory-mute">{p.skills.slice(0, 5).join(" · ")}</p> : null}
-      {p.location || p.organisation ? (
-        <p className="font-mono text-[0.7rem] uppercase tracking-wider text-ivory-mute">
-          {[p.organisation, p.location].filter(Boolean).join(" — ")}
-        </p>
+      <p className="text-xs text-ivory-mute">{p.participationRoles.map((r) => ROLE_INFO[r]?.label ?? r).join(" · ")}</p>
+      {p.disciplines.length ? (
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ivory-dim">
+          {p.disciplines.map((d) => (
+            <li key={d} className="flex items-center gap-1.5">
+              <span aria-hidden className="size-2 rounded-full" style={{ background: DISCIPLINE_COLOR[d].light }} />
+              {d}
+            </li>
+          ))}
+        </ul>
       ) : null}
+      {p.offer ? <p className="line-clamp-2 text-sm text-ivory-dim">{p.offer}</p> : null}
     </Link>
   );
 }

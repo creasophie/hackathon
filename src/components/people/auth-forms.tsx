@@ -1,26 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { Field, FormMessage, Input, SubmitButton } from "@/components/ui/form";
+import { useActionState, useState } from "react";
+import { ChipGroup, Field, FormMessage, Input, SubmitButton, Textarea } from "@/components/ui/form";
+import { PARTICIPATION_ROLES, ROLE_INFO } from "@/lib/taxonomy";
 import { initialActionState } from "@/lib/action";
-import { forgotPasswordAction, loginAction, registerAction, resendVerificationAction, resetPasswordAction, updateProfileAction } from "@/app/(people)/actions";
+import { createInvitationAction, forgotPasswordAction, loginAction, registerAction, resendVerificationAction, resetPasswordAction, updateProfileAction } from "@/app/(people)/actions";
 import { ProfileFields, type ProfileDefaults } from "./profile-fields";
 
-export function JoinForm({ next }: { next?: string }) {
+export type InviteDefaults = { token: string; name?: string | null; email?: string | null; roles?: string[] };
+
+export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefaults }) {
   const [state, action] = useActionState(registerAction, initialActionState);
   const e = state.fieldErrors ?? {};
   return (
     <form action={action} className="grid gap-8">
       <input type="hidden" name="next" value={next ?? ""} />
+      <input type="hidden" name="invite" value={invite?.token ?? ""} />
       <fieldset className="grid gap-5">
-        <legend className="eyebrow mb-4">1 · Your account</legend>
+        <legend className="eyebrow mb-4">1 · You</legend>
         <Field label="Name" htmlFor="name" error={e.name}>
-          <Input id="name" name="name" required autoComplete="name" />
+          <Input id="name" name="name" required autoComplete="name" defaultValue={invite?.name ?? ""} />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Email" htmlFor="email" error={e.email}>
-            <Input id="email" name="email" type="email" required autoComplete="email" />
+          <Field label="Email" htmlFor="email" error={e.email} hint={invite?.email ? "The address this invitation was sent to." : undefined}>
+            <Input id="email" name="email" type="email" required autoComplete="email" defaultValue={invite?.email ?? ""} readOnly={!!invite?.email} />
           </Field>
           <Field label="Password" htmlFor="password" hint="At least 8 characters." error={e.password}>
             <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
@@ -28,17 +32,71 @@ export function JoinForm({ next }: { next?: string }) {
         </div>
       </fieldset>
       <fieldset className="grid gap-5">
-        <legend className="eyebrow mb-4">2 · Your profile</legend>
-        <ProfileFields errors={e} />
+        <legend className="eyebrow mb-4">2 · How you take part</legend>
+        <ProfileFields errors={e} d={{ participationRoles: invite?.roles ?? [] }} />
       </fieldset>
       <FormMessage state={state} />
       <div className="flex flex-wrap items-center gap-4">
-        <SubmitButton size="lg" pendingLabel="Creating your account…">Join the hackathon</SubmitButton>
+        <SubmitButton size="lg" pendingLabel="Creating your account…">Join</SubmitButton>
         <p className="text-sm text-ivory-mute">
           Already in? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="text-signal underline">Sign in</Link>
         </p>
       </div>
     </form>
+  );
+}
+
+export function InviteForm() {
+  const [state, action] = useActionState(createInvitationAction, initialActionState as Awaited<ReturnType<typeof createInvitationAction>>);
+  const e = state.fieldErrors ?? {};
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="grid gap-6">
+      <form action={action} className="grid gap-5" onSubmit={() => setCopied(false)}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Name (optional)" htmlFor="inv-name">
+            <Input id="inv-name" name="name" maxLength={120} />
+          </Field>
+          <Field label="Email (optional)" htmlFor="inv-email" hint="With an email, only that person can use the link." error={e.email}>
+            <Input id="inv-email" name="email" type="email" />
+          </Field>
+        </div>
+        <Field label="Suggested roles (optional)" hint="Pre-selected on their join form; they can change them.">
+          <ChipGroup name="participationRoles" options={PARTICIPATION_ROLES} labels={ROLE_INFO} />
+        </Field>
+        <Field label="Personal note (optional)" htmlFor="inv-note">
+          <Textarea id="inv-note" name="note" rows={2} maxLength={500} placeholder="Why you'd love them to be part of this" />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="How many people can use this link?" htmlFor="inv-uses" error={e.maxUses} hint="1 for a personal link; more for a small circle.">
+            <Input id="inv-uses" name="maxUses" type="number" min={1} max={100} defaultValue={1} />
+          </Field>
+          <Field label="Valid for (days)" htmlFor="inv-days">
+            <Input id="inv-days" name="days" type="number" min={1} max={365} defaultValue={30} />
+          </Field>
+        </div>
+        <FormMessage state={state} />
+        <div>
+          <SubmitButton pendingLabel="Creating…">Create invitation</SubmitButton>
+        </div>
+      </form>
+      {state.ok && state.link ? (
+        <div className="grid gap-2 rounded-[var(--radius)] bg-lime/10 p-4 ring-1 ring-inset ring-lime/30">
+          <p className="text-sm font-medium">Invitation link</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input readOnly value={state.link} aria-label="Invitation link" className="min-w-0 flex-1 rounded-[var(--radius-sm)] bg-ink px-3 py-2 font-mono text-xs ring-1 ring-inset ring-line" onFocus={(ev) => ev.currentTarget.select()} />
+            <button
+              type="button"
+              className="rounded-full bg-signal px-4 py-2 text-sm font-medium text-ink"
+              onClick={() => navigator.clipboard?.writeText(state.link!).then(() => setCopied(true))}
+            >
+              {copied ? "Copied" : "Copy link"}
+            </button>
+          </div>
+          <p className="text-xs text-ivory-mute">Shown only once. Lost it? Revoke it below and create a new one.</p>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -57,7 +115,7 @@ export function LoginForm({ next, canReset = false }: { next?: string; canReset?
       <div className="flex flex-wrap items-center gap-4">
         <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
         <p className="text-sm text-ivory-mute">
-          New here? <Link href={next ? `/join?next=${encodeURIComponent(next)}` : "/join"} className="text-signal underline">Join</Link>
+          New here? Joining is by invitation, <Link href="/join" className="text-signal underline">how it works</Link>
           {canReset ? (
             <>
               {" · "}

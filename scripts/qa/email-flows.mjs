@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import pg from "pg"; import fs from "node:fs"; import { createHash, randomBytes } from "node:crypto";
-const env = Object.fromEntries(fs.readFileSync(".env.local","utf8").split("\n").filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i),l.slice(i+1).replace(/^"|"$/g,"")]}));
+const env = Object.fromEntries(fs.readFileSync(fs.existsSync(".env.development.local") ? ".env.development.local" : ".env.local","utf8").split("\n").filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i),l.slice(i+1).replace(/^"|"$/g,"")]}));
 const base = process.env.BASE ?? "http://localhost:3000"; const s = Date.now(); const email = `mail.flow+${s}@example.com`;
 const c = new pg.Client({ connectionString: env.DATABASE_URL_UNPOOLED }); await c.connect();
 const b = await chromium.launch(); const p = await (await b.newContext()).newPage();

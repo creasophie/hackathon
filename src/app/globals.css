@@ -1,39 +1,55 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   WORLD PEACE GOES PUBLIC — platform tokens
-   Continuity with the PEACE IPO concept site (ivory / ink / signal orange),
-   pushed into a dark, luminous, art-led interface.
+   WORLD PEACE GOES PUBLIC — design tokens
+   Light, open and calm: a paper ground, deep green-black text and green, the
+   colour of the heart, for action. Data colours (disciplines) live in
+   src/lib/taxonomy.ts. The constellation sits on its own night "sky".
+
+   Token names predate this palette and are kept so every component keeps
+   working; read them by role:
+     --ink*      page ground and surfaces (light)      --ivory*   text (dark)
+     --signal    primary action, heart green           --lime     decided / done
+     --violet, --cyan   secondary accents              --danger   errors
    ========================================================================== */
 
 :root {
-  --ink: #0b0a09;
-  --ink-1: #12100e;
-  --ink-2: #1b1815;
-  --ink-3: #26221e;
-  --line: rgba(243, 237, 226, 0.12);
-  --line-strong: rgba(243, 237, 226, 0.26);
+  --ink: #fbfaf6;
+  --ink-1: #ffffff;
+  --ink-2: #f2f1eb;
+  --ink-3: #e6e5dd;
+  --line: rgba(21, 32, 28, 0.12);
+  --line-strong: rgba(21, 32, 28, 0.26);
 
-  --ivory: #f3ede2;
-  --ivory-dim: rgba(243, 237, 226, 0.68);
-  --ivory-mute: rgba(243, 237, 226, 0.46);
+  --ivory: #15201c;
+  --ivory-dim: rgba(21, 32, 28, 0.74);
+  --ivory-mute: rgba(21, 32, 28, 0.62);
 
-  --signal: #ff5b1f;
-  --signal-soft: rgba(255, 91, 31, 0.14);
-  --lime: #d4f25a;
-  --lime-soft: rgba(212, 242, 90, 0.14);
-  --violet: #9d8cff;
-  --violet-soft: rgba(157, 140, 255, 0.14);
-  --cyan: #5ee0e6;
-  --cyan-soft: rgba(94, 224, 230, 0.14);
+  --signal: #0f7a4f;
+  --signal-soft: rgba(15, 122, 79, 0.1);
+  --lime: #4d7c0f;
+  --lime-soft: rgba(77, 124, 15, 0.1);
+  --violet: #5b4bc4;
+  --violet-soft: rgba(91, 75, 196, 0.1);
+  --cyan: #0e7490;
+  --cyan-soft: rgba(14, 116, 144, 0.1);
   --burgundy: #7a1f33;
-  --danger: #ff6b6b;
+  --danger: #b42318;
+
+  /* The night sky behind the community constellation and generative studies. */
+  --sky-bg: #0b1a16;
+  --sky-fg: #eef3ef;
+  --sky-fg-dim: rgba(238, 243, 239, 0.72);
+  --sky-line: rgba(238, 243, 239, 0.18);
 
   --radius: 14px;
   --radius-sm: 8px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --max: 1360px;
+  --max: 1280px;
   --gutter: clamp(1rem, 4vw, 3rem);
+
+  /* Geneva (named after the city of peace) where available; close humanist sans fallbacks elsewhere. */
+  --font-geneva: Geneva, "Segoe UI", Verdana, "DejaVu Sans", system-ui, sans-serif;
 }
 
 @theme inline {
@@ -52,15 +68,19 @@
   --color-danger: var(--danger);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --font-display: var(--font-instrument-serif), "Iowan Old Style", serif;
-  --font-sans: var(--font-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --color-sky-bg: var(--sky-bg);
+  --color-sky-fg: var(--sky-fg);
+  --color-sky-fg-dim: var(--sky-fg-dim);
+  --color-sky-line: var(--sky-line);
+  --font-display: var(--font-geneva);
+  --font-sans: var(--font-geneva);
   --font-mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
 }
 
 html {
   background: var(--ink);
   color: var(--ivory);
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -102,8 +122,8 @@ body {
 .display {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
 }
 
 /* Long-form text from users (markdown-ish plain text). */
@@ -126,38 +146,27 @@ body {
 }
 
 /* ==========================================================================
-   Atmosphere: grain, glow, motion
+   Atmosphere: kept quiet. Soft light, organic connections, no noise.
    ========================================================================== */
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation: grain 1.2s steps(6) infinite;
-  mix-blend-mode: overlay;
-}
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-3%, 2%); }
-  40% { transform: translate(2%, -3%); }
-  60% { transform: translate(-2%, -1%); }
-  80% { transform: translate(3%, 3%); }
-  100% { transform: translate(0, 0); }
-}
-
-.glow-signal { box-shadow: 0 0 0 1px rgba(255, 91, 31, 0.35), 0 10px 60px -10px rgba(255, 91, 31, 0.45); }
-.glow-lime { box-shadow: 0 0 0 1px rgba(212, 242, 90, 0.3), 0 10px 60px -12px rgba(212, 242, 90, 0.35); }
-.text-glow { text-shadow: 0 0 40px rgba(255, 91, 31, 0.35); }
+.glow-signal { box-shadow: 0 10px 40px -14px rgba(15, 122, 79, 0.55); }
+.glow-lime { box-shadow: 0 10px 40px -14px rgba(77, 124, 15, 0.5); }
+.text-glow { text-shadow: none; }
 
 .aurora {
   background:
-    radial-gradient(60% 50% at 15% 10%, rgba(255, 91, 31, 0.18), transparent 60%),
-    radial-gradient(50% 40% at 85% 0%, rgba(157, 140, 255, 0.16), transparent 60%),
-    radial-gradient(60% 60% at 60% 100%, rgba(94, 224, 230, 0.1), transparent 60%);
+    radial-gradient(60% 55% at 12% 0%, rgba(15, 122, 79, 0.1), transparent 65%),
+    radial-gradient(45% 40% at 90% 5%, rgba(42, 120, 214, 0.07), transparent 60%),
+    radial-gradient(60% 60% at 60% 100%, rgba(232, 123, 164, 0.06), transparent 60%);
+}
+
+/* The night sky: a dark, deep field for the constellation and generative studies. */
+.sky {
+  color: var(--sky-fg);
+  background:
+    radial-gradient(70% 60% at 20% 10%, rgba(25, 158, 112, 0.22), transparent 60%),
+    radial-gradient(60% 50% at 85% 90%, rgba(144, 133, 233, 0.16), transparent 60%),
+    var(--sky-bg);
 }
 
 .kenburns { animation: kenburns 38s var(--ease) infinite alternate; transform-origin: 60% 40%; will-change: transform; }
@@ -200,7 +209,7 @@ body::after {
 .masonry > * { break-inside: avoid; margin-bottom: 1rem; }
 
 .mask-fade-b { mask-image: linear-gradient(to bottom, #000 55%, transparent); }
-.outline-text { -webkit-text-stroke: 1px var(--ivory); color: transparent; }
+.outline-text { -webkit-text-stroke: 1px var(--line-strong); color: transparent; }
 
 .hairline-grid {
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
@@ -212,5 +221,12 @@ body::after {
 .ledger-block { animation: ledger-pulse 4.2s var(--ease) infinite; }
 @keyframes ledger-pulse {
   0%, 70%, 100% { box-shadow: inset 0 0 0 1px var(--line); }
-  10% { box-shadow: inset 0 0 0 1px var(--signal), 0 0 24px -6px var(--signal); }
+  10% { box-shadow: inset 0 0 0 1px var(--signal), 0 0 24px -8px var(--signal); }
+}
+
+/* Organic connection lines between the three stages of the method. */
+.stage-thread {
+  background: linear-gradient(90deg, transparent, var(--signal) 20%, var(--signal) 80%, transparent);
+  height: 1px;
+  opacity: 0.35;
 }

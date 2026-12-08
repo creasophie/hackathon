@@ -1,4 +1,4 @@
-/** Brand mark shared with the PEACE IPO concept site: a circle and a rising signal line. */
+/** Brand mark shared with the PEACE IPO concept site: a circle and a rising line, now in heart green. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>

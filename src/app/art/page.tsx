@@ -4,6 +4,7 @@ import { artists, artworks, artworksByArtist } from "@/content/artworks";
 import { Gallery } from "@/components/art/gallery";
 import { ArtCredit, ArtImage } from "@/components/art/art-image";
 import { EmptyState } from "@/components/ui/layout-bits";
+import { TechStudies } from "@/components/art/tech-studies";
 
 export const metadata: Metadata = { title: "The art collection" };
 
@@ -22,7 +23,7 @@ export default function ArtPage() {
         <div className="wrap pb-12 pt-32">
           <p className="eyebrow mb-4">The collection</p>
           <h1 className="display text-[clamp(3rem,10vw,9rem)] leading-[0.88]">
-            Art carries <em className="text-signal">the story.</em>
+            Art carries <span className="text-signal">the story.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-ivory-dim">
             The visual identity of World Peace Goes Public is not designed — it is curated. Two exhibitions, two voices, on every page of the platform.
@@ -57,6 +58,13 @@ export default function ArtPage() {
           </section>
         );
       })}
+
+      <section className="wrap py-16 sm:py-24">
+        <p className="eyebrow mb-3">Generative studies</p>
+        <h2 className="display mb-3 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)]">The same technologies that scale conflict can scale peace.</h2>
+        <p className="mb-8 max-w-2xl text-ivory-dim">Four interactive studies, one per field. Move your pointer through them: each responds the way its technology does.</p>
+        <TechStudies />
+      </section>
     </>
   );
 }

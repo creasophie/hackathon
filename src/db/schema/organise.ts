@@ -32,6 +32,8 @@ export const groups = pgTable("groups", {
   workstreamId: uuid("workstream_id").references(() => workstreams.id, { onDelete: "set null" }),
   /** Plain uuid (no FK) to avoid a circular import with programme.ts. */
   challengeId: uuid("challenge_id"),
+  /** Plain uuid of the theme a hackathon group works on (programme.ts). */
+  themeId: uuid("theme_id"),
   lookingFor: text("looking_for"),
   maxMembers: integer("max_members"),
   createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),

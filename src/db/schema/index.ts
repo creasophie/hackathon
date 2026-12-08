@@ -5,3 +5,5 @@ export * from "./decide";
 export * from "./programme";
 export * from "./resources";
 export * from "./results";
+export * from "./lab";
+export * from "./content";

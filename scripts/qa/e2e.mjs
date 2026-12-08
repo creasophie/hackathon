@@ -1,8 +1,9 @@
 import { chromium } from "playwright";
 import pg from "pg";
 import fs from "node:fs";
-const env = Object.fromEntries(fs.readFileSync(".env.local","utf8").split("\n").filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i),l.slice(i+1).replace(/^"|"$/g,"")]}));
+const env = Object.fromEntries(fs.readFileSync(fs.existsSync(".env.development.local") ? ".env.development.local" : ".env.local","utf8").split("\n").filter(l=>l.includes("=")).map(l=>{const i=l.indexOf("=");return [l.slice(0,i),l.slice(i+1).replace(/^"|"$/g,"")]}));
 const base = process.env.BASE ?? "http://localhost:3000";
+if (!/@(localhost|127\.0\.0\.1)[:/]/.test(env.DATABASE_URL_UNPOOLED ?? env.DATABASE_URL ?? "")) { console.error("Refusing: this test writes to the database; point it at a local one (.env.development.local)."); process.exit(1); }
 const stamp = Date.now();
 const email = `e2e.steward+${stamp}@example.com`;
 const b = await chromium.launch();
@@ -16,18 +17,20 @@ async function step(name, fn) {
 }
 const fill = async (label, value) => { await p.getByLabel(label, { exact: false }).first().fill(value); };
 
-await step("register", async () => {
-  await p.goto(base + "/join");
-  await fill("Name", "E2E Steward");
+// Joining is by invitation, so the test steward is created directly in the (local) database.
+await step("create steward + sign in", async () => {
+  const { randomBytes, scryptSync } = await import("node:crypto");
+  const salt = randomBytes(16);
+  const hash = `scrypt$${salt.toString("base64")}$${scryptSync("e2e-password-123", salt, 64).toString("base64")}`;
+  const c = new pg.Client({ connectionString: env.DATABASE_URL_UNPOOLED ?? env.DATABASE_URL }); await c.connect();
+  await c.query(`insert into users (email, password_hash, name, handle, platform_role, avatar_seed, participation_roles) values ($1,$2,'E2E Steward',$3,'steward','seed','["organiser"]')`, [email, hash, `e2e-steward-${stamp}`]);
+  await c.end();
+  await p.goto(base + "/login");
   await fill("Email", email);
   await p.locator('input[type=password]').first().fill("e2e-password-123");
-  await p.locator('input[name=participationRoles][value=organiser], label:has-text("organiser")').first().click();
-  await p.locator("form button[type=submit]").last().click();
+  await p.getByRole("button", { name: "Sign in" }).click();
   await p.waitForURL(/\/me/, { timeout: 20000 });
 });
-// promote to steward
-const c = new pg.Client({ connectionString: env.DATABASE_URL_UNPOOLED }); await c.connect();
-await c.query("update users set platform_role='steward' where email=$1", [email]); await c.end();
 
 async function submitForm(scope, fields, buttonText) {
   for (const [label, v] of fields) {
@@ -88,16 +91,16 @@ await step("start team for challenge", async () => {
 });
 await step("propose session", async () => {
   await p.goto(base + "/programme/schedule");
-  await submitForm(p, [["Title", `E2E session ${stamp}`], ["Description", "A workshop to test the schedule flow"]], /propose/i);
+  await submitForm(p, [["Title", `E2E session ${stamp}`], ["Description", "A workshop to test the schedule flow"]], /propose|add session/i);
   await p.getByText(`E2E session ${stamp}`).first().waitFor({ timeout: 15000 });
 });
 await step("offer contribution", async () => {
-  await p.goto(base + "/resources/contribute");
+  await p.goto(base + "/funding/contribute");
   await submitForm(p, [["Title", `E2E contribution ${stamp}`]], /offer/i);
   await p.getByText(`E2E contribution ${stamp}`).first().waitFor({ timeout: 15000 });
 });
 await step("steward adds budget line", async () => {
-  await p.goto(base + "/resources/budget");
+  await p.goto(base + "/funding/budget");
   const f = p.locator("form", { has: p.getByRole("button", { name: "Add line" }) });
   await f.getByLabel("Title").fill(`E2E budget ${stamp}`);
   await f.getByLabel("Category").fill("Testing");
@@ -107,7 +110,7 @@ await step("steward adds budget line", async () => {
 });
 await step("create project", async () => {
   await p.goto(base + "/results");
-  await submitForm(p, [["Title", `E2E project ${stamp}`], ["Tagline", "Testing the results flow"], ["Description", "Project description for testing."]], /create|add|publish/i);
+  await submitForm(p, [["Title", `E2E project ${stamp}`], ["One line", "Testing the results flow"], ["Description", "Project description for testing."]], /add result/i);
   await p.waitForTimeout(3000);
   await p.goto(base + "/results");
   await p.getByText(`E2E project ${stamp}`).first().waitFor({ timeout: 15000 });

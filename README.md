@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# World Peace Goes Public
 
-## Getting Started
+**What if peace went public?** The platform where people, knowledge, technology, creativity and resources
+come together to build positive peace. It starts with a hackathon and continues as a collaborative process:
+**Collect → Experiment → Realize**.
 
-First, run the development server:
+- Live: https://world-peace-goes-public-platform.vercel.app (Vercel project `world-peace-goes-public-platform`)
+- Architecture and conventions: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- Decisions still open: [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md)
+
+## What is in it
+
+| Area | Route | What it does |
+|---|---|---|
+| Vision | `/vision` | Short vision, the three-stage method, the PEACE IPO origin |
+| People | `/people`, `/join`, `/me`, `/people/invite` | Invitation-only joining, a five-question profile, the community constellation (colour per field), list and filters |
+| Themes | `/themes` | Anyone invited shares a theme or problem in a sentence or two; organisers select, group (subthemes), annotate and link experts |
+| Experts | `/experts` | Experts present themselves or are suggested, propose a three-minute opening, link themes, give context to groups |
+| Programme | `/programme` | The day organised by stage; organisers add sessions, members suggest |
+| Lab | `/lab` | Group conversation → transcript → AI summary and ≥3 directions → people choose → result |
+| Venue | `/venue` | The chosen/preferred venue (editable by organisers), candidates, production checklist |
+| Funding | `/funding` | Editable funding approach, budget, partners, offers of support, prize ideas (exploratory) |
+| Results | `/results` | A growing archive: projects, prototypes, ideas, presentations, documentation, initiatives |
+| Behind the scenes | `/organise`, `/decide`, `/groups`, `/docs`, `/activity`, `/art` | The organising team's tools, linked from the footer |
+
+## Running locally
+
+Node 22 (`.node-version`), Postgres.
 
 ```bash
+npm install
+# Use a LOCAL database for development: .env.local points at production (Neon).
+createdb wpgp_development
+printf 'DATABASE_URL=postgresql://localhost/wpgp_development\nDATABASE_URL_UNPOOLED=postgresql://localhost/wpgp_development\n' > .env.development.local
+npx drizzle-kit push        # create the schema locally
+npm run db:seed             # key decisions, workstreams, themes…
+npm run db:seed:demo        # optional: 24 fictional people (local databases only; --remove to delete)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.development.local` wins over `.env.local` for `next dev`, `drizzle-kit` and the seed/QA scripts.
+To deliberately target another database, export `DATABASE_URL`/`DATABASE_URL_UNPOOLED` in the shell.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Optional environment variables:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Effect |
+|---|---|
+| `ANTHROPIC_API_KEY` | The Lab can summarise conversations with Claude directly (otherwise groups use their own AI via copy/paste) |
+| `LAB_AI_MODEL` | Model for the Lab (default `claude-opus-5-5`) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Email verification, password reset and invitation emails |
+| `ADMIN_EMAILS` | Comma-separated emails that become admin at registration (no invitation needed) |
+| `APP_URL` | Base URL used in emailed links |
 
-## Learn More
+## Database migrations
 
-To learn more about Next.js, take a look at the following resources:
+The schema lives in `src/db/schema/*`. Changes for production are written as reviewed, additive SQL in
+[`migrations/`](migrations) and applied once, after a backup or a Neon branch:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+psql "$PRODUCTION_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0001_collaborative_platform.sql
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Do not run `npm run db:push` (it uses `--force`) against production: drizzle-kit also reports a false
+difference on composite primary keys (`upvotes`, `poll_votes`, `theme_speakers`) and would drop and re-create them.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run typecheck
+npm run lint
+BASE=http://localhost:3000 node scripts/qa/collab-e2e.mjs   # 20 steps: invitations, profile, themes, experts, programme, funding, Lab, results, authorisation
+BASE=http://localhost:3000 node scripts/qa/e2e.mjs          # 14 organising workflows
+FULL=1 BASE=http://localhost:3000 node scripts/qa/shots.mjs /tmp/shots / /people   # desktop + mobile screenshots, flags horizontal overflow
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Both end-to-end scripts write test data, so they refuse to run unless the database is local.

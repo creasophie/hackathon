@@ -33,7 +33,7 @@ export default async function ChallengesPage({ searchParams }: { searchParams: P
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={c.status} />
-                      {theme ? <Link href={`/programme/themes/${theme.slug}`} className="eyebrow hover:text-signal">{theme.title}</Link> : null}
+                      {theme ? <Link href={`/themes/${theme.slug}`} className="eyebrow hover:text-signal">{theme.title}</Link> : null}
                     </div>
                     <h3 className="mt-2 text-lg font-medium">
                       <Link href={`/programme/challenges/${c.slug}`} className="hover:text-signal">{c.title}</Link>

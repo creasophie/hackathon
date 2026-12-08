@@ -1,72 +1,75 @@
 import "server-only";
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { activity, groupMembers, groups, proposals, tasks, users, PARTICIPATION_ROLES } from "@/db/schema";
-import { str, optStr, parseList } from "@/lib/utils";
+import { activity, groupMembers, groups, proposals, tasks, themes, users } from "@/db/schema";
+import { DISCIPLINES, PARTICIPATION_ROLES, normalizeDisciplines, type Discipline, type ParticipationRole } from "@/lib/taxonomy";
+import { str, optStr } from "@/lib/utils";
 
-export type PublicPerson = Pick<
-  typeof users.$inferSelect,
-  | "id" | "name" | "handle" | "headline" | "location" | "organisation" | "participationRoles" | "disciplines"
-  | "skills" | "interests" | "avatarSeed" | "lookingForTeam" | "createdAt"
->;
-
-const publicCols = {
-  id: users.id,
-  name: users.name,
-  handle: users.handle,
-  headline: users.headline,
-  location: users.location,
-  organisation: users.organisation,
-  participationRoles: users.participationRoles,
-  disciplines: users.disciplines,
-  skills: users.skills,
-  interests: users.interests,
-  avatarSeed: users.avatarSeed,
-  lookingForTeam: users.lookingForTeam,
-  createdAt: users.createdAt,
+export type PublicPerson = {
+  id: string;
+  name: string;
+  handle: string;
+  organisation: string | null;
+  participationRoles: ParticipationRole[];
+  disciplines: Discipline[];
+  offer: string | null;
+  avatarSeed: string;
+  createdAt: Date;
 };
 
-export async function listPeople(f: { q?: string; role?: string; discipline?: string; team?: boolean }) {
-  const conds: SQL[] = [eq(users.isPublic, true)];
-  if (f.q) {
-    const like = `%${f.q}%`;
-    conds.push(
-      or(ilike(users.name, like), ilike(users.headline, like), sql`${users.skills}::text ilike ${like}`, sql`${users.interests}::text ilike ${like}`)!,
-    );
-  }
-  if (f.role) conds.push(sql`${users.participationRoles} @> ${JSON.stringify([f.role])}::jsonb`);
-  if (f.discipline) conds.push(sql`${users.disciplines} @> ${JSON.stringify([f.discipline])}::jsonb`);
-  if (f.team) conds.push(eq(users.lookingForTeam, true));
-  return db.select(publicCols).from(users).where(and(...conds)).orderBy(desc(users.createdAt)).limit(200);
+/**
+ * Everyone who chose to be visible, with disciplines folded into the current list.
+ * The community is small (invitation-based), so filtering happens in memory.
+ */
+export async function getCommunity(): Promise<PublicPerson[]> {
+  const rows = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      handle: users.handle,
+      organisation: users.organisation,
+      participationRoles: users.participationRoles,
+      disciplines: users.disciplines,
+      offer: users.offer,
+      avatarSeed: users.avatarSeed,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(eq(users.isPublic, true))
+    .orderBy(desc(users.createdAt))
+    .limit(1000);
+  return rows.map((r) => ({ ...r, disciplines: normalizeDisciplines(r.disciplines) }));
 }
 
+export function filterPeople(people: PublicPerson[], f: { q?: string; role?: string; discipline?: string }) {
+  const q = f.q?.toLowerCase();
+  return people.filter(
+    (p) =>
+      (!f.role || p.participationRoles.includes(f.role as ParticipationRole)) &&
+      (!f.discipline || p.disciplines.includes(f.discipline as Discipline)) &&
+      (!q || [p.name, p.organisation, p.offer].some((v) => v?.toLowerCase().includes(q))),
+  );
+}
+
+/** Totals across the whole community (including people hidden from the map), never naming anyone. */
 export async function peopleStats() {
-  const all = await db
-    .select({ roles: users.participationRoles, skills: users.skills, disciplines: users.disciplines, isPublic: users.isPublic, team: users.lookingForTeam })
-    .from(users);
-  const roleCounts = Object.fromEntries(PARTICIPATION_ROLES.map((r) => [r, 0])) as Record<string, number>;
-  const skillCounts = new Map<string, { label: string; n: number }>();
-  const discCounts = new Map<string, number>();
-  let team = 0;
+  const all = await db.select({ roles: users.participationRoles, disciplines: users.disciplines }).from(users);
+  const roleCounts = Object.fromEntries(PARTICIPATION_ROLES.map((r) => [r, 0])) as Record<ParticipationRole, number>;
+  const disciplineCounts = Object.fromEntries(DISCIPLINES.map((d) => [d, 0])) as Record<Discipline, number>;
+  let unspecified = 0;
   for (const u of all) {
-    for (const r of u.roles ?? []) roleCounts[r] = (roleCounts[r] ?? 0) + 1;
-    for (const d of u.disciplines ?? []) discCounts.set(d, (discCounts.get(d) ?? 0) + 1);
-    if (u.team) team++;
-    if (!u.isPublic) continue;
-    for (const s of u.skills ?? []) {
-      const k = s.toLowerCase();
-      const cur = skillCounts.get(k);
-      if (cur) cur.n++;
-      else skillCounts.set(k, { label: s, n: 1 });
-    }
+    for (const r of u.roles ?? []) if (r in roleCounts) roleCounts[r]++;
+    const ds = normalizeDisciplines(u.disciplines);
+    if (ds.length === 0) unspecified++;
+    for (const d of ds) disciplineCounts[d]++;
   }
-  return {
-    total: all.length,
-    lookingForTeam: team,
-    roleCounts,
-    topSkills: [...skillCounts.values()].sort((a, b) => b.n - a.n).slice(0, 18),
-    disciplines: [...discCounts.entries()].sort((a, b) => b[1] - a[1]),
-  };
+  return { total: all.length, roleCounts, disciplineCounts, unspecified };
+}
+
+/** Minimal public reference to a person (name + handle), for "shared by …" lines. Hidden profiles return null. */
+export async function getPersonById(id: string) {
+  const [u] = await db.select({ name: users.name, handle: users.handle, isPublic: users.isPublic }).from(users).where(eq(users.id, id)).limit(1);
+  return u?.isPublic ? u : null;
 }
 
 export async function getPersonByHandle(handle: string) {
@@ -101,27 +104,36 @@ export async function proposalsByUser(userId: string) {
     .limit(30);
 }
 
+export async function themesByUser(userId: string) {
+  return db
+    .select({ id: themes.id, slug: themes.slug, title: themes.title, status: themes.status })
+    .from(themes)
+    .where(eq(themes.proposedById, userId))
+    .orderBy(desc(themes.createdAt))
+    .limit(20);
+}
+
 export async function activityForUser(userId: string, limit = 15) {
   return db.select().from(activity).where(eq(activity.actorId, userId)).orderBy(desc(activity.createdAt)).limit(limit);
 }
 
-/** Parse the shared profile fields from a form. */
+/** Parse the (short) profile form. Older profile fields are left untouched in the database. */
 export function parseProfile(fd: FormData) {
-  const roles = fd.getAll("participationRoles").map(String).filter((r) => (PARTICIPATION_ROLES as readonly string[]).includes(r));
+  const roles = fd.getAll("participationRoles").map(String).filter((r): r is ParticipationRole => (PARTICIPATION_ROLES as readonly string[]).includes(r));
   return {
-    headline: optStr(fd.get("headline"))?.slice(0, 160) ?? null,
-    bio: optStr(fd.get("bio")),
-    location: optStr(fd.get("location")),
-    organisation: optStr(fd.get("organisation")),
-    participationRoles: roles as (typeof PARTICIPATION_ROLES)[number][],
-    disciplines: fd.getAll("disciplines").map(String).slice(0, 16),
-    skills: parseList(fd.get("skills")),
-    interests: parseList(fd.get("interests")),
-    offer: optStr(fd.get("offer")),
-    motivation: optStr(fd.get("motivation")),
-    availability: optStr(fd.get("availability")),
-    lookingForTeam: fd.get("lookingForTeam") === "on",
+    organisation: optStr(fd.get("organisation"))?.slice(0, 120) ?? null,
+    participationRoles: [...new Set(roles)],
+    disciplines: normalizeDisciplines(fd.getAll("disciplines").map(String)),
+    offer: optStr(fd.get("offer"))?.slice(0, 600) ?? null,
   };
+}
+
+/** Field errors shared by registration and profile editing. */
+export function profileErrors(p: ReturnType<typeof parseProfile>) {
+  const e: Record<string, string> = {};
+  if (p.participationRoles.length === 0) e.participationRoles = "Pick at least one way to take part.";
+  if (p.disciplines.length > 3) e.disciplines = "Pick at most three fields.";
+  return e;
 }
 
 export function safeNext(next: FormDataEntryValue | string | null | undefined, fallback: string) {

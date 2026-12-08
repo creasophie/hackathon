@@ -3,19 +3,20 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { UpvoteButton } from "@/components/engagement/upvote-button";
 import { ProgrammeTabs } from "@/components/programme/nav";
 import { ActionForm } from "@/components/programme/action-form";
-import { SESSION_KINDS, getSessions } from "@/lib/programme";
+import { SESSION_KINDS, getSessions, getSpeakers, getThemes } from "@/lib/programme";
+import { METHOD_STAGES, STAGE_INFO } from "@/lib/taxonomy";
 import { getUpvotes } from "@/lib/engagement";
 import { getKeyDecisionMap } from "@/lib/key-decisions";
 import { getCurrentUser, isSteward } from "@/lib/session";
 import { humanize } from "@/lib/utils";
 import { proposeSession, scheduleSession } from "../actions";
 
-export const metadata = { title: "Schedule · Programme" };
+export const metadata = { title: "Sessions & ideas · Programme" };
 
 const fieldCls = "rounded-[var(--radius-sm)] bg-ink-2 px-2 py-1.5 text-sm ring-1 ring-inset ring-line outline-none focus:ring-signal/70";
 
 export default async function SchedulePage() {
-  const [user, sessions, kd] = await Promise.all([getCurrentUser(), getSessions(), getKeyDecisionMap()]);
+  const [user, sessions, kd, themes, speakers] = await Promise.all([getCurrentUser(), getSessions(), getKeyDecisionMap(), getThemes(), getSpeakers()]);
   const votes = await getUpvotes("session", sessions.map((s) => s.id), user?.id);
   const steward = isSteward(user);
   const scheduled = sessions.filter((s) => s.status === "scheduled" && s.day);
@@ -26,7 +27,7 @@ export default async function SchedulePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Programme · run of show" title="Co-created schedule" lede="Anyone can propose a session. Stewards accept and place what the community backs into the days." />
+      <PageHeader eyebrow="Programme · sessions" title="Sessions & ideas" lede="The organising team shapes the programme. Everyone can suggest a session, an activity or a format; support the ideas you like." />
       <ProgrammeTabs active="/programme/schedule" />
       <Section>
         <Card className="mb-8 flex flex-wrap items-center gap-3">
@@ -36,7 +37,7 @@ export default async function SchedulePage() {
           <span className="text-sm text-ivory-mute">Days are shown relative to the event (Day 1, Day 2…).</span>
         </Card>
         <div className="grid gap-4 md:grid-cols-3">
-          {[1, 2, 3].map((d) => {
+          {[1, 2, 3].filter((d) => d === 1 || scheduled.some((s) => s.day === d)).map((d) => {
             const items = scheduled.filter((s) => s.day === d);
             return (
               <div key={d} className="rounded-[var(--radius)] bg-ink-1 p-4 ring-1 ring-inset ring-line">
@@ -45,7 +46,7 @@ export default async function SchedulePage() {
                   <ol className="grid gap-2">
                     {items.map((s) => (
                       <li key={s.id} className="rounded-[var(--radius-sm)] bg-ink-2 p-3">
-                        <p className="font-mono text-xs text-signal">{s.startTime}{s.endTime ? `–${s.endTime}` : ""}{s.room ? ` · ${s.room}` : ""}</p>
+                        <p className="font-mono text-xs text-signal">{s.startTime}{s.endTime ? `–${s.endTime}` : ""}{s.room ? ` · ${s.room}` : ""}{s.stage ? ` · ${STAGE_INFO[s.stage].label}` : ""}</p>
                         <p className="mt-1 font-medium">{s.title}</p>
                         <p className="text-xs text-ivory-mute">{humanize(s.kind)}{s.hostName ? ` · ${s.hostName}` : ""}</p>
                         {steward ? (
@@ -98,6 +99,10 @@ export default async function SchedulePage() {
                               <input name="startTime" type="time" required aria-label="Start" className={fieldCls} />
                               <input name="endTime" type="time" aria-label="End" className={fieldCls} />
                               <input name="room" placeholder="Room" aria-label="Room" className={`${fieldCls} w-28`} />
+                              <select name="stage" aria-label="Stage" className={fieldCls} defaultValue={s.stage ?? ""}>
+                                <option value="">No stage</option>
+                                {METHOD_STAGES.map((st) => <option key={st} value={st}>{STAGE_INFO[st].label}</option>)}
+                              </select>
                               <Button type="submit" size="sm" variant="lime">Schedule</Button>
                             </form>
                           </div>
@@ -109,16 +114,46 @@ export default async function SchedulePage() {
               </ul>
             )}
           </div>
-          <Card className="h-fit">
-            <h2 className="display mb-4 text-2xl">Propose a session</h2>
+          <Card className="h-fit" id="propose">
+            <h2 className="display mb-4 text-2xl">{steward ? "Add a session" : "Suggest a session"}</h2>
             {user ? (
-              <ActionForm action={proposeSession} submitLabel="Propose session" pendingLabel="Proposing…">
+              <ActionForm action={proposeSession} submitLabel={steward ? "Add session" : "Suggest session"} pendingLabel="Saving…">
                 <Field label="Title" htmlFor="p-title"><Input id="p-title" name="title" required /></Field>
-                <Field label="Kind" htmlFor="p-kind">
-                  <Select id="p-kind" name="kind" defaultValue="talk">{SESSION_KINDS.map((k) => <option key={k} value={k}>{humanize(k)}</option>)}</Select>
-                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Kind" htmlFor="p-kind">
+                    <Select id="p-kind" name="kind" defaultValue="talk">{SESSION_KINDS.map((k) => <option key={k} value={k}>{humanize(k)}</option>)}</Select>
+                  </Field>
+                  <Field label="Stage" htmlFor="p-stage">
+                    <Select id="p-stage" name="stage" defaultValue="">
+                      <option value="">Not sure</option>
+                      {METHOD_STAGES.map((st) => <option key={st} value={st}>{STAGE_INFO[st].label}</option>)}
+                    </Select>
+                  </Field>
+                </div>
                 <Field label="Description" htmlFor="p-desc"><Textarea id="p-desc" name="description" required rows={4} /></Field>
+                <Field label="Theme (optional)" htmlFor="p-theme">
+                  <Select id="p-theme" name="themeId" defaultValue="">
+                    <option value="">None</option>
+                    {themes.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+                  </Select>
+                </Field>
                 <Field label="Host" htmlFor="p-host" hint="Defaults to your name"><Input id="p-host" name="hostName" /></Field>
+                {steward ? (
+                  <>
+                    <Field label="Expert (optional)" htmlFor="p-speaker">
+                      <Select id="p-speaker" name="speakerId" defaultValue="">
+                        <option value="">None</option>
+                        {speakers.map(({ speaker: sp }) => <option key={sp.id} value={sp.id}>{sp.name}</option>)}
+                      </Select>
+                    </Field>
+                    <div className="grid grid-cols-3 gap-3">
+                      <Field label="Day" htmlFor="p-day"><Select id="p-day" name="day" defaultValue="1"><option value="1">1</option><option value="2">2</option><option value="3">3</option></Select></Field>
+                      <Field label="Start" htmlFor="p-start"><Input id="p-start" name="startTime" type="time" /></Field>
+                      <Field label="End" htmlFor="p-end"><Input id="p-end" name="endTime" type="time" /></Field>
+                    </div>
+                    <p className="text-xs text-ivory-mute">With a start time the session goes straight into the run of show.</p>
+                  </>
+                ) : null}
               </ActionForm>
             ) : (
               <LinkButton href="/login?next=/programme/schedule">Sign in to propose</LinkButton>

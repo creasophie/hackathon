@@ -15,7 +15,7 @@ export default async function MilestonesPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Organise · Milestones" title="The road to January" lede="Target dates we are working towards. Targets, not promises: stewards update their status as reality unfolds." />
+      <PageHeader eyebrow="Organise · Milestones" title="The road to January" lede="Target dates we are working towards. Targets, not promises: organisers update their status as reality unfolds." />
       <div className="wrap grid gap-10 py-12 lg:grid-cols-[1.5fr_1fr]">
         <div>
           {milestones.length ? (

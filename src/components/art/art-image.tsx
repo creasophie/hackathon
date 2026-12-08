@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { Artwork } from "@/content/artworks";
 import { cn } from "@/lib/utils";
 
-const FALLBACK = ["#ff5b1f", "#9d8cff", "#5ee0e6", "#12100e"];
+const FALLBACK = ["#0f7a4f", "#6250d6", "#2a78d6", "#f2f1eb"];
 
 /** Generative stand-in used when no artwork is available, so layouts never break. */
 export function ArtFallback({ seed = "wpgp", palette = FALLBACK, className }: { seed?: string; palette?: string[]; className?: string }) {
@@ -14,7 +14,7 @@ export function ArtFallback({ seed = "wpgp", palette = FALLBACK, className }: { 
       aria-hidden
       className={cn("absolute inset-0 overflow-hidden bg-ink-2", className)}
       style={{
-        background: `radial-gradient(60% 70% at ${20 + (h % 60)}% ${10 + (h % 50)}%, ${a}aa, transparent 65%), radial-gradient(50% 60% at ${80 - (h % 40)}% 80%, ${b}99, transparent 60%), conic-gradient(from ${h % 360}deg at 50% 50%, ${c}44, transparent 30%, ${a}33, transparent 70%), #12100e`,
+        background: `radial-gradient(60% 70% at ${20 + (h % 60)}% ${10 + (h % 50)}%, ${a}aa, transparent 65%), radial-gradient(50% 60% at ${80 - (h % 40)}% 80%, ${b}99, transparent 60%), conic-gradient(from ${h % 360}deg at 50% 50%, ${c}44, transparent 30%, ${a}33, transparent 70%), #f2f1eb`,
       }}
     />
   );

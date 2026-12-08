@@ -112,7 +112,7 @@ export async function moveProposal(_: ActionState, fd: FormData): Promise<Action
   if (!p) return { error: "Proposal not found." };
   if (status === "withdrawn") {
     if (p.authorId !== user.id && !isSteward(user)) return { error: "Only the author can withdraw." };
-  } else if (!isSteward(user)) return { error: "Only stewards can move proposals." };
+  } else if (!isSteward(user)) return { error: "Only organisers can move proposals." };
   if (!["discussion", "voting", "accepted", "rejected", "withdrawn"].includes(status)) return { error: "Invalid status." };
   const final = status === "accepted" || status === "rejected";
   if (final && !outcome) return { error: "Describe the outcome when deciding.", fieldErrors: { outcome: "Required." } };
@@ -224,7 +224,7 @@ export async function setIdeaStatus(fd: FormData) {
 
 export async function updateKeyDecision(_: ActionState, fd: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user || !isSteward(user)) return { error: "Only stewards can update key decisions." };
+  if (!user || !isSteward(user)) return { error: "Only organisers can update key decisions." };
   const key = str(fd.get("key"));
   const value = str(fd.get("value"));
   const status = str(fd.get("status")) as KeyDecisionStatus;

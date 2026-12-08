@@ -20,7 +20,9 @@ export type TargetType =
   | "venue"
   | "partner"
   | "bounty"
-  | "milestone";
+  | "milestone"
+  | "conversation"
+  | "direction";
 
 export const comments = pgTable(
   "comments",

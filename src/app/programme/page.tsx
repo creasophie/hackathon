@@ -1,74 +1,119 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { pickArtwork } from "@/content/artworks";
-import { CardLink, EmptyState, LinkButton, PageHeader, Section, Stat, StatusBadge } from "@/components/ui";
+import { Card, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
 import { ProgrammeTabs } from "@/components/programme/nav";
-import { ThemeCard } from "@/components/programme/cards";
-import { getChallenges, getSessions, getSpeakers, getThemes } from "@/lib/programme";
-import { getUpvotes } from "@/lib/engagement";
-import { getCurrentUser } from "@/lib/session";
+import { MethodStages } from "@/components/method/stages";
+import { getSessions, getSpeakers, getThemes } from "@/lib/programme";
+import { getKeyDecisionMap } from "@/lib/key-decisions";
+import { getCurrentUser, isSteward } from "@/lib/session";
+import { METHOD_STAGES, type MethodStage } from "@/lib/taxonomy";
+import { humanize } from "@/lib/utils";
 
-export const metadata = { title: "Programme" };
+export const metadata: Metadata = { title: "Programme" };
+
+const FACTS = ["date", "venue", "format", "capacity"] as const;
 
 export default async function ProgrammePage() {
-  const [user, themes, challenges, speakers, sessions] = await Promise.all([getCurrentUser(), getThemes(), getChallenges(), getSpeakers(), getSessions()]);
-  const votes = await getUpvotes("theme", themes.map((t) => t.id), user?.id);
-  const open = challenges.filter((c) => c.challenge.status === "open" || c.challenge.status === "draft").slice(0, 6);
-  const sp = (s: string) => speakers.filter((x) => x.speaker.status === s).length;
-  const scheduled = sessions.filter((s) => s.status === "scheduled").length;
+  const [user, sessions, speakers, themes, kd] = await Promise.all([getCurrentUser(), getSessions(), getSpeakers(), getThemes(), getKeyDecisionMap()]);
+  const placed = sessions
+    .filter((s) => s.status === "scheduled" || s.status === "accepted")
+    .sort((a, b) => (a.day ?? 9) - (b.day ?? 9) || (a.startTime ?? "99").localeCompare(b.startTime ?? "99"));
+  const byStage = (st: MethodStage) => placed.filter((s) => s.stage === st);
+  const unstaged = placed.filter((s) => !s.stage || !(METHOD_STAGES as readonly string[]).includes(s.stage));
+  const confirmed = speakers.filter((s) => s.speaker.status === "confirmed");
+  const selected = themes.filter((t) => t.status === "adopted" && !t.parentId);
+  const steward = isSteward(user);
+
+  const list = (items: typeof placed) =>
+    items.length ? (
+      <ul className="grid gap-2">
+        {items.map((s) => (
+          <li key={s.id} className="text-sm">
+            <span className="font-mono text-xs text-signal">{s.startTime ? `${s.startTime}${s.endTime ? `–${s.endTime}` : ""}` : "time tbd"}</span>
+            <p className="font-medium">{s.title}</p>
+            <p className="text-xs text-ivory-mute">{humanize(s.kind)}{s.hostName ? ` · ${s.hostName}` : ""}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="text-sm text-ivory-mute">Being shaped by the organisers.</p>
+    );
 
   return (
     <>
       <PageHeader
-        eyebrow="Programme · co-created"
-        title="Themes, challenges and the run of show"
-        lede="Nothing here is fixed yet. Propose themes, bring a real-world question, suggest experts and sessions. Stewards adopt and schedule what the community backs."
-        art={pickArtwork("programme", "future")?.src}
+        eyebrow="Programme"
+        title="Collect, experiment, realize"
+        lede="The hackathon is the start of a collaborative process. We go broad to gather knowledge, broad and deep to explore possibilities, and narrow to make something tangible."
         actions={
           <>
-            <LinkButton href="/programme/challenges#submit">Submit a challenge</LinkButton>
-            <LinkButton href="/programme/themes#propose" variant="secondary">Propose a theme</LinkButton>
+            <LinkButton href="/programme/schedule#propose">{steward ? "Add a session" : "Suggest something for the programme"}</LinkButton>
+            <LinkButton href="/themes" variant="secondary">See the themes</LinkButton>
           </>
         }
       />
       <ProgrammeTabs active="/programme" />
 
-      <Section eyebrow="Themes" title="What we hack on" actions={<LinkButton href="/programme/themes" variant="ghost" size="sm">All themes →</LinkButton>}>
-        {themes.length === 0 ? (
-          <EmptyState title="No themes yet" body="Be the first to propose a theme for the hackathon." action={<LinkButton href="/programme/themes#propose">Propose a theme</LinkButton>} />
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {themes.map((t) => (
-              <ThemeCard key={t.id} theme={t} count={votes.counts.get(t.id) ?? 0} upvoted={votes.mine.has(t.id)} signedIn={!!user} challengeCount={challenges.filter((c) => c.challenge.themeId === t.id).length} />
-            ))}
+      <Section>
+        <MethodStages extra={{ collect: list(byStage("collect")), experiment: list(byStage("experiment")), realize: list(byStage("realize")) }} />
+        {unstaged.length ? (
+          <div className="mt-6">
+            <p className="eyebrow mb-2">Also on the programme</p>
+            {list(unstaged)}
           </div>
-        )}
+        ) : null}
       </Section>
 
-      <Section eyebrow="Challenges" title="Open questions" actions={<LinkButton href="/programme/challenges" variant="ghost" size="sm">All challenges →</LinkButton>}>
-        {open.length === 0 ? (
-          <EmptyState title="No challenges yet" body="Bring a concrete question from your work as a peacebuilder, researcher or organisation." action={<LinkButton href="/programme/challenges#submit">Submit a challenge</LinkButton>} />
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {open.map(({ challenge: c, theme }) => (
-              <CardLink key={c.id} href={`/programme/challenges/${c.slug}`}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge status={c.status} />
-                  {theme ? <span className="eyebrow">{theme.title}</span> : null}
+      <Section eyebrow="The setting" title="What we know so far">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {FACTS.map((k) => {
+            const d = kd[k];
+            if (!d) return null;
+            return (
+              <Card key={k} className="grid content-start gap-2 p-5 sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="eyebrow">{d.label}</p>
+                  <StatusBadge status={d.status} />
                 </div>
-                <h3 className="mt-3 text-lg font-medium group-hover:text-signal">{c.title}</h3>
-                <p className="mt-1 text-sm text-ivory-dim">{c.question}</p>
-              </CardLink>
-            ))}
-          </div>
-        )}
+                <p>{d.value}</p>
+              </Card>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-ivory-mute">
+          These are kept as open decisions until confirmed. <Link href="/venue" className="underline">Venue details</Link> · <Link href="/decide" className="underline">All decisions</Link>
+        </p>
       </Section>
 
-      <Section eyebrow="People & sessions" title="Pipeline">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Experts suggested" value={sp("suggested")} hint={<Link href="/programme/speakers" className="hover:text-signal">Suggest someone →</Link>} />
-          <Stat label="Contacted" value={sp("contacted")} />
-          <Stat label="Confirmed speakers" value={sp("confirmed")} accent="var(--lime)" />
-          <Stat label="Sessions" value={sessions.length} hint={<Link href="/programme/schedule" className="hover:text-signal">{scheduled} scheduled · propose one →</Link>} />
+      <Section eyebrow="Opening" title="Experts and themes">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <p className="eyebrow mb-3">{confirmed.length} confirmed expert{confirmed.length === 1 ? "" : "s"}</p>
+            {confirmed.length ? (
+              <ul className="grid gap-2">
+                {confirmed.map(({ speaker: s }) => (
+                  <li key={s.id}>
+                    <Link href={`/experts/${s.id}`} className="font-medium hover:text-signal">{s.name}</Link>
+                    <p className="text-sm text-ivory-dim">{s.talkTitle ?? s.expertise}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ivory-mute">Experts open the day with three-minute introductions. <Link href="/experts" className="text-signal underline">See who is suggested</Link>.</p>
+            )}
+          </Card>
+          <Card>
+            <p className="eyebrow mb-3">{selected.length} selected theme{selected.length === 1 ? "" : "s"}</p>
+            {selected.length ? (
+              <ul className="grid gap-2">
+                {selected.map((t) => (
+                  <li key={t.id}><Link href={`/themes/${t.slug}`} className="font-medium hover:text-signal">{t.title}</Link></li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ivory-mute">Themes are selected from what the community shares. <Link href="/themes" className="text-signal underline">Share one</Link>.</p>
+            )}
+          </Card>
         </div>
       </Section>
     </>

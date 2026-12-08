@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NAV } from "./nav-config";
+import { BACKSTAGE, NAV } from "./nav-config";
 import { BrandMark } from "./brand-mark";
 
 export function SiteFooter() {
@@ -14,8 +14,8 @@ export function SiteFooter() {
             <p className="display text-3xl">World Peace Goes Public</p>
           </div>
           <p className="max-w-md text-sm text-ivory-dim">
-            An open, community-organised hackathon, planned for mid-January 2027 in Amsterdam. Everything is built in the open:
-            date, venue, programme, partners and funding are decided together, on this platform.
+            What if peace went public? People, knowledge, technology and resources coming together to build positive peace. It starts with a
+            hackathon, and continues as a collaborative process: collect, experiment, realize.
           </p>
         </div>
         <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
@@ -26,9 +26,12 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="grid content-start gap-2 text-sm">
-          <Link href="/art" className="text-ivory-dim hover:text-ivory">The art collection</Link>
-          <Link href="/docs" className="text-ivory-dim hover:text-ivory">Shared documentation</Link>
-          <Link href="/activity" className="text-ivory-dim hover:text-ivory">Live activity</Link>
+          <p className="eyebrow mb-1">Behind the scenes</p>
+          {BACKSTAGE.map((n) => (
+            <Link key={n.href} href={n.href} className="text-ivory-dim hover:text-ivory">
+              {n.label}
+            </Link>
+          ))}
           <a href="https://world-peace-goes-public.vercel.app/" className="text-ivory-dim hover:text-ivory" target="_blank" rel="noreferrer">
             The PEACE IPO concept ↗
           </a>

@@ -1,40 +1,12 @@
-import { boolean, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 
-/** Platform-wide permission level. Stewards can move items through formal states (decide, schedule, confirm). */
+/** Platform-wide permission level. Organisers can move items through formal states (decide, schedule, confirm). */
 export type PlatformRole = "member" | "steward" | "admin";
 
-/** How someone wants to take part. A person can hold several. */
-export const PARTICIPATION_ROLES = [
-  "participant",
-  "expert",
-  "speaker",
-  "organiser",
-  "partner",
-  "supporter",
-  "volunteer",
-  "artist",
-] as const;
-export type ParticipationRole = (typeof PARTICIPATION_ROLES)[number];
-
-export const DISCIPLINES = [
-  "AI & machine learning",
-  "Software engineering",
-  "Blockchain & web3",
-  "Design & UX",
-  "Data & research",
-  "Economics & finance",
-  "Peacebuilding & mediation",
-  "Policy & law",
-  "Art & culture",
-  "Media & storytelling",
-  "Event production",
-  "Community & facilitation",
-  "Robotics & hardware",
-  "Biotech & health",
-  "Education",
-  "Fundraising & partnerships",
-] as const;
+/** Roles and disciplines live in the client-safe taxonomy module (relative path: drizzle-kit has no "@/" alias). */
+import type { ParticipationRole } from "../../lib/taxonomy";
+export { DISCIPLINES, PARTICIPATION_ROLES, type Discipline, type ParticipationRole } from "../../lib/taxonomy";
 
 export const users = pgTable(
   "users",
@@ -63,10 +35,38 @@ export const users = pgTable(
     isPublic: boolean("is_public").notNull().default(true),
     lookingForTeam: boolean("looking_for_team").notNull().default(false),
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+    /** Who invited this person (the platform is invitation-based). Plain uuids to keep the table self-contained. */
+    invitedById: uuid("invited_by_id"),
+    invitationId: uuid("invitation_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("users_email_idx").on(t.email), uniqueIndex("users_handle_idx").on(t.handle)],
+);
+
+/**
+ * Invitations. Joining the platform requires one (except for the very first account).
+ * Only a SHA-256 of the token is stored, so a link can be shown once and never recovered:
+ * lost links are revoked and re-issued. `email`, when set, must match the person who registers.
+ */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: id(),
+    tokenHash: text("token_hash").notNull(),
+    email: text("email"),
+    name: text("name"),
+    /** Roles pre-selected on the join form. */
+    roles: jsonb("roles").$type<ParticipationRole[]>().notNull().default([]),
+    note: text("note"),
+    maxUses: integer("max_uses").notNull().default(1),
+    uses: integer("uses").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    invitedById: uuid("invited_by_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("invitations_token_idx").on(t.tokenHash)],
 );
 
 /**

@@ -12,18 +12,21 @@ export function ActionForm({
   submitLabel,
   pendingLabel,
   className,
+  resetOnSuccess = true,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   children: ReactNode;
   submitLabel: string;
   pendingLabel?: string;
   className?: string;
+  /** Clear the fields after a successful submit (default). Turn off for edit forms. */
+  resetOnSuccess?: boolean;
 }) {
   const [state, formAction] = useActionState(action, {} as ActionState);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state.ok) ref.current?.reset();
-  }, [state]);
+    if (state.ok && resetOnSuccess) ref.current?.reset();
+  }, [state, resetOnSuccess]);
   return (
     <form ref={ref} action={formAction} className={cn("grid gap-4", className)}>
       {children}

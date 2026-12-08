@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV } from "./nav-config";
+import { BACKSTAGE, NAV } from "./nav-config";
 
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
@@ -22,7 +22,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -40,18 +40,26 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
         <div id="mobile-nav" className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-ink px-[var(--gutter)] py-8">
           <nav aria-label="Mobile" className="grid gap-1">
             {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="display border-b border-line py-3 text-4xl">
+              <Link key={item.href} href={item.href} className="display border-b border-line py-3 text-3xl">
                 {item.label}
               </Link>
             ))}
-            <Link href={signedIn ? "/me" : "/join"} className="display py-3 text-4xl text-signal">
-              {signedIn ? "My profile" : "Join the initiative"}
+            <Link href={signedIn ? "/me" : "/join"} className="display py-3 text-3xl text-signal">
+              {signedIn ? "My profile" : "Join (by invitation)"}
             </Link>
             {!signedIn ? (
               <Link href="/login" className="py-2 text-ivory-dim">
                 Sign in
               </Link>
             ) : null}
+            <p className="eyebrow mt-6 mb-1">Behind the scenes</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {BACKSTAGE.map((item) => (
+                <Link key={item.href} href={item.href} className="py-1 text-ivory-dim">
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           </nav>
         </div>
       ) : null}

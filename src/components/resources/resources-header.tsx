@@ -6,7 +6,7 @@ import { resourceTabs } from "@/lib/resources";
 export function ResourcesHeader({ active, title, lede, actions }: { active: string; title: ReactNode; lede?: ReactNode; actions?: ReactNode }) {
   return (
     <>
-      <PageHeader eyebrow="Venue, partners & funding" title={title} lede={lede} actions={actions} art={pickArtwork("resources", "economy")?.src} />
+      <PageHeader eyebrow="Funding" title={title} lede={lede} actions={actions} art={pickArtwork("resources", "economy")?.src} />
       <div className="wrap pt-6">
         <Tabs items={resourceTabs} active={active} />
       </div>

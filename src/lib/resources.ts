@@ -15,12 +15,11 @@ export const CONTRIBUTION_STATUSES = ["offered", "accepted", "delivered", "decli
 export const BOUNTY_STATUSES = ["proposed", "funded", "open", "awarded", "withdrawn"] as const;
 
 export const resourceTabs = [
-  { href: "/resources", label: "Overview" },
-  { href: "/resources/venue", label: "Venue" },
-  { href: "/resources/partners", label: "Partners" },
-  { href: "/resources/budget", label: "Budget" },
-  { href: "/resources/contribute", label: "Contribute" },
-  { href: "/resources/bounties", label: "Bounties & prizes" },
+  { href: "/funding", label: "Approach" },
+  { href: "/funding/partners", label: "Partners" },
+  { href: "/funding/budget", label: "Budget" },
+  { href: "/funding/contribute", label: "Contribute" },
+  { href: "/funding/bounties", label: "Prize ideas" },
 ];
 
 export async function getVenues() {

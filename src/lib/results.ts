@@ -1,15 +1,28 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { challenges, groupMembers, projectUpdates, projects, users } from "@/db/schema";
-import type { ProjectStage } from "@/db/schema";
+import { challenges, conversations, groupMembers, projectUpdates, projects, themes, users } from "@/db/schema";
+import type { ProjectKind, ProjectStage } from "@/db/schema";
 
 export const PROJECT_STAGES = ["idea", "prototype", "pilot", "continuing", "archived"] as const;
+export const PROJECT_KINDS = ["project", "prototype", "idea", "presentation", "documentation", "initiative"] as const;
+export const KIND_LABEL: Record<(typeof PROJECT_KINDS)[number], string> = {
+  project: "Project",
+  prototype: "Prototype",
+  idea: "Idea",
+  presentation: "Presentation",
+  documentation: "Documentation",
+  initiative: "Follow-up initiative",
+};
 export type Project = typeof projects.$inferSelect;
 
-export async function getProjects(stage?: ProjectStage) {
-  const base = db.select().from(projects);
-  return stage ? base.where(eq(projects.stage, stage)).orderBy(desc(projects.updatedAt)) : base.orderBy(desc(projects.updatedAt));
+export async function getProjects(f: { stage?: ProjectStage; kind?: ProjectKind; themeId?: string } = {}) {
+  const conds = [
+    f.stage ? eq(projects.stage, f.stage) : undefined,
+    f.kind ? eq(projects.kind, f.kind) : undefined,
+    f.themeId ? eq(projects.themeId, f.themeId) : undefined,
+  ].filter(Boolean);
+  return db.select().from(projects).where(and(...conds)).orderBy(desc(projects.updatedAt));
 }
 
 export async function getProject(slug: string) {
@@ -17,7 +30,9 @@ export async function getProject(slug: string) {
   if (!p) return null;
   const [creator] = p.createdById ? await db.select({ name: users.name, handle: users.handle }).from(users).where(eq(users.id, p.createdById)).limit(1) : [];
   const [challenge] = p.challengeId ? await db.select({ slug: challenges.slug, title: challenges.title }).from(challenges).where(eq(challenges.id, p.challengeId)).limit(1) : [];
-  return { project: p, creator: creator ?? null, challenge: challenge ?? null };
+  const [theme] = p.themeId ? await db.select({ slug: themes.slug, title: themes.title }).from(themes).where(eq(themes.id, p.themeId)).limit(1) : [];
+  const [conversation] = p.conversationId ? await db.select({ id: conversations.id, title: conversations.title }).from(conversations).where(eq(conversations.id, p.conversationId)).limit(1) : [];
+  return { project: p, creator: creator ?? null, challenge: challenge ?? null, theme: theme ?? null, conversation: conversation ?? null };
 }
 
 export async function getProjectUpdates(projectId: string) {

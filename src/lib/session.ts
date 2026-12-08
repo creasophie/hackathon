@@ -70,6 +70,6 @@ export function isSteward(user: Pick<CurrentUser, "platformRole"> | null | undef
 /** Stewards (and admins) may move items through formal states. */
 export async function requireSteward(next = "/"): Promise<CurrentUser> {
   const user = await requireUser(next);
-  if (!isSteward(user)) throw new Error("Only stewards can do this.");
+  if (!isSteward(user)) throw new Error("Only organisers can do this.");
   return user;
 }

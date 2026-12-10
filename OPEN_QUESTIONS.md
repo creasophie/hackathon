@@ -6,13 +6,13 @@ Nothing below has been built as if it were decided.
 
 ## Event format
 
-1. **Date and time.** The conversation works with an afternoon (13:00–17:00). The platform still shows the
-   `date` key decision as "Mid-January 2027 (to be decided)". Who confirms the date, and when?
-2. **Capacity.** The conversation assumes about fifty invited people in groups of four or five, while the
-   `capacity` key decision still says "300–800". Update the key decision once decided.
-3. **Venue.** The conversation names De Waag (Waag Society, Amsterdam). The production database still has
-   "De Beurs" as the proposed venue. An organiser can add De Waag on `/venue`, mark it preferred, and update
-   the `venue` key decision on `/decide`. This has deliberately not been changed in production by the build.
+1. **Date and time.** The `format` key decision now says "An afternoon, 13:00–17:00, without lunch" (status:
+   proposed). The `date` is still "Mid-January 2027 (to be decided)". Who confirms the date, and when?
+2. **Capacity.** The `capacity` key decision now says "About 50 invited people, in groups of 4–5"
+   (status: proposed). Confirm it on `/decide` once decided.
+3. **Venue.** De Waag (Nieuwmarkt 4, Amsterdam) has been added as the preferred venue and the `venue` key
+   decision updated (status: proposed, not confirmed). De Beurs is kept as a candidate. Terms, cost and date
+   with De Waag still need to be agreed.
 4. **Group forming.** How are groups formed on the day: by theme, by a mix of disciplines, by choice? Should
    every group have at least one person with AI experience and a laptop with an AI subscription? Groups now
    show their mix of fields, and hackathon teams get a gentle hint when nobody brings Technology & AI; nothing

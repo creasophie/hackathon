@@ -4,7 +4,7 @@ import { EmptyState, LinkButton, PageHeader, Section } from "@/components/ui";
 import { PersonCard } from "@/components/people/person-card";
 import { Constellation } from "@/components/people/constellation";
 import { filterPeople, getCommunity, peopleStats } from "@/lib/people";
-import { getCurrentUser, isSteward } from "@/lib/session";
+import { getCurrentUser } from "@/lib/session";
 import { DISCIPLINE_COLOR, DISCIPLINES, PARTICIPATION_ROLES, ROLE_INFO, UNSPECIFIED } from "@/lib/taxonomy";
 
 export const metadata: Metadata = { title: "People" };
@@ -39,7 +39,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         actions={
           me ? (
             <>
-              {isSteward(me) ? <LinkButton href="/people/invite">Invite people</LinkButton> : null}
+              <LinkButton href="/people/invite">Invite people</LinkButton>
               <LinkButton href="/me#edit" variant="secondary">Edit my profile</LinkButton>
             </>
           ) : (

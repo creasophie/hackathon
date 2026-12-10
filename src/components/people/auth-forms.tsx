@@ -46,40 +46,56 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
   );
 }
 
-export function InviteForm() {
+/**
+ * Stewards can pre-select roles and make multi-use links; members create personal, single-use links
+ * and see how many they have `left`. The form stays mounted when the last one is used, so its link still shows.
+ */
+export function InviteForm({ steward = false, left = null, quota = 0 }: { steward?: boolean; left?: number | null; quota?: number }) {
   const [state, action] = useActionState(createInvitationAction, initialActionState as Awaited<ReturnType<typeof createInvitationAction>>);
   const e = state.fieldErrors ?? {};
   const [copied, setCopied] = useState(false);
   return (
     <div className="grid gap-6">
-      <form action={action} className="grid gap-5" onSubmit={() => setCopied(false)}>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Name (optional)" htmlFor="inv-name">
-            <Input id="inv-name" name="name" maxLength={120} />
-          </Field>
-          <Field label="Email (optional)" htmlFor="inv-email" hint="With an email, only that person can use the link." error={e.email}>
-            <Input id="inv-email" name="email" type="email" />
-          </Field>
+      {left === 0 ? (
+        <div className="grid gap-1">
+          <p className="font-medium">You have used your invitations</p>
+          <p className="text-sm text-ivory-dim">Thank you for bringing people in. Know more people who should be here? Ask one of the stewards.</p>
         </div>
-        <Field label="Suggested roles (optional)" hint="Pre-selected on their join form; they can change them.">
-          <ChipGroup name="participationRoles" options={PARTICIPATION_ROLES} labels={ROLE_INFO} />
-        </Field>
-        <Field label="Personal note (optional)" htmlFor="inv-note">
-          <Textarea id="inv-note" name="note" rows={2} maxLength={500} placeholder="Why you'd love them to be part of this" />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="How many people can use this link?" htmlFor="inv-uses" error={e.maxUses} hint="1 for a personal link; more for a small circle.">
-            <Input id="inv-uses" name="maxUses" type="number" min={1} max={100} defaultValue={1} />
+      ) : (
+        <form action={action} className="grid gap-5" onSubmit={() => setCopied(false)}>
+          {left !== null ? <p className="text-sm text-ivory-mute">{left} of {quota} invitations left · each link is personal and works once.</p> : null}
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Name (optional)" htmlFor="inv-name">
+              <Input id="inv-name" name="name" maxLength={120} />
+            </Field>
+            <Field label="Email (optional)" htmlFor="inv-email" hint="With an email, only that person can use the link." error={e.email}>
+              <Input id="inv-email" name="email" type="email" />
+            </Field>
+          </div>
+          {steward ? (
+            <Field label="Suggested roles (optional)" hint="Pre-selected on their join form; they can change them.">
+              <ChipGroup name="participationRoles" options={PARTICIPATION_ROLES} labels={ROLE_INFO} />
+            </Field>
+          ) : null}
+          <Field label="Personal note (optional)" htmlFor="inv-note">
+            <Textarea id="inv-note" name="note" rows={2} maxLength={500} placeholder="Why you'd love them to be part of this" />
           </Field>
-          <Field label="Valid for (days)" htmlFor="inv-days">
-            <Input id="inv-days" name="days" type="number" min={1} max={365} defaultValue={30} />
-          </Field>
-        </div>
-        <FormMessage state={state} />
-        <div>
-          <SubmitButton pendingLabel="Creating…">Create invitation</SubmitButton>
-        </div>
-      </form>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {steward ? (
+              <Field label="How many people can use this link?" htmlFor="inv-uses" error={e.maxUses} hint="1 for a personal link; more for a small circle.">
+                <Input id="inv-uses" name="maxUses" type="number" min={1} max={100} defaultValue={1} />
+              </Field>
+            ) : null}
+            <Field label="Valid for (days)" htmlFor="inv-days">
+              <Input id="inv-days" name="days" type="number" min={1} max={365} defaultValue={30} />
+            </Field>
+          </div>
+          <FormMessage state={state} />
+          <div>
+            <SubmitButton pendingLabel="Creating…">Create invitation</SubmitButton>
+          </div>
+        </form>
+      )}
       {state.ok && state.link ? (
         <div className="grid gap-2 rounded-[var(--radius)] bg-lime/10 p-4 ring-1 ring-inset ring-lime/30">
           <p className="text-sm font-medium">Invitation link</p>

@@ -115,10 +115,76 @@ await step("member edits profile", async () => {
   await expectText(guest, "Profile saved.");
 });
 
-await step("member cannot see organiser tools", async () => {
+await step("member invites: personal links only, quota of 3, enforced server-side", async () => {
+  const guestId = (await db.query("select id from users where email=$1", [inviteeEmail])).rows[0].id;
+  const mine = async () => (await db.query("select id, max_uses, roles, revoked_at from invitations where invited_by_id=$1 order by created_at", [guestId])).rows;
+  // Capture the organiser's request for a multi-use link with a suggested role…
+  await org.goto(base + "/people/invite");
+  await org.locator("#inv-name").fill(`Circle link ${stamp}`);
+  await org.locator('label:has(input[name=participationRoles][value=artist])').click();
+  await org.locator("#inv-uses").fill("5");
+  const [req] = await Promise.all([
+    org.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]),
+    org.getByRole("button", { name: "Create invitation" }).click(),
+  ]);
+  await org.getByLabel("Invitation link").waitFor({ timeout: 15000 }).catch((e) => { throw new Error("org link: " + e.message); });
+  const body = req.postDataBuffer();
+  const headers = { "next-action": req.headers()["next-action"], "content-type": req.headers()["content-type"], accept: "text/x-component" };
+  // …the member's form has neither option.
   await guest.goto(base + "/people/invite");
-  await expectText(guest, "invitations are sent by stewards");
-  if (await guest.locator("#inv-email").count()) throw new Error("invite form visible to member");
+  await expectText(guest, "3 of 3 invitations left").catch((e) => { throw new Error("quota text: " + e.message); });
+  if (await guest.locator("input[name=participationRoles]").count()) throw new Error("role chips visible to member");
+  if (await guest.locator("#inv-uses").count()) throw new Error("multi-use field visible to member");
+  // Replayed by the member, the organiser's request yields a personal link without roles.
+  await guest.request.post(req.url(), { headers, data: body });
+  let rows = await mine();
+  if (rows.length !== 1 || rows[0].max_uses !== 1 || rows[0].roles.length) throw new Error("member got steward options: " + JSON.stringify(rows));
+  for (const n of [2, 3]) {
+    await guest.goto(base + "/people/invite");
+    await guest.locator("#inv-name").fill(`Friend ${n}`);
+    await guest.getByRole("button", { name: "Create invitation" }).click();
+    await guest.getByLabel("Invitation link").waitFor({ timeout: 15000 }).catch((e) => { throw new Error(`guest link ${n}: ` + e.message); });
+  }
+  await guest.goto(base + "/people/invite");
+  await expectText(guest, "You have used your invitations");
+  const refused = await guest.request.post(req.url(), { headers, data: body });
+  if (!(await refused.text()).includes("You have used your 3 invitations")) throw new Error("fourth invitation not refused");
+  if ((await mine()).length !== 3) throw new Error("quota exceeded");
+});
+
+await step("member revokes only their own invitations", async () => {
+  const guestId = (await db.query("select id from users where email=$1", [inviteeEmail])).rows[0].id;
+  const own = (await db.query("select id from invitations where invited_by_id=$1 and name='Friend 3'", [guestId])).rows[0].id;
+  const theirs = (await db.query("select id from invitations where name=$1", [`Circle link ${stamp}`])).rows[0].id;
+  await guest.goto(base + "/people/invite");
+  const card = guest.locator("div", { hasText: "Friend 3" }).filter({ has: guest.getByRole("button", { name: "Revoke" }) }).last();
+  const [req] = await Promise.all([
+    guest.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]),
+    card.getByRole("button", { name: "Revoke" }).click(),
+  ]);
+  await expectText(guest, "1 of 3 invitations left");
+  if (!(await db.query("select revoked_at from invitations where id=$1", [own])).rows[0].revoked_at) throw new Error("own invitation not revoked");
+  // Swap in the organiser's invitation id and replay: must not revoke it.
+  const body = Buffer.from(req.postDataBuffer().toString("latin1").replace(own, theirs), "latin1");
+  const headers = { "next-action": req.headers()["next-action"], "content-type": req.headers()["content-type"], accept: "text/x-component" };
+  await guest.request.post(req.url(), { headers, data: body });
+  if ((await db.query("select revoked_at from invitations where id=$1", [theirs])).rows[0].revoked_at) throw new Error("member revoked someone else's invitation");
+});
+
+await step("programme: draft day format and circle questions take comments", async () => {
+  await guest.goto(base + "/programme");
+  await expectText(guest, "A proposed day (draft)");
+  await expectText(guest, "Who has ever been hacked?");
+  const format = guest.locator("#format");
+  await format.getByLabel("Comment").last().fill(`Add a short walk before block 2 ${stamp}`);
+  await format.getByRole("button", { name: "Post" }).last().click();
+  await expectText(guest, `Add a short walk before block 2 ${stamp}`);
+  const circle = guest.locator("#circle");
+  await circle.getByLabel("Comment").last().fill(`Who has lived in a conflict zone? ${stamp}`);
+  await circle.getByRole("button", { name: "Post" }).last().click();
+  await expectText(guest, `Who has lived in a conflict zone? ${stamp}`);
+  const { rows } = await db.query("select target_id from comments where body like $1 and target_type='page'", [`%${stamp}`]);
+  if (rows.map((r) => r.target_id).sort().join() !== "circle-questions,programme-format") throw new Error("comments not stored per section: " + JSON.stringify(rows));
 });
 
 const themeTitle = `E2E ceasefire monitoring trust ${stamp}`;
@@ -157,6 +223,36 @@ await step("organiser reviews: selects theme and adds a note", async () => {
   await org.reload();
   await expectText(org, "Selected for the opening round.");
   await expectText(org, "Invited Expert");
+});
+
+await step("theme cloud: colour-coded, searchable", async () => {
+  await guest.goto(base + "/themes?view=cloud");
+  const link = guest.getByRole("link", { name: themeTitle });
+  await link.waitFor({ timeout: 15000 });
+  await guest.locator("#cloud-q").fill("zzzz-no-match");
+  await expectText(guest, "Nothing matches");
+  await guest.locator("#cloud-q").fill("verifiable data");
+  await link.waitFor({ state: "visible", timeout: 5000 });
+  if ((await link.getAttribute("tabindex")) === "-1") throw new Error("matching theme dimmed");
+});
+
+const groupName = `E2E monitoring circle ${stamp}`;
+await step("continue with a theme: start a group linked to it", async () => {
+  await guest.goto(themeUrl);
+  await guest.getByRole("link", { name: "Continue with this theme" }).click();
+  await guest.waitForURL(/\/groups\?/, { timeout: 15000 });
+  const themeId = (await db.query("select id from themes where title=$1", [themeTitle])).rows[0].id;
+  if ((await guest.locator("#g-theme").inputValue()) !== themeId) throw new Error("theme not preselected");
+  await guest.locator("#g-name").fill(groupName);
+  await guest.locator("#g-purpose").fill("Take the monitoring trust problem further with the expert.");
+  await guest.getByRole("button", { name: "Start group" }).click();
+  await expectText(guest, "is live");
+  const { rows } = await db.query("select theme_id from groups where name=$1", [groupName]);
+  if (rows[0]?.theme_id !== themeId) throw new Error("group not linked to theme");
+  await guest.goto(themeUrl);
+  await guest.getByRole("link", { name: groupName }).waitFor({ timeout: 15000 });
+  await guest.goto(base + "/groups?kind=working_group");
+  await guest.getByText(`Theme: ${themeTitle}`).first().waitFor({ timeout: 15000 });
 });
 
 await step("organiser adds a scheduled session in the Collect stage", async () => {

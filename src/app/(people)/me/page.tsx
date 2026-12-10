@@ -4,10 +4,11 @@ import Link from "next/link";
 import { Avatar, Badge, Card, EmptyState, LinkButton, Section, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/ui/form";
 import { ProfileForm, ResendVerification } from "@/components/people/auth-forms";
-import { isSteward, requireUser } from "@/lib/session";
+import { requireUser } from "@/lib/session";
 import { normalizeDisciplines } from "@/lib/taxonomy";
 import { groupsForUser, proposalsByUser, tasksForUser } from "@/lib/people";
 import { formatDate, humanize } from "@/lib/utils";
+import { invitesLeft } from "@/lib/invitations";
 import { clearLegacyProfileAction, logoutAction } from "../actions";
 
 export const metadata: Metadata = { title: "My profile" };
@@ -24,7 +25,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const me = await requireUser("/me");
   const { welcome, reset } = await searchParams;
   const legacy = Boolean(me.headline || me.bio || me.location || me.motivation || me.availability || me.skills.length || me.interests.length);
-  const [myGroups, myTasks, myProposals] = await Promise.all([groupsForUser(me.id), tasksForUser(me.id), proposalsByUser(me.id)]);
+  const [myGroups, myTasks, myProposals, left] = await Promise.all([groupsForUser(me.id), tasksForUser(me.id), proposalsByUser(me.id), invitesLeft(me)]);
 
   return (
     <>
@@ -37,7 +38,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             {me.organisation ? <p className="mt-1 text-ivory-dim">{me.organisation}</p> : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            {isSteward(me) ? <LinkButton href="/people/invite" size="sm">Invite people</LinkButton> : null}
+            <LinkButton href="/people/invite" size="sm">{left === null ? "Invite people" : `Invite someone · ${left} left`}</LinkButton>
             <LinkButton href={`/people/${me.handle}`} variant="secondary" size="sm">View public profile</LinkButton>
             <form action={logoutAction}>
               <SubmitButton variant="ghost" size="sm" pendingLabel="Signing out…">Sign out</SubmitButton>

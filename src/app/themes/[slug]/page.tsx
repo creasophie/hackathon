@@ -132,6 +132,14 @@ export default async function ThemePage({ params }: Props) {
               ) : (
                 <p className="text-sm text-ivory-mute">No group has started on this yet. Groups record their conversations in the <Link href="/lab" className="text-signal underline">Lab</Link>.</p>
               )}
+              <div className="mt-4 grid gap-2 rounded-[var(--radius-sm)] bg-ink-1 p-4 ring-1 ring-inset ring-line">
+                <p className="text-sm text-ivory-dim">
+                  Does this theme speak to you? Start a small group and take it further
+                  {links.experts.length ? <>, together with {links.experts.map((e) => e.name).join(" and ")}</> : null}.
+                  Experts on this theme can join the group.
+                </p>
+                <div><LinkButton href={`/groups?kind=working_group&theme=${theme.id}#new`} size="sm">Continue with this theme</LinkButton></div>
+              </div>
             </div>
 
             <Discussion targetType="theme" targetId={theme.id} path={path} />

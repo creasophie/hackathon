@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LinkButton } from "@/components/ui/button";
-import { MethodStages } from "@/components/method/stages";
 
 export const metadata: Metadata = {
   title: "Vision",
@@ -11,15 +10,15 @@ export const metadata: Metadata = {
 const POINTS = [
   {
     t: "Anyone can build now",
-    b: "Exponential technology, AI above all, has made building software possible for almost anyone. A peace negotiator, a financial expert, an artist and a developer at one table can make digital products none of them could make alone.",
+    b: "Exponential technology, AI above all, lets almost anyone make software. A peace negotiator, a financial expert, an artist and a developer at one table can make digital products none of them could make alone.",
   },
   {
     t: "From negative to positive peace",
-    b: "Negative peace is the absence of violence. Positive peace is actively building the conditions for it: trust, fair institutions, opportunity, shared stories. When you build something together, you are already building positive peace.",
+    b: "Negative peace is the absence of violence. Positive peace is what we build so that peace can last: trust, fair institutions, opportunity, shared stories. Building together is already building positive peace.",
   },
   {
-    t: "Peace as a public effort",
-    b: "Peace is too important to leave to a few institutions. We want to make it a public, collaborative effort: open to everyone who has knowledge, skills, imagination or resources to contribute.",
+    t: "A movement that builds",
+    b: "Many movements start with protest. This one starts with building. We imagine a yearly hackathon for peace, held in several cities at once, open to everyone with knowledge, skills or imagination to bring.",
   },
 ];
 
@@ -48,11 +47,10 @@ export default function VisionPage() {
         ))}
       </section>
 
-      <section className="wrap pb-16 sm:pb-24">
-        <p className="eyebrow mb-3">How we work</p>
-        <h2 className="display mb-8 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)]">The hackathon is the beginning of a collaborative process.</h2>
-        <MethodStages />
-      </section>
+      <p className="wrap pb-16 text-ivory-dim sm:pb-24">
+        The hackathon is the start of a collaborative process: collect, experiment, realize.{" "}
+        <Link href="/programme" className="text-signal underline">How the day works</Link>
+      </p>
 
       <section className="border-y border-line bg-ink-1">
         <div className="wrap grid gap-6 py-14 md:grid-cols-[1fr_1.2fr] md:items-center">

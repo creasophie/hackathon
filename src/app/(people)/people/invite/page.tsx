@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Badge, Card, EmptyState, PageHeader, Section } from "@/components/ui";
 import { InviteForm } from "@/components/people/auth-forms";
 import { requireUser, isSteward } from "@/lib/session";
-import { invitationState, inviteeCounts, listInvitations, type InvitationState } from "@/lib/invitations";
+import { MEMBER_INVITE_QUOTA, invitationState, inviteeCounts, invitesLeft, listInvitations, type InvitationState } from "@/lib/invitations";
 import { formatDate } from "@/lib/utils";
 import { revokeInvitationAction } from "../../actions";
 
@@ -13,37 +12,32 @@ const TONE: Record<InvitationState, "lime" | "muted" | "danger" | "signal"> = { 
 
 export default async function InvitePage() {
   const me = await requireUser("/people/invite");
-  if (!isSteward(me)) {
-    return (
-      <>
-        <PageHeader eyebrow="Invitations" title="Invite someone" lede="For now, invitations are sent by stewards." />
-        <Section>
-          <EmptyState
-            title="Know someone who should be here?"
-            body="Tell one of the organisers, or mention them in a comment on a theme. Whether members can invite directly is still an open question."
-            action={<Link href="/people" className="text-signal underline">Back to the community</Link>}
-          />
-        </Section>
-      </>
-    );
-  }
-  const [rows, counts] = await Promise.all([listInvitations(), inviteeCounts()]);
+  const steward = isSteward(me);
+  const [rows, counts, left] = await Promise.all([listInvitations(steward ? undefined : me.id), inviteeCounts(), invitesLeft(me)]);
 
   return (
     <>
       <PageHeader
-        eyebrow="Invitations · stewards"
+        eyebrow={steward ? "Invitations · stewards" : "Invitations"}
         title="Invite people"
-        lede="The platform grows through personal invitations. Invite hackers, but also people who simply know something valuable: they can share a theme without joining the day."
+        lede={
+          steward
+            ? "The platform grows through personal invitations. Invite hackers, but also people who simply know something valuable: they can share a theme without joining the day."
+            : `The platform grows through personal invitations: people invite people. You can invite ${MEMBER_INVITE_QUOTA} people yourself. They do not have to join the day; sharing a theme or a real problem is just as welcome.`
+        }
       />
       <Section>
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
           <Card>
-            <InviteForm />
+            <InviteForm steward={steward} left={left} quota={MEMBER_INVITE_QUOTA} />
           </Card>
           <div className="grid content-start gap-3">
-            <p className="eyebrow">{rows.length} invitations · {[...counts.values()].reduce((a, b) => a + b, 0)} people joined through one</p>
-            {rows.length === 0 ? <EmptyState title="No invitations yet" body="Create the first one on the left." /> : null}
+            <p className="eyebrow">
+              {steward
+                ? `${rows.length} invitations · ${[...counts.values()].reduce((a, b) => a + b, 0)} people joined through one`
+                : `Your invitations · ${counts.get(me.id) ?? 0} joined`}
+            </p>
+            {rows.length === 0 ? <EmptyState title="No invitations yet" body="Create the first one here." /> : null}
             {rows.map(({ invitation: i, inviterName }) => {
               const st = invitationState(i);
               return (

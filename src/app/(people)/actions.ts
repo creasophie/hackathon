@@ -10,9 +10,9 @@ import type { ActionState } from "@/lib/action";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, destroySession, getCurrentUser, isSteward } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
-import { optInt, optStr, slugify, str } from "@/lib/utils";
+import { optInt, optStr, optUuid, slugify, str } from "@/lib/utils";
 import { parseProfile, profileErrors, safeNext } from "@/lib/people";
-import { claimInvitation, createInvitation, findOpenInvitation, releaseInvitation } from "@/lib/invitations";
+import { MEMBER_INVITE_QUOTA, claimInvitation, createInvitation, findOpenInvitation, releaseInvitation } from "@/lib/invitations";
 import { appUrl, consumeToken, emailEnabled, sendInvitationEmail, sendResetEmail, sendVerificationEmail } from "@/lib/email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -144,13 +144,17 @@ export async function clearLegacyProfileAction() {
   revalidatePath(`/people/${me.handle}`);
 }
 
-/** Organisers (stewards and admins) invite people. The link is shown once; email is sent when configured. */
+/**
+ * Anyone signed in can invite: stewards and admins without limit, members up to
+ * MEMBER_INVITE_QUOTA personal (single-use) links. The link is shown once; email is sent when configured.
+ */
 export async function createInvitationAction(_prev: ActionState, fd: FormData): Promise<ActionState & { link?: string; emailed?: boolean }> {
   const me = await getCurrentUser();
-  if (!isSteward(me)) return { error: "Only stewards can invite people." };
+  if (!me) return { error: "Sign in to invite people." };
+  const steward = isSteward(me);
   const email = optStr(fd.get("email"))?.toLowerCase() ?? null;
   if (email && !EMAIL_RE.test(email)) return { error: "Please fix the highlighted fields.", fieldErrors: { email: "Enter a valid email address, or leave it empty." } };
-  const maxUses = Math.min(Math.max(optInt(fd.get("maxUses")) ?? 1, 1), 100);
+  const maxUses = steward ? Math.min(Math.max(optInt(fd.get("maxUses")) ?? 1, 1), 100) : 1;
   const days = Math.min(Math.max(optInt(fd.get("days")) ?? 30, 1), 365);
   if (email && maxUses > 1) return { error: "Please fix the highlighted fields.", fieldErrors: { maxUses: "A link for one email address can be used once." } };
   if (email) {
@@ -159,20 +163,25 @@ export async function createInvitationAction(_prev: ActionState, fd: FormData): 
   }
   const name = optStr(fd.get("name"))?.slice(0, 120) ?? null;
   const note = optStr(fd.get("note"))?.slice(0, 500) ?? null;
-  const roles = parseProfile(fd).participationRoles;
-  const { token, invitation } = await createInvitation({ email, name, roles, note, maxUses, days, invitedById: me!.id });
+  const roles = steward ? parseProfile(fd).participationRoles : [];
+  const created = await createInvitation({ email, name, roles, note, maxUses, days, invitedById: me.id, quota: steward ? undefined : MEMBER_INVITE_QUOTA });
+  if (!created) return { error: `You have used your ${MEMBER_INVITE_QUOTA} invitations. A steward can invite more people.` };
+  const { token, invitation } = created;
   const link = `${await appUrl()}/join?invite=${token}`;
-  const emailed = email && emailEnabled() ? await sendInvitationEmail({ email, name, inviterName: me!.name, note, link }) : false;
-  await logActivity({ actorId: me!.id, verb: "invited", targetType: "user", targetId: invitation.id, summary: name ? `invited ${name}` : "created an invitation link", href: "/people/invite" });
+  const emailed = email && emailEnabled() ? await sendInvitationEmail({ email, name, inviterName: me.name, note, link }) : false;
+  await logActivity({ actorId: me.id, verb: "invited", targetType: "user", targetId: invitation.id, summary: name ? `invited ${name}` : "created an invitation link", href: "/people/invite" });
   revalidatePath("/people/invite");
   return { ok: true, message: emailed ? `Invitation sent to ${email}.` : "Invitation created. Copy the link now: it is shown only once.", link, emailed };
 }
 
 export async function revokeInvitationAction(fd: FormData) {
   const me = await getCurrentUser();
-  if (!isSteward(me)) throw new Error("Only stewards can revoke invitations.");
-  const id = str(fd.get("id"));
-  await db.update(invitations).set({ revokedAt: new Date() }).where(and(eq(invitations.id, id), isNull(invitations.revokedAt)));
+  if (!me) throw new Error("Sign in first.");
+  const id = optUuid(fd.get("id"));
+  if (!id) return;
+  // Stewards may revoke any invitation; members only their own.
+  const own = isSteward(me) ? undefined : eq(invitations.invitedById, me.id);
+  await db.update(invitations).set({ revokedAt: new Date() }).where(and(eq(invitations.id, id), isNull(invitations.revokedAt), own));
   revalidatePath("/people/invite");
 }
 

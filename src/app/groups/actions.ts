@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { groupMembers, groups, type GroupKind } from "@/db/schema";
+import { groupMembers, groups, themes, type GroupKind } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import type { ActionState } from "@/lib/action";
-import { optInt, optStr, str, uniqueSlug } from "@/lib/utils";
+import { optInt, optStr, optUuid, str, uniqueSlug } from "@/lib/utils";
 
 export async function createGroup(_: ActionState, fd: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
@@ -20,6 +20,8 @@ export async function createGroup(_: ActionState, fd: FormData): Promise<ActionS
   if (purpose.length < 10) fieldErrors.purpose = "Describe the purpose in at least 10 characters.";
   if (kind !== "working_group" && kind !== "hackathon_team") fieldErrors.kind = "Choose a kind.";
   if (Object.keys(fieldErrors).length) return { error: "Please check the form.", fieldErrors };
+  let themeId = optUuid(fd.get("themeId"));
+  if (themeId && !(await db.$count(themes, eq(themes.id, themeId)))) themeId = null;
   const slug = uniqueSlug(name);
   const [g] = await db
     .insert(groups)
@@ -31,7 +33,8 @@ export async function createGroup(_: ActionState, fd: FormData): Promise<ActionS
       description: optStr(fd.get("description")),
       lookingFor: optStr(fd.get("lookingFor")),
       maxMembers: optInt(fd.get("maxMembers")),
-      workstreamId: optStr(fd.get("workstreamId")),
+      workstreamId: optUuid(fd.get("workstreamId")),
+      themeId,
       createdById: user.id,
     })
     .returning();
@@ -39,6 +42,7 @@ export async function createGroup(_: ActionState, fd: FormData): Promise<ActionS
   await logActivity({ actorId: user.id, verb: "started", targetType: "group", targetId: g.id, summary: `started ${kind === "hackathon_team" ? "team" : "working group"} “${name}”`, href: `/groups/${slug}` });
   revalidatePath("/groups", "layout");
   revalidatePath("/organise", "layout");
+  revalidatePath("/themes", "layout");
   return { ok: true, message: `“${name}” is live.`, id: slug };
 }
 

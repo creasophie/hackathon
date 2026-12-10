@@ -6,23 +6,27 @@ import { users } from "./people";
  * Polymorphic targets for comments and upvotes. Use these exact strings so
  * shared components (Discussion, UpvoteButton) work across every module.
  */
-export type TargetType =
-  | "proposal"
-  | "idea"
-  | "task"
-  | "challenge"
-  | "theme"
-  | "session"
-  | "speaker"
-  | "project"
-  | "document"
-  | "group"
-  | "venue"
-  | "partner"
-  | "bounty"
-  | "milestone"
-  | "conversation"
-  | "direction";
+export const TARGET_TYPES = [
+  "proposal",
+  "idea",
+  "task",
+  "challenge",
+  "theme",
+  "session",
+  "speaker",
+  "project",
+  "document",
+  "group",
+  "venue",
+  "partner",
+  "bounty",
+  "milestone",
+  "conversation",
+  "direction",
+  // A fixed page section, e.g. targetId "programme-format".
+  "page",
+] as const;
+export type TargetType = (typeof TARGET_TYPES)[number];
 
 export const comments = pgTable(
   "comments",

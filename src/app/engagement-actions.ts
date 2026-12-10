@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { comments, upvotes } from "@/db/schema";
-import type { TargetType } from "@/db/schema";
+import { TARGET_TYPES, type TargetType } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import type { ActionState } from "@/lib/action";
@@ -13,6 +13,7 @@ export async function addComment(_prev: ActionState, formData: FormData): Promis
   const user = await getCurrentUser();
   if (!user) return { error: "Sign in to join the discussion." };
   const targetType = String(formData.get("targetType")) as TargetType;
+  if (!TARGET_TYPES.includes(targetType)) return { error: "Unknown discussion." };
   const targetId = String(formData.get("targetId"));
   const path = String(formData.get("path") || "/");
   const parentId = (formData.get("parentId") as string) || null;

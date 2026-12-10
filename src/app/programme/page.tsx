@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Card, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
 import { ProgrammeTabs } from "@/components/programme/nav";
 import { MethodStages } from "@/components/method/stages";
+import { EditableContent } from "@/components/content/editable-content";
+import { Discussion } from "@/components/engagement/discussion";
 import { getSessions, getSpeakers, getThemes } from "@/lib/programme";
 import { getKeyDecisionMap } from "@/lib/key-decisions";
 import { getCurrentUser, isSteward } from "@/lib/session";
@@ -12,6 +14,14 @@ import { humanize } from "@/lib/utils";
 export const metadata: Metadata = { title: "Programme" };
 
 const FACTS = ["date", "venue", "format", "capacity"] as const;
+
+/** Examples from the organisers' conversation; the community adds its own below. */
+const CIRCLE_EXAMPLES = [
+  "Who has worked with AI for more than a year? More than three years?",
+  "Who has ever been hacked?",
+  "Who has had a crypto wallet, and for how long?",
+  "Who has ever been part of a peace negotiation?",
+];
 
 export default async function ProgrammePage() {
   const [user, sessions, speakers, themes, kd] = await Promise.all([getCurrentUser(), getSessions(), getSpeakers(), getThemes(), getKeyDecisionMap()]);
@@ -62,6 +72,34 @@ export default async function ProgrammePage() {
             {list(unstaged)}
           </div>
         ) : null}
+      </Section>
+
+      <Section id="format">
+        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+          <EditableContent contentKey="programme.format" path="/programme" />
+          <Discussion targetType="page" targetId="programme-format" path="/programme" title="Add to the proposal" />
+        </div>
+      </Section>
+
+      <Section id="circle" eyebrow="Collect" title="Questions for the circle">
+        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+          <div className="grid max-w-3xl content-start gap-4 text-ivory-dim">
+            <p>
+              Instead of a round of introductions, the opening is a circle. We ask questions and everyone to whom a question applies steps
+              forward. In a few minutes the whole group sees who is in the room, what they know and what they care about. Anyone can ask a
+              question of their own, and nobody has to step forward.
+            </p>
+            <ul className="grid gap-2 text-ivory">
+              {CIRCLE_EXAMPLES.map((q) => (
+                <li key={q} className="flex gap-3">
+                  <span aria-hidden className="text-signal">○</span>
+                  {q}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Discussion targetType="page" targetId="circle-questions" path="/programme" title="Suggest a question" />
+        </div>
       </Section>
 
       <Section eyebrow="The setting" title="What we know so far">

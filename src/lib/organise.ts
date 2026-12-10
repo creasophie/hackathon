@@ -14,6 +14,7 @@ import {
   type GroupKind,
   type TaskStatus,
 } from "@/db/schema";
+import { normalizeDisciplines, type Discipline } from "@/lib/taxonomy";
 
 export const TASK_STATUSES: TaskStatus[] = ["todo", "doing", "review", "done"];
 export const TASK_PRIORITIES = ["low", "normal", "high", "critical"] as const;
@@ -107,6 +108,23 @@ export async function getGroups(opts: { kind?: GroupKind; workstreamId?: string 
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(desc(groups.createdAt));
   return rows.map((r) => ({ ...r.g, wsTitle: r.wsTitle, members: r.members }));
+}
+
+/** Per group: how many members bring each discipline. Shows at a glance how mixed a group is. */
+export async function groupDisciplineMix(groupIds: string[]): Promise<Map<string, Map<Discipline, number>>> {
+  const mix = new Map<string, Map<Discipline, number>>();
+  if (!groupIds.length) return mix;
+  const rows = await db
+    .select({ groupId: groupMembers.groupId, disciplines: users.disciplines })
+    .from(groupMembers)
+    .innerJoin(users, eq(users.id, groupMembers.userId))
+    .where(inArray(groupMembers.groupId, groupIds));
+  for (const r of rows) {
+    const m = mix.get(r.groupId) ?? new Map<Discipline, number>();
+    for (const d of normalizeDisciplines(r.disciplines)) m.set(d, (m.get(d) ?? 0) + 1);
+    mix.set(r.groupId, m);
+  }
+  return mix;
 }
 
 export async function getGroup(slug: string) {

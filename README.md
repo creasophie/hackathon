@@ -12,11 +12,11 @@ come together to build positive peace. It starts with a hackathon and continues 
 
 | Area | Route | What it does |
 |---|---|---|
-| Vision | `/vision` | Short vision, the three-stage method, the PEACE IPO origin |
-| People | `/people`, `/join`, `/me`, `/people/invite` | Invitation-only joining, a five-question profile, the community constellation (colour per field), list and filters |
-| Themes | `/themes` | Anyone invited shares a theme or problem in a sentence or two; organisers select, group (subthemes), annotate and link experts |
+| Vision | `/vision` | Short vision (building, positive peace, a movement that builds), the PEACE IPO origin |
+| People | `/people`, `/join`, `/me`, `/people/invite` | Invitation-only joining (members invite up to three people, stewards without limit), a five-question profile, the community constellation (colour per field), list and filters |
+| Themes | `/themes` | Anyone invited shares a theme or problem in a sentence or two; organisers select, group (subthemes), annotate and link experts. A colour-coded idea cloud (`?view=cloud`) with keyword, field and submitter filters; "Continue with this theme" starts a group around it |
 | Experts | `/experts` | Experts present themselves or are suggested, propose a three-minute opening, link themes, give context to groups |
-| Programme | `/programme` | The day organised by stage; organisers add sessions, members suggest |
+| Programme | `/programme` | The day organised by stage; a draft day format (stewards edit, everyone comments), questions for the opening circle; organisers add sessions, members suggest |
 | Lab | `/lab` | Group conversation → transcript → AI summary and ≥3 directions → people choose → result |
 | Venue | `/venue` | The chosen/preferred venue (editable by organisers), candidates, production checklist |
 | Funding | `/funding` | Editable funding approach, budget, partners, offers of support, prize ideas (exploratory) |

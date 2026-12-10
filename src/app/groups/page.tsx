@@ -4,16 +4,21 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { ActionForm } from "@/components/organise/action-form";
 import { pickArtwork } from "@/content/artworks";
 import { createGroup } from "./actions";
-import { getGroups, getWorkstreams } from "@/lib/organise";
+import { getGroups, getWorkstreams, groupDisciplineMix } from "@/lib/organise";
+import { getThemes } from "@/lib/programme";
+import { DisciplineMix } from "@/components/people/discipline-mix";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata = { title: "Groups & teams" };
 
-export default async function GroupsPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
-  const { kind: k } = await searchParams;
+export default async function GroupsPage({ searchParams }: { searchParams: Promise<{ kind?: string; theme?: string }> }) {
+  const { kind: k, theme: themeParam } = await searchParams;
   const kind = k === "hackathon_team" ? "hackathon_team" : "working_group";
-  const [viewer, all, streams] = await Promise.all([getCurrentUser(), getGroups(), getWorkstreams()]);
+  const [viewer, all, streams, themes] = await Promise.all([getCurrentUser(), getGroups(), getWorkstreams(), getThemes()]);
   const list = all.filter((g) => g.kind === kind);
+  const mix = await groupDisciplineMix(list.map((g) => g.id));
+  const themeTitle = new Map(themes.map((t) => [t.id, t.title]));
+  const preTheme = themes.find((t) => t.id === themeParam);
 
   return (
     <>
@@ -46,7 +51,9 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
                   <h3 className="display text-2xl">{g.name}</h3>
                   <p className="line-clamp-3 text-sm text-ivory-dim">{g.purpose}</p>
                   {g.lookingFor ? <p className="text-xs text-signal">Looking for: {g.lookingFor}</p> : null}
+                  {g.themeId && themeTitle.get(g.themeId) ? <p className="text-xs text-ivory-mute">Theme: {themeTitle.get(g.themeId)}</p> : null}
                   {g.wsTitle ? <p className="text-xs text-ivory-mute">{g.wsTitle}</p> : null}
+                  <DisciplineMix mix={mix.get(g.id)} compact aiHint={g.kind === "hackathon_team"} />
                 </CardLink>
               ))}
             </div>
@@ -76,6 +83,14 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
               </div>
               <Field label="Purpose" htmlFor="g-purpose" hint="One or two sentences: why does this group exist?">
                 <Textarea id="g-purpose" name="purpose" rows={2} required minLength={10} />
+              </Field>
+              <Field label="Theme (optional)" htmlFor="g-theme" hint="Continue with a theme together with the expert who brought it.">
+                <Select id="g-theme" name="themeId" defaultValue={preTheme?.id ?? ""}>
+                  <option value="">None</option>
+                  {themes.map((t) => (
+                    <option key={t.id} value={t.id}>{t.title}</option>
+                  ))}
+                </Select>
               </Field>
               <Field label="Looking for" htmlFor="g-looking">
                 <Input id="g-looking" name="lookingFor" placeholder="e.g. a designer, someone with event-production experience" />

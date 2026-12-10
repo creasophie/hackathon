@@ -5,7 +5,8 @@ import { SubmitButton } from "@/components/ui/form";
 import { Discussion } from "@/components/engagement/discussion";
 import { TaskCard, TaskForm } from "@/components/organise/tasks";
 import { joinGroup, leaveGroup } from "../actions";
-import { getGroup, getMilestones, getTasks } from "@/lib/organise";
+import { getGroup, getMilestones, getTasks, groupDisciplineMix } from "@/lib/organise";
+import { DisciplineMix } from "@/components/people/discipline-mix";
 import { getCurrentUser } from "@/lib/session";
 import { humanize } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
   const group = await getGroup(slug);
   if (!group) notFound();
   const path = `/groups/${slug}`;
-  const [viewer, tasks, milestones] = await Promise.all([getCurrentUser(), getTasks({ groupId: group.id }), getMilestones(group.workstreamId ?? undefined)]);
+  const [viewer, tasks, milestones, mix] = await Promise.all([getCurrentUser(), getTasks({ groupId: group.id }), getMilestones(group.workstreamId ?? undefined), groupDisciplineMix([group.id])]);
   const isMember = !!viewer && group.members.some((m) => m.id === viewer.id);
   const full = !!group.maxMembers && group.members.length >= group.maxMembers;
 
@@ -93,6 +94,9 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
           ) : (
             <p className="text-sm text-ivory-mute">No members yet. Be the first to join.</p>
           )}
+          <div className="mt-5">
+            <DisciplineMix mix={mix.get(group.id)} aiHint={group.kind === "hackathon_team"} />
+          </div>
         </aside>
       </div>
       <Section>

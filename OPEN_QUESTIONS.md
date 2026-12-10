@@ -14,10 +14,15 @@ Nothing below has been built as if it were decided.
    "De Beurs" as the proposed venue. An organiser can add De Waag on `/venue`, mark it preferred, and update
    the `venue` key decision on `/decide`. This has deliberately not been changed in production by the build.
 4. **Group forming.** How are groups formed on the day: by theme, by a mix of disciplines, by choice? Should
-   every group have at least one person with AI experience and a laptop with an AI subscription?
+   every group have at least one person with AI experience and a laptop with an AI subscription? Groups now
+   show their mix of fields, and hackathon teams get a gentle hint when nobody brings Technology & AI; nothing
+   is enforced.
 5. **Group rotation.** Do people stay in one group, or rotate between groups and subthemes? (Exploratory.)
 6. **The interactive introduction** (a circle where people step forward when a question applies to them):
    should the platform support it live, e.g. by showing the community map on the big screen, filtered per question?
+   For now `/programme#circle` collects question suggestions from the community.
+6a. **Day format.** `/programme#format` shows a draft day (13:00–17:00) based on the conversation, editable
+   by stewards, with comments for additions. Which parts are confirmed?
 
 ## Selection, jury and prizes (exploratory)
 
@@ -36,8 +41,9 @@ Nothing below has been built as if it were decided.
 
 ## Growth and access
 
-12. **Who may invite?** Now only organisers (stewards/admins) create invitations. Should members be able
-    to invite a few people themselves, so the network grows person to person?
+12. **Who may invite?** Decided for now: every member can invite three people with personal, single-use
+    links (`MEMBER_INVITE_QUOTA` in `src/lib/invitations.ts`); stewards and admins without limit, and only
+    they can pre-select roles or make multi-use links. Is three the right number?
 13. **Public visibility.** Visitors who are not signed in can see the community map, themes and experts (as
     before). Should parts of this become members-only?
 14. **International / multi-city.** A yearly, worldwide or simultaneous multi-city edition was discussed. Not

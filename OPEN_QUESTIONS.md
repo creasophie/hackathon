@@ -7,7 +7,7 @@ Nothing below has been built as if it were decided.
 ## Event format
 
 1. **Date and time.** The `format` key decision now says "An afternoon, 13:00–17:00, without lunch" (status:
-   proposed). The `date` is still "Mid-January 2027 (to be decided)". Who confirms the date, and when?
+   proposed). The `date` is decided: Friday 22 January 2027 (set on 10 December 2026).
 2. **Capacity.** The `capacity` key decision now says "About 50 invited people, in groups of 4–5"
    (status: proposed). Confirm it on `/decide` once decided.
 3. **Venue.** De Waag (Nieuwmarkt 4, Amsterdam) has been added as the preferred venue and the `venue` key

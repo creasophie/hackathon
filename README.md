@@ -5,8 +5,35 @@ come together to build positive peace. It starts with a hackathon and continues 
 **Collect → Experiment → Realize**.
 
 - Live: https://world-peace-goes-public-platform.vercel.app (Vercel project `world-peace-goes-public-platform`)
+- Code: https://github.com/worldpeacegoespublic/hackathon. **Every push to `main` deploys to production.**
 - Architecture and conventions: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Decisions still open: [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md)
+
+## For designers
+
+The site is Next.js with Tailwind CSS v4. Where the look lives:
+
+| What | Where |
+|---|---|
+| Colours, radius, spacing, fonts (design tokens) | [`src/app/globals.css`](src/app/globals.css): the `:root` block, read by role as described at the top of the file |
+| Discipline colours (constellation, idea cloud) | [`src/lib/taxonomy.ts`](src/lib/taxonomy.ts) |
+| Buttons, cards, badges, form fields, avatars, page headers | [`src/components/ui/`](src/components/ui) |
+| Header, footer, menu | [`src/components/shell/`](src/components/shell) (menu items in `nav-config.ts`) |
+| Pages | `src/app/<route>/page.tsx` |
+| Images and art | [`public/`](public) |
+
+Changing a token in `globals.css` changes it everywhere; prefer that over one-off colours in components.
+
+Working on `main`:
+
+1. Run the site locally (below) and check your change on desktop and mobile width.
+2. `npm run typecheck && npm run lint` before you push. A broken build does not go live, but it blocks the next deploy.
+3. Push to `main`. Vercel builds and publishes in about two minutes. If something looks wrong, the previous
+   version can be restored with one click in the Vercel dashboard (Deployments → ⋯ → Promote).
+
+For bigger redesigns, use a branch and a pull request so the organisers can look first.
+
+The live site uses the production database. You never need its credentials: work against a local database.
 
 ## What is in it
 
@@ -25,7 +52,7 @@ come together to build positive peace. It starts with a hackathon and continues 
 
 ## Running locally
 
-Node 22 (`.node-version`), Postgres.
+Node 22 (`.node-version`) and Postgres (on a Mac: `brew install postgresql@16 && brew services start postgresql@16`).
 
 ```bash
 npm install

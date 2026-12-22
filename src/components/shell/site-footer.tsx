@@ -1,46 +1,27 @@
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/session";
 import { BACKSTAGE, NAV } from "./nav-config";
-import { BrandMark } from "./brand-mark";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const user = await getCurrentUser();
   return (
-    <footer className="relative isolate mt-24 overflow-hidden border-t border-line">
-      <div aria-hidden className="absolute inset-0 -z-10 aurora opacity-60" />
-      <p aria-hidden className="display outline-text pointer-events-none absolute -bottom-[0.18em] left-1/2 -z-10 -translate-x-1/2 whitespace-nowrap text-[18vw] leading-none opacity-[0.08]">Goes Public</p>
-      <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="grid gap-4">
-          <div className="flex items-center gap-3">
-            <BrandMark className="size-9" />
-            <p className="display text-3xl">World Peace Goes Public</p>
-          </div>
-          <p className="max-w-md text-sm text-ivory-dim">
-            What if peace went public? People, knowledge, technology and resources coming together to build positive peace. It starts with a
-            hackathon, and continues as a collaborative process: collect, experiment, realize.
-          </p>
-        </div>
-        <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-ivory-dim hover:text-ivory">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="grid content-start gap-2 text-sm">
-          <p className="eyebrow mb-1">Behind the scenes</p>
-          {BACKSTAGE.map((n) => (
-            <Link key={n.href} href={n.href} className="text-ivory-dim hover:text-ivory">
-              {n.label}
-            </Link>
-          ))}
-          <a href="https://world-peace-goes-public.vercel.app/" className="text-ivory-dim hover:text-ivory" target="_blank" rel="noreferrer">
-            The PEACE IPO concept ↗
-          </a>
-        </div>
-      </div>
-      <div className="wrap flex flex-wrap justify-between gap-2 border-t border-line py-5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ivory-mute">
-        <span>A proposal in development · nothing here is an offer or a request for money</span>
-        <span>Based on an original idea by Elena Simons (2008)</span>
-      </div>
+    <footer className="wp-foot mt-24">
+      <nav aria-label="Footer">
+        {NAV.filter((n) => !n.members || user).map((n) => (
+          <Link key={n.href} href={n.href}>
+            {n.label}
+          </Link>
+        ))}
+        <Link href="/privacy">Privacy</Link>
+        {user ? <Link href="/logout">Log out</Link> : <Link href="/login">Log in</Link>}
+      </nav>
+      <nav aria-label="Behind the scenes">
+        {BACKSTAGE.map((n) => (
+          <Link key={n.href} href={n.href}>
+            {n.label}
+          </Link>
+        ))}
+      </nav>
     </footer>
   );
 }

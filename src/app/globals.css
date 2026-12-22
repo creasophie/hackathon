@@ -2,54 +2,55 @@
 
 /* ==========================================================================
    WORLD PEACE GOES PUBLIC — design tokens
-   Light, open and calm: a paper ground, deep green-black text and green, the
-   colour of the heart, for action. Data colours (disciplines) live in
-   src/lib/taxonomy.ts. The constellation sits on its own night "sky".
+   The typographic identity: a warm paper ground, deep navy ink and one red pen
+   for action. Big wide uppercase type, mono labels, hand-drawn sketches.
+   Data colours (disciplines) live in src/lib/taxonomy.ts.
 
    Token names predate this palette and are kept so every component keeps
    working; read them by role:
-     --ink*      page ground and surfaces (light)      --ivory*   text (dark)
-     --signal    primary action, heart green           --lime     decided / done
+     --ink*      page ground and surfaces (paper)     --ivory*   text (navy ink)
+     --signal    primary action, the red pen          --lime     decided / done
      --violet, --cyan   secondary accents              --danger   errors
    ========================================================================== */
 
 :root {
-  --ink: #fbfaf6;
-  --ink-1: #ffffff;
-  --ink-2: #f2f1eb;
-  --ink-3: #e6e5dd;
-  --line: rgba(21, 32, 28, 0.12);
-  --line-strong: rgba(21, 32, 28, 0.26);
+  --ink: #f1ebdd;
+  --ink-1: #f8f4ea;
+  --ink-2: #e9e2d0;
+  --ink-3: #ddd5c0;
+  --line: rgba(14, 18, 48, 0.16);
+  --line-strong: rgba(14, 18, 48, 0.9);
 
-  --ivory: #15201c;
-  --ivory-dim: rgba(21, 32, 28, 0.74);
-  --ivory-mute: rgba(21, 32, 28, 0.62);
+  --ivory: #0e1230;
+  --ivory-dim: rgba(14, 18, 48, 0.82);
+  --ivory-mute: rgba(14, 18, 48, 0.72);
 
-  --signal: #0f7a4f;
-  --signal-soft: rgba(15, 122, 79, 0.1);
-  --lime: #4d7c0f;
-  --lime-soft: rgba(77, 124, 15, 0.1);
-  --violet: #5b4bc4;
-  --violet-soft: rgba(91, 75, 196, 0.1);
-  --cyan: #0e7490;
-  --cyan-soft: rgba(14, 116, 144, 0.1);
+  --signal: #e0431f;
+  --signal-soft: rgba(224, 67, 31, 0.1);
+  --lime: #3f7a1a;
+  --lime-soft: rgba(63, 122, 26, 0.1);
+  --violet: #7a3fc4;
+  --violet-soft: rgba(122, 63, 196, 0.1);
+  --cyan: #0e7f86;
+  --cyan-soft: rgba(14, 127, 134, 0.1);
   --burgundy: #7a1f33;
   --danger: #b42318;
 
-  /* The night sky behind the community constellation and generative studies. */
-  --sky-bg: #0b1a16;
-  --sky-fg: #eef3ef;
-  --sky-fg-dim: rgba(238, 243, 239, 0.72);
-  --sky-line: rgba(238, 243, 239, 0.18);
+  /* The dark night field behind the community constellation and generative studies. */
+  --sky-bg: #0e1230;
+  --sky-fg: #f1ebdd;
+  --sky-fg-dim: rgba(241, 235, 221, 0.78);
+  --sky-line: rgba(241, 235, 221, 0.22);
 
-  --radius: 14px;
-  --radius-sm: 8px;
+  --radius: 0px;
+  --radius-sm: 0px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --max: 1280px;
-  --gutter: clamp(1rem, 4vw, 3rem);
+  --max: 1700px;
+  --gutter: clamp(18px, 3.2vw, 48px);
 
-  /* Geneva (named after the city of peace) where available; close humanist sans fallbacks elsewhere. */
-  --font-geneva: Geneva, "Segoe UI", Verdana, "DejaVu Sans", system-ui, sans-serif;
+  /* Geneva first (Apple system font), then the embedded faces. */
+  --font-body: Geneva, var(--font-space-grotesk), system-ui, sans-serif;
+  --font-head: Geneva, var(--font-archivo), "Arial Black", Impact, sans-serif;
 }
 
 @theme inline {
@@ -72,9 +73,9 @@
   --color-sky-fg: var(--sky-fg);
   --color-sky-fg-dim: var(--sky-fg-dim);
   --color-sky-line: var(--sky-line);
-  --font-display: var(--font-geneva);
-  --font-sans: var(--font-geneva);
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  --font-display: var(--font-head);
+  --font-sans: var(--font-body);
+  --font-mono: Geneva, var(--font-plex-mono), ui-monospace, Menlo, monospace;
 }
 
 html {
@@ -89,12 +90,14 @@ body {
   background: var(--ink);
   color: var(--ivory);
   font-family: var(--font-sans);
+  font-size: clamp(16px, 1.15vw, 19px);
+  line-height: 1.45;
   min-height: 100dvh;
   overflow-x: clip;
 }
 
 ::selection {
-  background: var(--signal);
+  background: var(--ivory);
   color: var(--ink);
 }
 
@@ -114,16 +117,18 @@ body {
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ivory-mute);
 }
 
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  font-weight: 800;
+  font-stretch: 112.5%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
 }
 
 /* Long-form text from users (markdown-ish plain text). */
@@ -149,24 +154,18 @@ body {
    Atmosphere: kept quiet. Soft light, organic connections, no noise.
    ========================================================================== */
 
-.glow-signal { box-shadow: 0 10px 40px -14px rgba(15, 122, 79, 0.55); }
+.glow-signal { box-shadow: 0 10px 40px -14px rgba(224, 67, 31, 0.4); }
 .glow-lime { box-shadow: 0 10px 40px -14px rgba(77, 124, 15, 0.5); }
 .text-glow { text-shadow: none; }
 
 .aurora {
-  background:
-    radial-gradient(60% 55% at 12% 0%, rgba(15, 122, 79, 0.1), transparent 65%),
-    radial-gradient(45% 40% at 90% 5%, rgba(42, 120, 214, 0.07), transparent 60%),
-    radial-gradient(60% 60% at 60% 100%, rgba(232, 123, 164, 0.06), transparent 60%);
+  background: none;
 }
 
 /* The night sky: a dark, deep field for the constellation and generative studies. */
 .sky {
   color: var(--sky-fg);
-  background:
-    radial-gradient(70% 60% at 20% 10%, rgba(25, 158, 112, 0.22), transparent 60%),
-    radial-gradient(60% 50% at 85% 90%, rgba(144, 133, 233, 0.16), transparent 60%),
-    var(--sky-bg);
+  background: var(--sky-bg);
 }
 
 .kenburns { animation: kenburns 38s var(--ease) infinite alternate; transform-origin: 60% 40%; will-change: transform; }
@@ -230,3 +229,23 @@ body {
   height: 1px;
   opacity: 0.35;
 }
+
+/* ==========================================================================
+   Shell: the fixed bar and the full-screen menu (from the typographic site)
+   ========================================================================== */
+.wp-bar { position: fixed; inset: 0 0 auto 0; z-index: 60; color: #fff; mix-blend-mode: difference; display: flex; justify-content: space-between; align-items: flex-start; padding: 18px var(--gutter); pointer-events: none; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.5; }
+.wp-bar > * { pointer-events: auto; }
+.wp-bar a { text-decoration: none; }
+.wp-menubtn { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: flex; gap: 0.7em; align-items: center; }
+.wp-menubtn i { display: block; width: 34px; height: 10px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; }
+.wp-menu { position: fixed; inset: 0; z-index: 55; background: var(--ivory); color: var(--ink); clip-path: circle(0 at calc(100% - 60px) 34px); transition: clip-path 0.8s cubic-bezier(0.7, 0, 0.2, 1); display: flex; flex-direction: column; justify-content: center; padding: 90px var(--gutter) 40px; visibility: hidden; overflow-y: auto; }
+.wp-menu.open { clip-path: circle(150vmax at calc(100% - 60px) 34px); visibility: visible; }
+.wp-menu a, .wp-menu button.wp-act { font-family: var(--font-display); font-weight: 800; font-stretch: 112.5%; text-transform: uppercase; text-decoration: none; font-size: clamp(30px, 7.4vh, 96px); line-height: 1.02; display: flex; gap: 0.4em; align-items: baseline; transition: color 0.2s, transform 0.3s; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.wp-menu a.act { font-size: clamp(20px, 4.2vh, 44px); margin-top: 0.5em; color: var(--signal); }
+.wp-menu a:hover { color: var(--signal); transform: translateX(0.15em); }
+.wp-menu a i { display: inline-block; min-width: 1.9em; font: 400 11.5px var(--font-mono); font-style: normal; letter-spacing: 0.09em; opacity: 0.6; }
+.wp-menu .foot { margin-top: 2.4em; opacity: 0.7; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; }
+.wp-foot { width: 100%; max-width: var(--max); margin: 0 auto; padding: 30px var(--gutter) 34px; display: flex; flex-wrap: wrap; gap: 1em 3em; justify-content: space-between; border-top: 2px solid var(--ivory); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.5; }
+.wp-foot nav { display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; }
+.wp-foot a { text-decoration: none; }
+.wp-foot a:hover { color: var(--signal); }

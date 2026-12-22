@@ -49,14 +49,14 @@ export type Discipline = (typeof DISCIPLINES)[number];
 
 /** Validated categorical slots: light page surface / dark constellation sky. Same order as DISCIPLINES. */
 const SLOTS = [
-  { light: "#2a78d6", dark: "#3987e5" }, // blue
-  { light: "#eb6834", dark: "#d95926" }, // orange
-  { light: "#1baf7a", dark: "#199e70" }, // aqua
-  { light: "#eda100", dark: "#c98500" }, // yellow
-  { light: "#e87ba4", dark: "#d55181" }, // magenta
-  { light: "#008300", dark: "#008300" }, // green
-  { light: "#6250d6", dark: "#9085e9" }, // violet
-  { light: "#e34948", dark: "#e66767" }, // red
+  { light: "#2563eb", dark: "#5b8dff" }, // Technology & AI: blue
+  { light: "#f07d1a", dark: "#f59a4a" }, // Finance & economics: orange
+  { light: "#10a8a0", dark: "#2cc9c0" }, // Peacebuilding & mediation: turquoise
+  { light: "#8a5a2e", dark: "#c08a58" }, // Research & education: brown
+  { light: "#e0449e", dark: "#f06cb8" }, // Art & design: pink
+  { light: "#5ea526", dark: "#86cf4a" }, // Policy & law: green
+  { light: "#a23fe0", dark: "#c27af0" }, // Community & facilitation: purple
+  { light: "#e0483f", dark: "#f27068" }, // Media & storytelling: red
 ] as const;
 
 export const DISCIPLINE_COLOR: Record<Discipline, { light: string; dark: string }> = Object.fromEntries(

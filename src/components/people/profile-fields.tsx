@@ -27,7 +27,7 @@ export function ProfileFields({ d = {}, errors = {} }: { d?: ProfileDefaults; er
       <Field label="How do you want to take part?" hint="Pick one or more." error={errors.participationRoles}>
         <ChipGroup name="participationRoles" options={PARTICIPATION_ROLES} labels={ROLE_INFO} defaultValue={d.participationRoles ?? []} />
       </Field>
-      <Field label="Your field" hint="Where your knowledge or experience lives. Pick up to three.">
+      <Field label="Your field" hint="Where your knowledge or experience lives. Pick one or more.">
         <ChipGroup name="disciplines" options={DISCIPLINES} colors={DISCIPLINE_DOTS} defaultValue={d.disciplines ?? []} />
       </Field>
       <Field label="What can you contribute? (optional)" htmlFor="offer" hint="Knowledge, a real problem, time, a network, a space… a sentence is enough.">

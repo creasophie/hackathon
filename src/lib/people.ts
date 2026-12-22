@@ -132,7 +132,6 @@ export function parseProfile(fd: FormData) {
 export function profileErrors(p: ReturnType<typeof parseProfile>) {
   const e: Record<string, string> = {};
   if (p.participationRoles.length === 0) e.participationRoles = "Pick at least one way to take part.";
-  if (p.disciplines.length > 3) e.disciplines = "Pick at most three fields.";
   return e;
 }
 

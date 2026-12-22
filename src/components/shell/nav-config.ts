@@ -1,14 +1,17 @@
-/** Primary navigation, in the order people meet the initiative. Each feature module owns the routes under its href. */
+/**
+ * Primary navigation, in the order people meet the initiative. Each feature module owns the routes under its href.
+ * `members: true` items are only shown, and only open, once someone is signed in.
+ */
 export const NAV = [
-  { href: "/vision", label: "Vision" },
-  { href: "/people", label: "People" },
-  { href: "/themes", label: "Themes" },
-  { href: "/experts", label: "Experts" },
-  { href: "/programme", label: "Programme" },
-  { href: "/lab", label: "Lab" },
-  { href: "/venue", label: "Venue" },
-  { href: "/funding", label: "Funding" },
-  { href: "/results", label: "Results" },
+  { href: "/vision", label: "Vision", members: false },
+  { href: "/people", label: "People", members: false },
+  { href: "/themes", label: "Proposals", members: false },
+  { href: "/experts", label: "Experts", members: false },
+  { href: "/programme", label: "Programme", members: false },
+  { href: "/lab", label: "Lab", members: false },
+  { href: "/venue", label: "Venue", members: true },
+  { href: "/funding", label: "Funding", members: false },
+  { href: "/results", label: "Results", members: false },
 ] as const;
 
 /** Behind the scenes: the organising team's tools. Still open to everyone, just not in the main menu. */

@@ -7,12 +7,13 @@ import { DISCIPLINE_COLOR, ROLE_INFO, normalizeDisciplines } from "@/lib/taxonom
 import { getCurrentUser } from "@/lib/session";
 import { setPlatformRoleAction } from "../../actions";
 import { formatDate, timeAgo } from "@/lib/utils";
+import { ANONYMOUS } from "@/lib/privacy";
 
 type Props = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPersonByHandle((await params).handle);
-  return { title: p?.isPublic ? p.name : "Profile" };
+  return { title: p?.isPublic ? (p.showName ? p.name : ANONYMOUS) : "Profile" };
 }
 
 function Block({ label, children }: { label: string; children: React.ReactNode }) {
@@ -31,16 +32,20 @@ export default async function PersonPage({ params }: Props) {
   if (!p || (!p.isPublic && !isMe)) notFound();
   const [myGroups, recent, submitted] = await Promise.all([groupsForUser(p.id), activityForUser(p.id), themesByUser(p.id)]);
   const disciplines = normalizeDisciplines(p.disciplines);
+  // Someone who chose to show expertise only is shown without name, organisation, story, groups or activity.
+  const anon = !p.showName && !isMe;
+  const shownName = anon ? ANONYMOUS : p.name;
+  const showSubmitted = p.creditIdeas && !anon;
 
   return (
     <>
       <header className="border-b border-line">
         <div className="wrap flex flex-wrap items-center gap-6 pt-28 pb-10 sm:pt-36">
-          <Avatar seed={p.avatarSeed} name={p.name} size={104} />
+          <Avatar seed={p.avatarSeed} name={shownName} size={104} />
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-2">Member since {formatDate(p.createdAt)}{!p.isPublic ? " · hidden from directory" : ""}</p>
-            <h1 className="display text-[clamp(2.4rem,6vw,4.5rem)]">{p.name}</h1>
-            {p.organisation ? <p className="mt-1 text-lg text-ivory-dim">{p.organisation}</p> : null}
+            <h1 className="display text-[clamp(2.4rem,6vw,4.5rem)]">{shownName}</h1>
+            {p.organisation && !anon ? <p className="mt-1 text-lg text-ivory-dim">{p.organisation}</p> : null}
             <div className="mt-3 flex flex-wrap gap-1.5">
               {p.participationRoles.map((r) => <Badge key={r} tone="signal">{ROLE_INFO[r]?.label ?? r}</Badge>)}
               {p.platformRole !== "member" ? <Badge tone="violet">{p.platformRole === "steward" ? "Steward" : "Admin"}</Badge> : null}
@@ -79,8 +84,8 @@ export default async function PersonPage({ params }: Props) {
                 </div>
               </div>
             ) : null}
-            {p.bio ? <Block label="About">{p.bio}</Block> : null}
-            {submitted.length ? (
+            {p.bio && !anon ? <Block label="About">{p.bio}</Block> : null}
+            {showSubmitted && submitted.length ? (
               <div>
                 <p className="eyebrow mb-2">Themes shared</p>
                 <ul className="grid gap-1.5">
@@ -90,11 +95,12 @@ export default async function PersonPage({ params }: Props) {
                 </ul>
               </div>
             ) : null}
-            {!p.offer && !disciplines.length && !p.bio && !submitted.length ? (
+            {!p.offer && !disciplines.length && !(p.bio && !anon) && !(showSubmitted && submitted.length) ? (
               <EmptyState title="Profile still forming" body={isMe ? "Add your field and what you can contribute so others can find you." : "This person hasn't filled in much yet."} action={isMe ? <LinkButton href="/me#edit">Complete profile</LinkButton> : undefined} />
             ) : null}
           </div>
           <div className="grid content-start gap-4">
+            {anon ? null : (<>
             <Card>
               <p className="eyebrow mb-3">Groups</p>
               {myGroups.length ? (
@@ -125,6 +131,7 @@ export default async function PersonPage({ params }: Props) {
                 <p className="text-sm text-ivory-mute">No activity yet.</p>
               )}
             </Card>
+            </>)}
           </div>
         </div>
       </Section>

@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { challenges, conversations, groupMembers, projectUpdates, projects, themes, users } from "@/db/schema";
@@ -28,7 +29,7 @@ export async function getProjects(f: { stage?: ProjectStage; kind?: ProjectKind;
 export async function getProject(slug: string) {
   const [p] = await db.select().from(projects).where(eq(projects.slug, slug)).limit(1);
   if (!p) return null;
-  const [creator] = p.createdById ? await db.select({ name: users.name, handle: users.handle }).from(users).where(eq(users.id, p.createdById)).limit(1) : [];
+  const [creator] = p.createdById ? await db.select({ name: publicName, handle: users.handle }).from(users).where(eq(users.id, p.createdById)).limit(1) : [];
   const [challenge] = p.challengeId ? await db.select({ slug: challenges.slug, title: challenges.title }).from(challenges).where(eq(challenges.id, p.challengeId)).limit(1) : [];
   const [theme] = p.themeId ? await db.select({ slug: themes.slug, title: themes.title }).from(themes).where(eq(themes.id, p.themeId)).limit(1) : [];
   const [conversation] = p.conversationId ? await db.select({ id: conversations.id, title: conversations.title }).from(conversations).where(eq(conversations.id, p.conversationId)).limit(1) : [];
@@ -37,7 +38,7 @@ export async function getProject(slug: string) {
 
 export async function getProjectUpdates(projectId: string) {
   return db
-    .select({ update: projectUpdates, author: { name: users.name, handle: users.handle, avatarSeed: users.avatarSeed } })
+    .select({ update: projectUpdates, author: { name: publicName, handle: users.handle, avatarSeed: users.avatarSeed } })
     .from(projectUpdates)
     .leftJoin(users, eq(users.id, projectUpdates.authorId))
     .where(eq(projectUpdates.projectId, projectId))

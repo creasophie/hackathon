@@ -8,8 +8,8 @@ import { db, schema } from "./db";
  */
 export async function seedCore() {
   const kd: (typeof schema.keyDecisions.$inferInsert)[] = [
-    { key: "date", label: "Date", question: "When exactly does the hackathon take place?", value: "Mid-January 2027 (to be decided)", status: "open", sortOrder: 1 },
-    { key: "venue", label: "Venue", question: "Where do we gather?", value: "De Beurs, Amsterdam (envisioned, not confirmed)", status: "proposed", sortOrder: 2 },
+    { key: "date", label: "Date", question: "When exactly does the hackathon take place?", value: "Friday 22 January 2027, 13:00 to 17:00", status: "decided", sortOrder: 1 },
+    { key: "venue", label: "Venue", question: "Where do we gather?", value: "De Waag Society, Amsterdam", status: "decided", sortOrder: 2 },
     { key: "format", label: "Format", question: "How long, and in what shape: 48h in person, hybrid, multi-day festival?", value: "Open: 48–72 hours, in person with remote participation", status: "open", sortOrder: 3 },
     { key: "capacity", label: "Capacity", question: "How many participants can and should we host?", value: "Open: target range 300–800", status: "open", sortOrder: 4 },
     { key: "governance", label: "Governance", question: "How do we make decisions and who stewards the initiative?", value: "Interim: open proposals, consent-based decisions, rotating stewards", status: "proposed", sortOrder: 5 },

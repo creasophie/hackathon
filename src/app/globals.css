@@ -18,7 +18,7 @@
   --ink-1: #f8f4ea;
   --ink-2: #e9e2d0;
   --ink-3: #ddd5c0;
-  --line: rgba(14, 18, 48, 0.16);
+  --line: rgba(14, 18, 48, 0.3);
   --line-strong: rgba(14, 18, 48, 0.9);
 
   --ivory: #0e1230;
@@ -54,6 +54,13 @@
 }
 
 @theme inline {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
   --color-ink: var(--ink);
   --color-ink-1: var(--ink-1);
   --color-ink-2: var(--ink-2);
@@ -276,3 +283,7 @@ body {
 .wph-info .A, .wph .A { font-family: var(--font-head); font-weight: 800; font-stretch: 112.5%; text-transform: uppercase; }
 .mono-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.5; }
 @media (max-width: 760px) { .wph-cap { bottom: 44px; } .wph-hint { bottom: 72px; right: auto; left: var(--gutter); text-align: left; } }
+
+/* Sketches placed in the page flow */
+.sk { position: relative; display: block; }
+.sk.abs { position: absolute; }

@@ -37,11 +37,11 @@ export function StageGlyph({ stage, className }: { stage: MethodStage; className
 /** The three stages side by side. Pass `extra` to add stage-specific content (sessions, counts…). */
 export function MethodStages({ extra, compact = false }: { extra?: Partial<Record<MethodStage, ReactNode>>; compact?: boolean }) {
   return (
-    <ol className="grid gap-px overflow-hidden rounded-[var(--radius)] bg-line ring-1 ring-line md:grid-cols-3">
+    <ol className="grid border-2 border-ivory md:grid-cols-3 md:divide-x-2 md:divide-ivory">
       {METHOD_STAGES.map((s) => {
         const info = STAGE_INFO[s];
         return (
-          <li key={s} className="flex flex-col bg-ink-1 p-6 sm:p-7">
+          <li key={s} className="flex flex-col p-6 sm:p-7 max-md:border-t-2 max-md:border-ivory first:max-md:border-t-0">
             <div className="flex items-start justify-between gap-4 text-signal">
               <span className="font-mono text-xs">{info.n}</span>
               <StageGlyph stage={s} />
@@ -50,7 +50,7 @@ export function MethodStages({ extra, compact = false }: { extra?: Partial<Recor
             <h3 className="display mt-1 text-3xl">{info.label}</h3>
             <p className="mt-1 font-medium">{info.shape}</p>
             {!compact ? <p className="mt-3 text-sm leading-relaxed text-ivory-dim">{info.body}</p> : null}
-            {extra?.[s] ? <div className="mt-5 grid gap-2 border-t border-line pt-4">{extra[s]}</div> : null}
+            {extra?.[s] ? <div className="mt-5 grid gap-2 border-t-2 border-ivory pt-4">{extra[s]}</div> : null}
           </li>
         );
       })}

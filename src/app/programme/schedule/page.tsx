@@ -1,4 +1,4 @@
-import { Badge, Button, Card, EmptyState, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, LinkButton, PageHeader, Section, StatusBadge, MembersOnly } from "@/components/ui";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { UpvoteButton } from "@/components/engagement/upvote-button";
 import { ProgrammeTabs } from "@/components/programme/nav";
@@ -16,6 +16,7 @@ export const metadata = { title: "Sessions & ideas · Programme" };
 const fieldCls = "rounded-[var(--radius-sm)] bg-ink-2 px-2 py-1.5 text-sm ring-1 ring-inset ring-line outline-none focus:ring-signal/70";
 
 export default async function SchedulePage() {
+  if (!(await getCurrentUser())) return <MembersOnly eyebrow="Programme" title="Sessions and ideas" next="/programme/schedule" />;
   const [user, sessions, kd, themes, speakers] = await Promise.all([getCurrentUser(), getSessions(), getKeyDecisionMap(), getThemes(), getSpeakers()]);
   const votes = await getUpvotes("session", sessions.map((s) => s.id), user?.id);
   const steward = isSteward(user);

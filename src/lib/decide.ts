@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { ideas, pollOptions, polls, pollVotes, proposalPositions, proposals, users } from "@/db/schema";
@@ -10,7 +11,7 @@ export const ACTIVE_STATUSES: ProposalStatus[] = ["discussion", "voting"];
 
 export async function listProposals(status?: ProposalStatus | null) {
   return db
-    .select({ p: proposals, authorName: users.name, authorHandle: users.handle })
+    .select({ p: proposals, authorName: creditedName, authorHandle: creditedHandle })
     .from(proposals)
     .leftJoin(users, eq(users.id, proposals.authorId))
     .where(status ? eq(proposals.status, status) : undefined)
@@ -19,7 +20,7 @@ export async function listProposals(status?: ProposalStatus | null) {
 
 export async function getProposalByNumber(num: number) {
   const [row] = await db
-    .select({ p: proposals, authorName: users.name, authorHandle: users.handle })
+    .select({ p: proposals, authorName: creditedName, authorHandle: creditedHandle })
     .from(proposals)
     .leftJoin(users, eq(users.id, proposals.authorId))
     .where(eq(proposals.number, num))
@@ -117,7 +118,7 @@ export async function getPolls(opts: { proposalId?: string | null; standalone?: 
 
 export async function listIdeas() {
   return db
-    .select({ i: ideas, authorName: users.name })
+    .select({ i: ideas, authorName: creditedName })
     .from(ideas)
     .leftJoin(users, eq(users.id, ideas.authorId))
     .orderBy(desc(ideas.createdAt));

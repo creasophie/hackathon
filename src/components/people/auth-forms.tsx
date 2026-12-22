@@ -3,22 +3,36 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { ChipGroup, Field, FormMessage, Input, SubmitButton, Textarea } from "@/components/ui/form";
-import { PARTICIPATION_ROLES, ROLE_INFO } from "@/lib/taxonomy";
+import { DISCIPLINES, DISCIPLINE_COLOR, PARTICIPATION_ROLES, ROLE_INFO } from "@/lib/taxonomy";
+import { buttonClass } from "@/components/ui/button";
+import { PrivacyChoices, PrivacyNotice } from "./privacy-bits";
 import { initialActionState } from "@/lib/action";
-import { createInvitationAction, forgotPasswordAction, loginAction, registerAction, resendVerificationAction, resetPasswordAction, updateProfileAction } from "@/app/(people)/actions";
+import { createInvitationAction, forgotPasswordAction, loginAction, registerAction, requestJoinAction, resendVerificationAction, resetPasswordAction, updateProfileAction } from "@/app/(people)/actions";
 import { ProfileFields, type ProfileDefaults } from "./profile-fields";
 
-export type InviteDefaults = { token: string; name?: string | null; email?: string | null; roles?: string[] };
+export type InviteDefaults = {
+  token: string;
+  name?: string | null;
+  email?: string | null;
+  roles?: string[];
+  /** What the person already told us when they asked to join. */
+  request?: { about?: string | null; disciplines?: string[]; extra?: string | null; showName?: boolean; creditIdeas?: boolean } | null;
+};
+
+const DISCIPLINE_DOTS = Object.fromEntries(DISCIPLINES.map((d) => [d, DISCIPLINE_COLOR[d].light]));
 
 export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefaults }) {
   const [state, action] = useActionState(registerAction, initialActionState);
   const e = state.fieldErrors ?? {};
+  const r = invite?.request;
   return (
-    <form action={action} className="grid gap-8">
+    <form action={action} className="grid gap-10">
       <input type="hidden" name="next" value={next ?? ""} />
       <input type="hidden" name="invite" value={invite?.token ?? ""} />
+      <input type="hidden" name="isPublic" value="on" />
+      <PrivacyNotice />
       <fieldset className="grid gap-5">
-        <legend className="eyebrow mb-4">1 · You</legend>
+        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">1. Who are you?</legend>
         <Field label="Name" htmlFor="name" error={e.name}>
           <Input id="name" name="name" required autoComplete="name" defaultValue={invite?.name ?? ""} />
         </Field>
@@ -30,11 +44,21 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
             <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
           </Field>
         </div>
+        <Field label="A few lines about you" htmlFor="bio" hint="Your name is only shown if you choose so below. We use your email to reach you.">
+          <Textarea id="bio" name="bio" rows={3} maxLength={1200} defaultValue={r?.about ?? ""} placeholder="Your work, your background, what drives you" />
+        </Field>
       </fieldset>
       <fieldset className="grid gap-5">
-        <legend className="eyebrow mb-4">2 · How you take part</legend>
-        <ProfileFields errors={e} d={{ participationRoles: invite?.roles ?? [] }} />
+        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">2. What expertise do you bring?</legend>
+        <ProfileFields mapToggle={false} errors={e} d={{ participationRoles: invite?.roles ?? [], disciplines: r?.disciplines }} />
       </fieldset>
+      <fieldset className="grid gap-5">
+        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">3. Anything else you want to share?</legend>
+        <Field label="An idea, a theme, a worry, a question" htmlFor="motivation" hint="We may edit and combine ideas. Your name is not attached to them.">
+          <Textarea id="motivation" name="motivation" rows={4} maxLength={1500} defaultValue={r?.extra ?? ""} />
+        </Field>
+      </fieldset>
+      <PrivacyChoices d={{ showName: r?.showName, creditIdeas: r?.creditIdeas }} errors={e} />
       <FormMessage state={state} />
       <div className="flex flex-wrap items-center gap-4">
         <SubmitButton size="lg" pendingLabel="Creating your account…">Join</SubmitButton>
@@ -42,6 +66,85 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
           Already in? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="text-signal underline">Sign in</Link>
         </p>
       </div>
+    </form>
+  );
+}
+
+/** For people who are not invited yet: tell us who you are, a steward reads it, approval sends the invitation. */
+export function RequestForm() {
+  const [state, action] = useActionState(requestJoinAction, initialActionState);
+  const e = state.fieldErrors ?? {};
+  if (state.ok) {
+    return (
+      <div role="status" className="border-2 border-ivory p-6">
+        <p className="display text-[clamp(1.6rem,3vw,2.6rem)]">Request received</p>
+        <p className="mt-3 max-w-[34em] text-lg">{state.message}</p>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="grid gap-10">
+      <PrivacyNotice />
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
+      <fieldset className="grid gap-5">
+        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">1. Who are you?</legend>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Name" htmlFor="rq-name" error={e.name}>
+            <Input id="rq-name" name="name" required autoComplete="name" />
+          </Field>
+          <Field label="Email" htmlFor="rq-email" error={e.email} hint="We use your email to reach you.">
+            <Input id="rq-email" name="email" type="email" required autoComplete="email" />
+          </Field>
+        </div>
+        <Field label="A few lines about you" htmlFor="rq-about" hint="Your name is only shown if you choose so below.">
+          <Textarea id="rq-about" name="about" rows={3} maxLength={1200} placeholder="Your work, your background, what drives you" />
+        </Field>
+      </fieldset>
+      <fieldset className="grid gap-5">
+        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">2. What expertise do you bring?</legend>
+        <Field label="" error={e.disciplines} hint="Choose one or more. Shown on the platform.">
+          <ChipGroup name="disciplines" options={DISCIPLINES} colors={DISCIPLINE_DOTS} />
+        </Field>
+      </fieldset>
+      <fieldset className="grid gap-5">
+        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">3. Anything else you want to share?</legend>
+        <Field label="An idea, a theme, a worry, a question" htmlFor="rq-extra" hint="We may edit and combine ideas. Your name is not attached to them.">
+          <Textarea id="rq-extra" name="extra" rows={4} maxLength={1500} />
+        </Field>
+      </fieldset>
+      <PrivacyChoices errors={e} />
+      <FormMessage state={state} />
+      <div>
+        <SubmitButton size="lg" pendingLabel="Sending…">Send request</SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+/** "I was invited": the link in the invitation email is the key; paste it here if the email did not open it. */
+export function InvitedStart() {
+  const [value, setValue] = useState("");
+  const [err, setErr] = useState("");
+  return (
+    <form
+      className="grid max-w-2xl gap-5"
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        const m = value.match(/invite=([A-Za-z0-9_-]{20,100})/) ?? value.trim().match(/^([A-Za-z0-9_-]{20,100})$/);
+        if (!m) return setErr("That does not look like an invitation link. Paste the whole link from your email.");
+        window.location.href = `/join?invite=${m[1]}`;
+      }}
+    >
+      <p className="text-lg">Open the link in your invitation email and you land on your form with your address filled in. Opened it another way? Paste the link here.</p>
+      <Field label="Your invitation link" htmlFor="inv-link" error={err}>
+        <Input id="inv-link" value={value} onChange={(ev) => setValue(ev.target.value)} placeholder="https://…/join?invite=…" />
+      </Field>
+      <div>
+        <button type="submit" className={buttonClass("primary", "lg")}>Continue</button>
+      </div>
+      <p className="text-sm text-ivory-mute">No email with a link? Ask to join instead, and a steward will come back to you.</p>
     </form>
   );
 }
@@ -153,6 +256,7 @@ export function ProfileForm({ name, d }: { name: string; d: ProfileDefaults }) {
         <Input id="name" name="name" required defaultValue={name} />
       </Field>
       <ProfileFields d={d} errors={e} />
+      <PrivacyChoices withConsent={false} d={{ showName: d.showName, creditIdeas: d.creditIdeas }} errors={e} />
       <FormMessage state={state} />
       <div>
         <SubmitButton>Save profile</SubmitButton>

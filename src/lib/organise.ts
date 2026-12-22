@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -58,7 +59,7 @@ export async function getTasks(filter: { status?: string; workstreamId?: string;
   const rows = await db
     .select({
       task: tasks,
-      assigneeName: users.name,
+      assigneeName: publicName,
       workstreamTitle: workstreams.title,
       workstreamSlug: workstreams.slug,
       milestoneTitle: milestones.title,
@@ -131,7 +132,7 @@ export async function getGroup(slug: string) {
   const [g] = await db.select().from(groups).where(eq(groups.slug, slug)).limit(1);
   if (!g) return null;
   const members = await db
-    .select({ id: users.id, name: users.name, handle: users.handle, headline: users.headline, role: groupMembers.role })
+    .select({ id: users.id, name: publicName, handle: users.handle, headline: users.headline, role: groupMembers.role })
     .from(groupMembers)
     .innerJoin(users, eq(users.id, groupMembers.userId))
     .where(eq(groupMembers.groupId, g.id))
@@ -142,7 +143,7 @@ export async function getGroup(slug: string) {
 
 export async function getDocuments(workstreamId?: string) {
   const rows = await db
-    .select({ d: documents, wsTitle: workstreams.title, editor: users.name })
+    .select({ d: documents, wsTitle: workstreams.title, editor: publicName })
     .from(documents)
     .leftJoin(workstreams, eq(workstreams.id, documents.workstreamId))
     .leftJoin(users, eq(users.id, documents.updatedById))
@@ -155,14 +156,14 @@ export async function getDocument(slug: string) {
   const [d] = await db.select().from(documents).where(eq(documents.slug, slug)).limit(1);
   if (!d) return null;
   const revisions = await db
-    .select({ r: documentRevisions, editor: users.name })
+    .select({ r: documentRevisions, editor: publicName })
     .from(documentRevisions)
     .leftJoin(users, eq(users.id, documentRevisions.editorId))
     .where(eq(documentRevisions.documentId, d.id))
     .orderBy(desc(documentRevisions.createdAt));
   const ws = d.workstreamId ? (await db.select().from(workstreams).where(eq(workstreams.id, d.workstreamId)))[0] ?? null : null;
   const userIds = [d.authorId, d.updatedById].filter(Boolean) as string[];
-  const people = userIds.length ? await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, userIds)) : [];
+  const people = userIds.length ? await db.select({ id: users.id, name: publicName }).from(users).where(inArray(users.id, userIds)) : [];
   const nameOf = (id: string | null) => people.find((p) => p.id === id)?.name ?? null;
   return {
     ...d,

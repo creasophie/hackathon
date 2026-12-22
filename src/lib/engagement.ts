@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { comments, upvotes, users } from "@/db/schema";
@@ -11,7 +12,7 @@ export async function getComments(targetType: TargetType, targetId: string) {
       body: comments.body,
       parentId: comments.parentId,
       createdAt: comments.createdAt,
-      author: { id: users.id, name: users.name, handle: users.handle, avatarSeed: users.avatarSeed },
+      author: { id: users.id, name: publicName, handle: users.handle, avatarSeed: users.avatarSeed },
     })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.authorId))

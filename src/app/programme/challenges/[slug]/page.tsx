@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Button, Card, CardLink, PageHeader, Section, StatusBadge } from "@/components/ui";
+import { Badge, Button, Card, CardLink, PageHeader, Section, StatusBadge, MembersOnly } from "@/components/ui";
 import { UpvoteButton } from "@/components/engagement/upvote-button";
 import { Discussion } from "@/components/engagement/discussion";
 import { ProgrammeTabs } from "@/components/programme/nav";
@@ -11,6 +11,7 @@ import { humanize } from "@/lib/utils";
 import { setChallengeStatus, startTeam } from "../../actions";
 
 export default async function ChallengePage({ params }: { params: Promise<{ slug: string }> }) {
+  if (!(await getCurrentUser())) return <MembersOnly eyebrow="Programme" title="Challenge" next="/programme/challenges" />;
   const { slug } = await params;
   const row = await getChallenge(slug);
   if (!row) notFound();

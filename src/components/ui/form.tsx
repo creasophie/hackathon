@@ -7,7 +7,7 @@ import { buttonClass, type ButtonSize, type ButtonVariant } from "./button";
 import type { ActionState } from "@/lib/action";
 
 const fieldBase =
-  "w-full rounded-[var(--radius-sm)] bg-ink-2 px-3.5 py-2.5 text-[0.95rem] text-ivory placeholder:text-ivory-mute ring-1 ring-inset ring-line outline-none transition focus:ring-2 focus:ring-signal/70";
+  "w-full bg-transparent px-0 py-2 text-[1.05rem] text-ivory placeholder:text-ivory/40 border-0 border-b-2 border-ivory rounded-none outline-none transition-colors focus:border-signal";
 
 export function Field({
   label,
@@ -26,12 +26,14 @@ export function Field({
 }) {
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="text-sm font-medium text-ivory">
-        {label}
-      </label>
+      {label ? (
+        <label htmlFor={htmlFor} className="mono-label text-ivory">
+          {label}
+        </label>
+      ) : null}
       {children}
-      {hint && !error ? <p className="text-xs text-ivory-mute">{hint}</p> : null}
-      {error ? <p className="text-xs text-danger">{error}</p> : null}
+      {hint && !error ? <p className="text-sm text-ivory-mute">{hint}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
     </div>
   );
 }
@@ -73,14 +75,14 @@ export function SubmitButton({
 export function FormMessage({ state }: { state: ActionState }) {
   if (state.error) {
     return (
-      <p role="alert" className="rounded-[var(--radius-sm)] bg-danger/10 px-3 py-2 text-sm text-danger ring-1 ring-inset ring-danger/30">
+      <p role="alert" className="border-2 border-danger px-3 py-2 text-sm text-danger">
         {state.error}
       </p>
     );
   }
   if (state.ok && state.message) {
     return (
-      <p role="status" className="rounded-[var(--radius-sm)] bg-lime/10 px-3 py-2 text-sm text-lime ring-1 ring-inset ring-lime/30">
+      <p role="status" className="border-2 border-lime px-3 py-2 text-sm text-lime">
         {state.message}
       </p>
     );
@@ -111,8 +113,8 @@ export function ChipGroup({
         return (
           <label key={opt} className="cursor-pointer">
             <input type="checkbox" name={name} value={opt} defaultChecked={defaultValue.includes(opt)} className="peer sr-only" />
-            <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.85rem] text-ivory-dim ring-1 ring-inset ring-line transition peer-checked:bg-signal peer-checked:text-ink peer-checked:ring-signal peer-focus-visible:outline-2 peer-focus-visible:outline-lime hover:ring-line-strong">
-              {colors?.[opt] ? <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-1 ring-ink/40" style={{ background: colors[opt] }} /> : null}
+            <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[0.9rem] text-ivory ring-2 ring-inset ring-ivory transition peer-checked:bg-ivory peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-signal">
+              {colors?.[opt] ? <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-1 ring-white/60" style={{ background: colors[opt] }} /> : null}
               <span>
                 {info?.label ?? opt.replace(/_/g, " ")}
                 {info?.hint ? <span className="block text-[0.72rem] leading-tight opacity-75">{info.hint}</span> : null}

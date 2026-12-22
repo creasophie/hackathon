@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { siteContent, users } from "@/db/schema";
@@ -36,7 +37,7 @@ export const CONTENT_KEYS = Object.keys(CONTENT_DEFAULTS) as ContentKey[];
 
 export async function getContent(key: ContentKey) {
   const [row] = await db
-    .select({ title: siteContent.title, body: siteContent.body, updatedAt: siteContent.updatedAt, editor: users.name })
+    .select({ title: siteContent.title, body: siteContent.body, updatedAt: siteContent.updatedAt, editor: publicName })
     .from(siteContent)
     .leftJoin(users, eq(users.id, siteContent.updatedById))
     .where(eq(siteContent.key, key))

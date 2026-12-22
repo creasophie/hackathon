@@ -134,6 +134,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               disciplines: normalizeDisciplines(me.disciplines),
               offer: me.offer,
               isPublic: me.isPublic,
+              showName: me.showName,
+              creditIdeas: me.creditIdeas,
             }}
           />
           {legacy ? (

@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { activity, groupMembers, groups, proposals, tasks, themes, users } from "@/db/schema";
 import { DISCIPLINES, PARTICIPATION_ROLES, normalizeDisciplines, type Discipline, type ParticipationRole } from "@/lib/taxonomy";
 import { str, optStr } from "@/lib/utils";
+import { ANONYMOUS } from "@/lib/privacy";
 
 export type PublicPerson = {
   id: string;
@@ -15,6 +16,8 @@ export type PublicPerson = {
   offer: string | null;
   avatarSeed: string;
   createdAt: Date;
+  /** Expertise only: the name is "Anonymous" and no organisation is shown. */
+  anonymous: boolean;
 };
 
 /**
@@ -33,12 +36,19 @@ export async function getCommunity(): Promise<PublicPerson[]> {
       offer: users.offer,
       avatarSeed: users.avatarSeed,
       createdAt: users.createdAt,
+      showName: users.showName,
     })
     .from(users)
     .where(eq(users.isPublic, true))
     .orderBy(desc(users.createdAt))
     .limit(1000);
-  return rows.map((r) => ({ ...r, disciplines: normalizeDisciplines(r.disciplines) }));
+  return rows.map(({ showName, ...r }) => ({
+    ...r,
+    name: showName ? r.name : ANONYMOUS,
+    organisation: showName ? r.organisation : null,
+    anonymous: !showName,
+    disciplines: normalizeDisciplines(r.disciplines),
+  }));
 }
 
 export function filterPeople(people: PublicPerson[], f: { q?: string; role?: string; discipline?: string }) {
@@ -68,8 +78,8 @@ export async function peopleStats() {
 
 /** Minimal public reference to a person (name + handle), for "shared by …" lines. Hidden profiles return null. */
 export async function getPersonById(id: string) {
-  const [u] = await db.select({ name: users.name, handle: users.handle, isPublic: users.isPublic }).from(users).where(eq(users.id, id)).limit(1);
-  return u?.isPublic ? u : null;
+  const [u] = await db.select({ name: users.name, handle: users.handle, isPublic: users.isPublic, showName: users.showName }).from(users).where(eq(users.id, id)).limit(1);
+  return u?.isPublic ? { ...u, name: u.showName ? u.name : ANONYMOUS } : null;
 }
 
 export async function getPersonByHandle(handle: string) {
@@ -125,6 +135,14 @@ export function parseProfile(fd: FormData) {
     participationRoles: [...new Set(roles)],
     disciplines: normalizeDisciplines(fd.getAll("disciplines").map(String)),
     offer: optStr(fd.get("offer"))?.slice(0, 600) ?? null,
+  };
+}
+
+/** How the person wants to appear and be credited. "name" shows the name with the expertise; "expertise" hides the name. */
+export function parsePrivacy(fd: FormData) {
+  return {
+    showName: fd.get("display") !== "expertise",
+    creditIdeas: fd.get("creditIdeas") === "on",
   };
 }
 

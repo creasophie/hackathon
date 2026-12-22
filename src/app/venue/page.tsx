@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
+import { Badge, Card, EmptyState, LinkButton, MembersOnly, PageHeader, Section, StatusBadge } from "@/components/ui";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Discussion } from "@/components/engagement/discussion";
 import { UpvoteButton } from "@/components/engagement/upvote-button";
@@ -16,7 +16,10 @@ export const metadata = { title: "Venue" };
 const PATH = "/venue";
 
 export default async function VenuePage() {
-  const [user, venues, reqs, kd] = await Promise.all([getCurrentUser(), getVenues(), getRequirements(), getKeyDecisionMap()]);
+  const user = await getCurrentUser();
+  // Venue details are for members only.
+  if (!user) return <MembersOnly eyebrow="Venue" title="Where we gather" next={PATH} />;
+  const [venues, reqs, kd] = await Promise.all([getVenues(), getRequirements(), getKeyDecisionMap()]);
   const steward = isSteward(user);
   const votes = await getUpvotes("venue", venues.map((v) => v.id), user?.id);
   const venueKd = kd.venue;

@@ -66,7 +66,7 @@ export default async function ThemePage({ params }: Props) {
           ) : null}
           {submitter ? (
             <span className="text-ivory-mute">
-              shared by <Link href={`/people/${submitter.handle}`} className="underline hover:text-ivory">{submitter.name}</Link>
+              shared by {submitter.handle ? <Link href={`/people/${submitter.handle}`} className="underline hover:text-ivory">{submitter.name}</Link> : submitter.name}
             </span>
           ) : null}
           {parent ? <Link href={`/themes/${parent.slug}`} className="text-signal underline">← {parent.title}</Link> : null}

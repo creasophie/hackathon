@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Badge, Card, EmptyState, PageHeader, Section } from "@/components/ui";
 import { InviteForm } from "@/components/people/auth-forms";
 import { requireUser, isSteward } from "@/lib/session";
@@ -27,6 +28,11 @@ export default async function InvitePage() {
         }
       />
       <Section>
+        {steward ? (
+          <p className="mono-label mb-6">
+            <Link href="/people/requests" className="underline hover:text-signal">Requests to join →</Link>
+          </p>
+        ) : null}
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
           <Card>
             <InviteForm steward={steward} left={left} quota={MEMBER_INVITE_QUOTA} />

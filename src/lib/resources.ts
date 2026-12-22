@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { bounties, budgetLines, challenges, contributions, partners, requirements, users, venues } from "@/db/schema";
@@ -28,7 +29,7 @@ export async function getVenues() {
 
 export async function getRequirements() {
   return db
-    .select({ r: requirements, ownerName: users.name, ownerHandle: users.handle })
+    .select({ r: requirements, ownerName: publicName, ownerHandle: users.handle })
     .from(requirements)
     .leftJoin(users, eq(users.id, requirements.ownerId))
     .orderBy(asc(requirements.category), asc(requirements.createdAt));
@@ -44,7 +45,7 @@ export async function getBudgetLines() {
 
 export async function getContributions() {
   return db
-    .select({ c: contributions, userName: users.name, userHandle: users.handle })
+    .select({ c: contributions, userName: publicName, userHandle: users.handle })
     .from(contributions)
     .leftJoin(users, eq(users.id, contributions.userId))
     .orderBy(desc(contributions.createdAt));

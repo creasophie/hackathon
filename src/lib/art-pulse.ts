@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { count, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { activity, groups, ideas, proposals, tasks, users } from "@/db/schema";
@@ -48,7 +49,7 @@ export async function getRecentActivity(limit = 8): Promise<ActivityRow[]> {
         summary: activity.summary,
         href: activity.href,
         createdAt: activity.createdAt,
-        actorName: users.name,
+        actorName: publicName,
         actorHandle: users.handle,
         actorSeed: users.avatarSeed,
       })

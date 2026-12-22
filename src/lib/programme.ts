@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { challenges, conversations, groups, programmeSessions, projects, speakers, themeSpeakers, themes, users } from "@/db/schema";
@@ -21,7 +22,7 @@ export async function getThemes(opts: { includeArchived?: boolean } = {}) {
 /** Every theme with who shared it, for the themes overview (organisers see parked ones too). */
 export async function getThemesWithSubmitter() {
   return db
-    .select({ theme: themes, submitter: { name: users.name, handle: users.handle } })
+    .select({ theme: themes, submitter: { name: creditedName, handle: creditedHandle } })
     .from(themes)
     .leftJoin(users, eq(users.id, themes.proposedById))
     .orderBy(asc(themes.sortOrder), desc(themes.createdAt));
@@ -104,7 +105,7 @@ export async function getChallengesByIds(ids: string[]) {
 
 export async function getSpeaker(id: string) {
   const [row] = await db
-    .select({ speaker: speakers, suggestedBy: { name: users.name, handle: users.handle } })
+    .select({ speaker: speakers, suggestedBy: { name: creditedName, handle: creditedHandle } })
     .from(speakers)
     .leftJoin(users, eq(users.id, speakers.suggestedById))
     .where(eq(speakers.id, id))
@@ -134,7 +135,7 @@ export async function getExpertThemeTitles() {
 
 export async function getSpeakers() {
   return db
-    .select({ speaker: speakers, suggestedBy: { name: users.name, handle: users.handle } })
+    .select({ speaker: speakers, suggestedBy: { name: creditedName, handle: creditedHandle } })
     .from(speakers)
     .leftJoin(users, eq(users.id, speakers.suggestedById))
     .orderBy(desc(speakers.createdAt));

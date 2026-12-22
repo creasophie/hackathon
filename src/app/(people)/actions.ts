@@ -5,13 +5,13 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { invitations, users } from "@/db/schema";
+import { invitations, joinRequests, users } from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, destroySession, getCurrentUser, isSteward } from "@/lib/session";
 import { logActivity } from "@/lib/activity";
 import { optInt, optStr, optUuid, slugify, str } from "@/lib/utils";
-import { parseProfile, profileErrors, safeNext } from "@/lib/people";
+import { parsePrivacy, parseProfile, profileErrors, safeNext } from "@/lib/people";
 import { MEMBER_INVITE_QUOTA, claimInvitation, createInvitation, findOpenInvitation, releaseInvitation } from "@/lib/invitations";
 import { appUrl, consumeToken, emailEnabled, sendInvitationEmail, sendResetEmail, sendVerificationEmail } from "@/lib/email";
 
@@ -26,6 +26,17 @@ async function uniqueHandle(name: string) {
     candidate = `${base}-${Math.random().toString(36).slice(2, 6)}`;
   }
   return `${base}-${randomBytes(4).toString("hex")}`;
+}
+
+/** A handle never reveals a hidden name: people who show expertise only get a random one. */
+async function handleFor(name: string, showName: boolean) {
+  if (showName) return uniqueHandle(name);
+  for (let i = 0; i < 6; i++) {
+    const candidate = `member-${randomBytes(3).toString("hex")}`;
+    const [hit] = await db.select({ id: users.id }).from(users).where(eq(users.handle, candidate)).limit(1);
+    if (!hit) return candidate;
+  }
+  return `member-${randomBytes(6).toString("hex")}`;
 }
 
 /**
@@ -43,7 +54,11 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
   const profile = parseProfile(fd);
   Object.assign(fieldErrors, profileErrors(profile));
+  const privacy = parsePrivacy(fd);
+  if (fd.get("consent") !== "on") fieldErrors.consent = "Please confirm that you understand how your information is used.";
   if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors };
+  const bio = optStr(fd.get("bio"))?.slice(0, 1200) ?? null;
+  const motivation = optStr(fd.get("motivation"))?.slice(0, 1500) ?? null;
 
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
   if (existing) return { error: "An account with this email already exists. Sign in instead.", fieldErrors: { email: "Already registered." } };
@@ -64,7 +79,7 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
     if (!invitation) return { error: "This invitation has just been used up. Ask for a new link." };
   }
 
-  const handle = await uniqueHandle(name);
+  const handle = await handleFor(name, privacy.showName);
   let userId: string;
   try {
     const [u] = await db
@@ -77,6 +92,10 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
         platformRole,
         avatarSeed: randomBytes(8).toString("hex"),
         isPublic: fd.get("isPublic") === "on",
+        ...privacy,
+        bio,
+        motivation,
+        consentAt: new Date(),
         invitedById: invitation?.invitedById ?? null,
         invitationId: invitation?.id ?? null,
         ...profile,
@@ -121,14 +140,18 @@ export async function updateProfileAction(_prev: ActionState, fd: FormData): Pro
   const fieldErrors = profileErrors(profile);
   if (name.length < 2) fieldErrors.name = "Tell us your name.";
   if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors };
+  const privacy = parsePrivacy(fd);
+  // Switching between name and expertise-only also switches the handle, so the address never reveals a hidden name.
+  const handle = privacy.showName !== me.showName ? await handleFor(name, privacy.showName) : me.handle;
   await db
     .update(users)
-    .set({ name: name.slice(0, 120), ...profile, isPublic: fd.get("isPublic") === "on", updatedAt: new Date() })
+    .set({ name: name.slice(0, 120), ...profile, ...privacy, handle, isPublic: fd.get("isPublic") === "on", updatedAt: new Date() })
     .where(eq(users.id, me.id));
   await logActivity({ actorId: me.id, verb: "updated", targetType: "user", targetId: me.id, summary: "updated their profile", href: `/people/${me.handle}` });
   revalidatePath("/me");
   revalidatePath("/people");
   revalidatePath(`/people/${me.handle}`);
+  if (handle !== me.handle) revalidatePath(`/people/${handle}`);
   return { ok: true, message: "Profile saved." };
 }
 
@@ -244,4 +267,84 @@ export async function resetPasswordAction(_prev: ActionState, fd: FormData): Pro
   if (!u) return { error: "Account not found." };
   await createSession(u.id);
   redirect("/me?reset=1");
+}
+
+/**
+ * Anyone can ask to join. Nothing is created except the request: a steward reads it and, if it
+ * is approved, an invitation is sent to the address. The reply is the same whether or not the
+ * address is already known, so the form cannot be used to find out who is on the platform.
+ */
+export async function requestJoinAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  if (str(fd.get("website"))) return { ok: true, message: "Thank you." }; // honeypot: bots fill every field
+  const name = str(fd.get("name"));
+  const email = str(fd.get("email")).toLowerCase();
+  const fieldErrors: Record<string, string> = {};
+  if (name.length < 2) fieldErrors.name = "Tell us your name.";
+  if (!EMAIL_RE.test(email)) fieldErrors.email = "Enter a valid email address.";
+  const profile = parseProfile(fd);
+  if (profile.disciplines.length === 0) fieldErrors.disciplines = "Pick at least one field.";
+  if (fd.get("consent") !== "on") fieldErrors.consent = "Please confirm that you understand how your information is used.";
+  if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors };
+
+  const privacy = parsePrivacy(fd);
+  const [known] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  const [pending] = await db
+    .select({ id: joinRequests.id })
+    .from(joinRequests)
+    .where(and(eq(joinRequests.email, email), eq(joinRequests.status, "pending")))
+    .limit(1);
+  if (!known && !pending) {
+    await db.insert(joinRequests).values({
+      name: name.slice(0, 120),
+      email,
+      about: optStr(fd.get("about"))?.slice(0, 1200) ?? null,
+      disciplines: profile.disciplines,
+      extra: optStr(fd.get("extra"))?.slice(0, 1500) ?? null,
+      ...privacy,
+      consentAt: new Date(),
+    });
+    revalidatePath("/people/requests");
+  }
+  return { ok: true, message: "Thank you. A steward will read your request. If it is approved, an invitation arrives by email." };
+}
+
+/** Stewards approve a request: an invitation is created for that address and sent. */
+export async function approveJoinRequestAction(_prev: ActionState, fd: FormData): Promise<ActionState & { link?: string }> {
+  const me = await getCurrentUser();
+  if (!me || !isSteward(me)) return { error: "Only stewards can approve requests." };
+  const id = optUuid(fd.get("id"));
+  if (!id) return { error: "Unknown request." };
+  const [req] = await db.select().from(joinRequests).where(and(eq(joinRequests.id, id), eq(joinRequests.status, "pending"))).limit(1);
+  if (!req) return { error: "This request was already handled." };
+  const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, req.email)).limit(1);
+  if (taken) {
+    await db.update(joinRequests).set({ status: "declined", decidedById: me.id, decidedAt: new Date() }).where(eq(joinRequests.id, id));
+    revalidatePath("/people/requests");
+    return { error: "This person already has an account. The request was closed." };
+  }
+  const created = await createInvitation({ email: req.email, name: req.name, roles: [], note: null, maxUses: 1, days: 30, invitedById: me.id });
+  if (!created) return { error: "Could not create the invitation." };
+  await db
+    .update(joinRequests)
+    .set({ status: "approved", decidedById: me.id, decidedAt: new Date(), invitationId: created.invitation.id })
+    .where(eq(joinRequests.id, id));
+  const link = `${await appUrl()}/join?invite=${created.token}`;
+  const emailed = emailEnabled() ? await sendInvitationEmail({ email: req.email, name: req.name, inviterName: me.name, note: null, link }) : false;
+  await logActivity({ actorId: me.id, verb: "invited", targetType: "user", targetId: created.invitation.id, summary: "approved a request to join", href: "/people/requests" });
+  // No revalidatePath here: the card must stay on screen to show the one-time link or the confirmation.
+  return emailed
+    ? { ok: true, message: `Approved. The invitation was sent to ${req.email}.` }
+    : { ok: true, message: `Approved. Email is not set up here, so send this link to ${req.email} yourself. It is shown only once.`, link };
+}
+
+export async function declineJoinRequestAction(fd: FormData) {
+  const me = await getCurrentUser();
+  if (!me || !isSteward(me)) throw new Error("Only stewards can decline requests.");
+  const id = optUuid(fd.get("id"));
+  if (!id) return;
+  await db
+    .update(joinRequests)
+    .set({ status: "declined", decidedById: me.id, decidedAt: new Date() })
+    .where(and(eq(joinRequests.id, id), eq(joinRequests.status, "pending")));
+  revalidatePath("/people/requests");
 }

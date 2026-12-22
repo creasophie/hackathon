@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Sketch, type SketchName } from "@/components/sketch/sketch";
 
 /**
  * Standard page header. Pass `art` (an artwork image src from src/content/artworks.ts)
@@ -14,6 +15,8 @@ export function PageHeader({
   actions,
   art,
   artAlt = "",
+  sketch,
+  sketchWidth = 220,
   children,
 }: {
   eyebrow?: string;
@@ -22,26 +25,25 @@ export function PageHeader({
   actions?: ReactNode;
   art?: string;
   artAlt?: string;
+  sketch?: SketchName;
+  sketchWidth?: number;
   children?: ReactNode;
 }) {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line">
+    <header className="relative isolate overflow-hidden border-b-2 border-ivory">
       {art ? (
         <div className="absolute inset-0 -z-10">
-          <Image src={art} alt={artAlt} fill priority sizes="100vw" className="object-cover opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
+          <Image src={art} alt={artAlt} fill priority sizes="100vw" className="object-cover opacity-20" />
         </div>
-      ) : (
-        <div className="absolute inset-0 -z-10 aurora" aria-hidden />
-      )}
+      ) : null}
       <div className="wrap pt-28 pb-10 sm:pt-36 sm:pb-14">
-        {eyebrow ? <p className="eyebrow mb-4">{eyebrow}</p> : null}
-        <h1 className="display rise max-w-4xl text-[clamp(2.4rem,6.5vw,5rem)]">{title}</h1>
-        {lede ? <div className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory-dim">{lede}</div> : null}
+        {eyebrow ? <p className="eyebrow mb-6">{eyebrow}</p> : null}
+        <h1 className="display rise max-w-[18ch] text-[clamp(2.4rem,8vw,7.5rem)]">{title}</h1>
+        {lede ? <div className="mt-6 max-w-2xl text-lg leading-snug text-ivory-dim sm:text-xl">{lede}</div> : null}
         {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}
         {children}
       </div>
+      {sketch ? <Sketch name={sketch} width={sketchWidth} className="abs right-[5%] top-[22%] hidden sm:block" /> : null}
     </header>
   );
 }
@@ -67,7 +69,7 @@ export function Section({
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
-            {title ? <h2 className="display text-[clamp(1.8rem,3.6vw,2.8rem)]">{title}</h2> : null}
+            {title ? <h2 className="display text-[clamp(1.8rem,4vw,3.4rem)]">{title}</h2> : null}
           </div>
           {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
         </div>
@@ -91,7 +93,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "grid place-items-center gap-3 rounded-[var(--radius)] border border-dashed border-line-strong px-6 py-12 text-center",
+        "grid place-items-center gap-3 border-2 border-dashed border-ivory px-6 py-12 text-center",
         className,
       )}
     >
@@ -104,7 +106,7 @@ export function EmptyState({
 
 export function Stat({ label, value, hint, accent }: { label: string; value: ReactNode; hint?: ReactNode; accent?: string }) {
   return (
-    <div className="rounded-[var(--radius)] bg-gradient-to-b from-ink-2 to-ink-1 p-5 ring-1 ring-inset ring-line">
+    <div className="border-t-2 border-ivory pt-4 pb-2">
       <p className="eyebrow">{label}</p>
       <p className="display mt-2 text-5xl" style={accent ? { color: accent } : undefined}>
         {value}
@@ -124,8 +126,8 @@ export function Tabs({ items, active }: { items: { href: string; label: string; 
           href={t.href}
           aria-current={t.href === active ? "page" : undefined}
           className={cn(
-            "shrink-0 rounded-full px-4 py-2 text-sm transition",
-            t.href === active ? "bg-ivory text-ink" : "text-ivory-dim hover:bg-ivory/8 hover:text-ivory",
+            "shrink-0 border-2 border-transparent px-4 py-2 mono-label transition",
+            t.href === active ? "bg-ivory text-ink" : "text-ivory hover:border-ivory",
           )}
         >
           {t.label}
@@ -140,8 +142,8 @@ export function Tabs({ items, active }: { items: { href: string; label: string; 
 export function Progress({ value, className, color = "var(--signal)" }: { value: number; className?: string; color?: string }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-ivory/10", className)} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full transition-[width] duration-700 ease-[var(--ease)]" style={{ width: `${pct}%`, background: color }} />
+    <div className={cn("h-2 w-full overflow-hidden border border-ivory", className)} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full transition-[width] duration-700 ease-[var(--ease)]" style={{ width: `${pct}%`, background: color }} />
     </div>
   );
 }

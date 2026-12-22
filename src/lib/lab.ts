@@ -1,4 +1,5 @@
 import "server-only";
+import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
 import { and, asc, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { conversations, directions, groupMembers, groups, speakers, themeSpeakers, themes, users } from "@/db/schema";
@@ -15,7 +16,7 @@ export async function listConversations() {
       c: conversations,
       theme: { slug: themes.slug, title: themes.title },
       group: { slug: groups.slug, name: groups.name },
-      author: { name: users.name },
+      author: { name: publicName },
     })
     .from(conversations)
     .leftJoin(themes, eq(themes.id, conversations.themeId))
@@ -31,7 +32,7 @@ export async function getConversation(id: string) {
       c: conversations,
       theme: { id: themes.id, slug: themes.slug, title: themes.title },
       group: { id: groups.id, slug: groups.slug, name: groups.name },
-      author: { name: users.name, handle: users.handle },
+      author: { name: publicName, handle: users.handle },
     })
     .from(conversations)
     .leftJoin(themes, eq(themes.id, conversations.themeId))

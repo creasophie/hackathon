@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
+import { Card, LinkButton, MembersNote, PageHeader, Section, StatusBadge } from "@/components/ui";
 import { ProgrammeTabs } from "@/components/programme/nav";
 import { MethodStages } from "@/components/method/stages";
 import { EditableContent } from "@/components/content/editable-content";
@@ -62,11 +62,16 @@ export default async function ProgrammePage() {
           </>
         }
       />
-      <ProgrammeTabs active="/programme" />
+      <ProgrammeTabs active="/programme" signedIn={!!user} />
 
       <Section>
-        <MethodStages extra={{ collect: list(byStage("collect")), experiment: list(byStage("experiment")), realize: list(byStage("realize")) }} />
-        {unstaged.length ? (
+        <MethodStages extra={user ? { collect: list(byStage("collect")), experiment: list(byStage("experiment")), realize: list(byStage("realize")) } : undefined} />
+        {!user ? (
+          <div className="mt-8">
+            <MembersNote next="/programme">The details of how the day builds up, the sessions, the questions for the circle and the challenges are for members.</MembersNote>
+          </div>
+        ) : null}
+        {user && unstaged.length ? (
           <div className="mt-6">
             <p className="eyebrow mb-2">Also on the programme</p>
             {list(unstaged)}
@@ -74,6 +79,7 @@ export default async function ProgrammePage() {
         ) : null}
       </Section>
 
+      {user ? (<>
       <Section id="format">
         <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
           <EditableContent contentKey="programme.format" path="/programme" />
@@ -102,9 +108,11 @@ export default async function ProgrammePage() {
         </div>
       </Section>
 
+      </>) : null}
+
       <Section eyebrow="The setting" title="What we know so far">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {FACTS.map((k) => {
+          {FACTS.filter((k) => user || k !== "venue").map((k) => {
             const d = kd[k];
             if (!d) return null;
             return (
@@ -119,7 +127,7 @@ export default async function ProgrammePage() {
           })}
         </div>
         <p className="mt-3 text-xs text-ivory-mute">
-          These are kept as open decisions until confirmed. <Link href="/venue" className="underline">Venue details</Link> · <Link href="/decide" className="underline">All decisions</Link>
+          These are kept as open decisions until confirmed. {user ? <><Link href="/venue" className="underline">Venue details</Link> · </> : null}<Link href="/decide" className="underline">All decisions</Link>
         </p>
       </Section>
 

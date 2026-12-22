@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { NAV } from "./nav-config";
 
 /** The fixed bar and the full-screen menu. Numbering counts only the items this person can see. */
-export function SiteMenu({ signedIn }: { signedIn: boolean }) {
+export function SiteMenu({ signedIn, requests = null }: { signedIn: boolean; requests?: number | null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
@@ -47,6 +47,12 @@ export function SiteMenu({ signedIn }: { signedIn: boolean }) {
         ))}
         {signedIn ? (
           <>
+            {requests !== null ? (
+              <Link href="/people/requests" className="act">
+                <i />
+                Requests to join{requests ? ` (${requests})` : ""}
+              </Link>
+            ) : null}
             <Link href="/me" className="act">
               <i />
               My profile

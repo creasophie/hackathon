@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, EmptyState, LinkButton, PageHeader, Section, StatusBadge } from "@/components/ui";
+import { Badge, Card, EmptyState, LinkButton, PageHeader, Section, StatusBadge, MembersOnly } from "@/components/ui";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { UpvoteButton } from "@/components/engagement/upvote-button";
 import { ProgrammeTabs } from "@/components/programme/nav";
@@ -12,6 +12,7 @@ import { submitChallenge } from "../actions";
 export const metadata = { title: "Challenges · Programme" };
 
 export default async function ChallengesPage({ searchParams }: { searchParams: Promise<{ theme?: string }> }) {
+  if (!(await getCurrentUser())) return <MembersOnly eyebrow="Programme" title="Challenges" next="/programme/challenges" />;
   const { theme: preTheme } = await searchParams;
   const [user, rows, themes] = await Promise.all([getCurrentUser(), getChallenges(), getThemes()]);
   const votes = await getUpvotes("challenge", rows.map((r) => r.challenge.id), user?.id);

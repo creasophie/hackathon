@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LinkButton } from "@/components/ui/button";
+import { Sketch } from "@/components/sketch/sketch";
 
 export const metadata: Metadata = {
   title: "Vision",
@@ -25,8 +26,10 @@ const POINTS = [
 export default function VisionPage() {
   return (
     <>
-      <header className="relative isolate overflow-hidden border-b border-line">
-        <div className="absolute inset-0 -z-10 aurora" aria-hidden />
+      <header className="relative isolate overflow-hidden border-b-2 border-ivory">
+        <div className="hidden sm:block" aria-hidden="true">
+          <Sketch name="t_dove" width={300} className="abs right-[5%] top-[22%]" />
+        </div>
         <div className="wrap pb-16 pt-32 sm:pb-24 sm:pt-44">
           <p className="eyebrow mb-6">Vision</p>
           <h1 className="display rise max-w-5xl text-[clamp(3rem,9vw,7.5rem)]">

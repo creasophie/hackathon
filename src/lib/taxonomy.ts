@@ -64,7 +64,7 @@ export const DISCIPLINE_COLOR: Record<Discipline, { light: string; dark: string 
 ) as Record<Discipline, { light: string; dark: string }>;
 
 /** Neutral for people who did not pick a discipline yet. */
-export const UNSPECIFIED = { light: "#8a8f8c", dark: "#a7b0ac" };
+export const UNSPECIFIED = { light: "#8d8a82", dark: "#a9a59b" };
 
 /**
  * The first registration form had 16 fine-grained disciplines. They are kept in the

@@ -31,7 +31,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader
+      <PageHeader sketch="t_dove"
         eyebrow="Results"
         title="What we make together"
         lede="A growing archive of collective work: projects and prototypes, but also ideas, presentations, documentation and the initiatives that continue afterwards. Everything that comes out of a group belongs here."

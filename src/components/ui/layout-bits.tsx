@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -13,8 +12,6 @@ export function PageHeader({
   title,
   lede,
   actions,
-  art,
-  artAlt = "",
   sketch,
   sketchWidth = 220,
   children,
@@ -23,6 +20,7 @@ export function PageHeader({
   title: ReactNode;
   lede?: ReactNode;
   actions?: ReactNode;
+  /** Kept so older pages still compile; the design uses pen sketches instead of photos. */
   art?: string;
   artAlt?: string;
   sketch?: SketchName;
@@ -31,11 +29,6 @@ export function PageHeader({
 }) {
   return (
     <header className="relative isolate overflow-hidden border-b-2 border-ivory">
-      {art ? (
-        <div className="absolute inset-0 -z-10">
-          <Image src={art} alt={artAlt} fill priority sizes="100vw" className="object-cover opacity-20" />
-        </div>
-      ) : null}
       <div className="wrap pt-28 pb-10 sm:pt-36 sm:pb-14">
         {eyebrow ? <p className="eyebrow mb-6">{eyebrow}</p> : null}
         <h1 className="display rise max-w-[18ch] text-[clamp(2.4rem,8vw,7.5rem)]">{title}</h1>
@@ -43,7 +36,11 @@ export function PageHeader({
         {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}
         {children}
       </div>
-      {sketch ? <Sketch name={sketch} width={sketchWidth} className="abs right-[5%] top-[22%] hidden sm:block" /> : null}
+      {sketch ? (
+        <div className="hidden sm:block" aria-hidden="true">
+          <Sketch name={sketch} width={sketchWidth} className="abs right-[5%] top-[22%]" />
+        </div>
+      ) : null}
     </header>
   );
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { creditedHandle, creditedName, publicName } from "@/lib/privacy";
+import { publicName } from "@/lib/privacy";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { challenges, conversations, groupMembers, projectUpdates, projects, themes, users } from "@/db/schema";

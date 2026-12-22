@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { ChipGroup, Field, FormMessage, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { DISCIPLINES, DISCIPLINE_COLOR, PARTICIPATION_ROLES, ROLE_INFO } from "@/lib/taxonomy";
@@ -125,6 +126,7 @@ export function RequestForm() {
 
 /** "I was invited": the link in the invitation email is the key; paste it here if the email did not open it. */
 export function InvitedStart() {
+  const router = useRouter();
   const [value, setValue] = useState("");
   const [err, setErr] = useState("");
   return (
@@ -134,7 +136,7 @@ export function InvitedStart() {
         ev.preventDefault();
         const m = value.match(/invite=([A-Za-z0-9_-]{20,100})/) ?? value.trim().match(/^([A-Za-z0-9_-]{20,100})$/);
         if (!m) return setErr("That does not look like an invitation link. Paste the whole link from your email.");
-        window.location.href = `/join?invite=${m[1]}`;
+        router.push(`/join?invite=${m[1]}`);
       }}
     >
       <p className="text-lg">Open the link in your invitation email and you land on your form with your address filled in. Opened it another way? Paste the link here.</p>

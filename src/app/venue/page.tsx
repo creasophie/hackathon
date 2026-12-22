@@ -30,7 +30,7 @@ export default async function VenuePage() {
 
   return (
     <main>
-      <PageHeader
+      <PageHeader sketch="t_globe"
         eyebrow="Venue"
         title={featured ? featured.name : "Where we gather"}
         lede={

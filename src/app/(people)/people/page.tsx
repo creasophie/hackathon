@@ -32,7 +32,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader
+      <PageHeader sketch="fig3"
         eyebrow="The community"
         title="Who is here"
         lede="People who bring knowledge, experience and imagination. See what the group knows at a glance, and where you fit in."

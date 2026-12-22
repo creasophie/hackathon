@@ -69,6 +69,9 @@ const SKY = Array.from({ length: 140 }, (_, i) => {
   return { x: (h >>> 0) % W, y: (h >>> 10) % H, r: 0.4 + ((h >>> 20) % 10) / 10, o: 0.15 + ((h >>> 5) % 40) / 100 };
 });
 
+/** One dot per person, whatever number of fields: the lines carry the fields, the dot is the person. */
+const PERSON_GOLD = "#d49a00";
+
 export function Constellation({ people, meId }: { people: StarPerson[]; meId?: string | null }) {
   const [colorBy, setColorBy] = useState<ColorBy>("discipline");
   const [focus, setFocus] = useState<string | null>(null); // a discipline or role being highlighted
@@ -77,7 +80,7 @@ export function Constellation({ people, meId }: { people: StarPerson[]; meId?: s
   const stars = useMemo(() => people.map((p) => ({ p, ...place(p) })), [people]);
   const color = (p: StarPerson) =>
     colorBy === "discipline"
-      ? p.disciplines[0] ? DISCIPLINE_COLOR[p.disciplines[0]].dark : UNSPECIFIED.dark
+      ? p.disciplines.length ? PERSON_GOLD : UNSPECIFIED.dark
       : p.roles[0] ? ROLE_COLOR[p.roles[0]] : UNSPECIFIED.dark;
   const matches = (p: StarPerson) =>
     !focus || (colorBy === "discipline" ? p.disciplines.includes(focus as Discipline) : p.roles.includes(focus as ParticipationRole));

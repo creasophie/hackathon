@@ -23,7 +23,7 @@ export default async function LabPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader sketch="bird"
         eyebrow="Lab · experiment"
         title="From conversation to direction"
         lede="Groups record their conversations and use AI as a creative facilitator: it summarises and suggests possibilities, and the group stays in control of what to develop."

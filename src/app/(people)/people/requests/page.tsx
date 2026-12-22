@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { desc, eq } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { joinRequests } from "@/db/schema";
 import { Badge, EmptyState, PageHeader, Section } from "@/components/ui";

@@ -51,7 +51,7 @@ export default async function ProgrammePage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader sketch="globe"
         eyebrow="Programme"
         title="Collect, experiment, realize"
         lede="The hackathon is the start of a collaborative process. We go broad to gather knowledge, broad and deep to explore possibilities, and narrow to make something tangible."

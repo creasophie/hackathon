@@ -48,7 +48,7 @@ export default async function ExpertsPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader sketch="fig1"
         eyebrow="Experts & speakers"
         title="People who know the problem"
         lede="The hackathon opens with short introductions by people who work on these problems every day. Experts propose subthemes, bring concrete challenges and context, and can join a group."

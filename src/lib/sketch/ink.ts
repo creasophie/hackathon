@@ -1,3 +1,4 @@
+/* eslint-disable */
 // @ts-nocheck
 /* Pen-ink sketches: a stroke-path drawing that is "drawn" by animating stroke-dashoffset.
    Ported unchanged from the typographic site so the sketches keep their exact behaviour. */

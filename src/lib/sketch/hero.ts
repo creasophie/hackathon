@@ -1,3 +1,4 @@
+/* eslint-disable */
 // @ts-nocheck
 /* The hero: four giant words that hold, get drawn on and walk past while you scroll, ending in the lockup.
    Ported from the typographic site; the markup lives in components/home/hero.tsx. */

@@ -66,7 +66,7 @@ function place(p: StarPerson) {
 /** Faint background stars: decoration only, deterministic so server and client agree. */
 const SKY = Array.from({ length: 140 }, (_, i) => {
   const h = hash(`sky-${i}`);
-  return { x: h % W, y: (h >> 10) % H, r: 0.4 + ((h >> 20) % 10) / 10, o: 0.15 + ((h >> 5) % 40) / 100 };
+  return { x: (h >>> 0) % W, y: (h >>> 10) % H, r: 0.4 + ((h >>> 20) % 10) / 10, o: 0.15 + ((h >>> 5) % 40) / 100 };
 });
 
 export function Constellation({ people, meId }: { people: StarPerson[]; meId?: string | null }) {

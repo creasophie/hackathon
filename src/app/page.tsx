@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getKeyDecisionMap } from "@/lib/key-decisions";
 import { getRecentActivity } from "@/lib/art-pulse";
 import { getCommunity, peopleStats } from "@/lib/people";
 import { getThemesWithSubmitter } from "@/lib/programme";
@@ -7,58 +6,31 @@ import { getCurrentUser } from "@/lib/session";
 import { Constellation } from "@/components/people/constellation";
 import { MethodStages } from "@/components/method/stages";
 import { ActivityList } from "@/components/home/activity-list";
+import { Hero } from "@/components/home/hero";
 import { LinkButton } from "@/components/ui/button";
 import { DISCIPLINES } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
-const STATUS_WORD: Record<string, string> = { open: "to be decided", proposed: "proposed", decided: "confirmed" };
-
 export default async function Home() {
-  const [user, kd, community, stats, themes, recent] = await Promise.all([
+  const [user, community, stats, themes, recent] = await Promise.all([
     getCurrentUser(),
-    getKeyDecisionMap().catch(() => ({}) as Awaited<ReturnType<typeof getKeyDecisionMap>>),
     getCommunity(),
     peopleStats(),
     getThemesWithSubmitter(),
     getRecentActivity(6),
   ]);
-  const facts = (["date", "venue"] as const).map((k) => kd[k]).filter(Boolean);
   const latest = themes.filter((t) => t.theme.status !== "archived").sort((a, b) => b.theme.createdAt.getTime() - a.theme.createdAt.getTime()).slice(0, 4);
   const fields = DISCIPLINES.filter((d) => stats.disciplineCounts[d] > 0).length;
 
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <div className="absolute inset-0 -z-10 aurora" aria-hidden />
-        <div className="wrap pb-16 pt-32 sm:pb-24 sm:pt-44">
-          <p className="eyebrow rise mb-6">World Peace Goes Public</p>
-          <h1 className="display rise rise-2 max-w-5xl text-[clamp(3rem,9vw,7.5rem)]">
-            What if peace <span className="text-signal">went public?</span>
-          </h1>
-          <p className="rise rise-3 mt-8 max-w-2xl text-lg leading-relaxed text-ivory-dim sm:text-xl">
-            People, knowledge, technology, creativity and resources, brought together to build peace. It starts with a hackathon and continues as a
-            collaborative process.
-          </p>
-          {facts.length ? (
-            <p className="rise rise-3 mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ivory-mute">
-              {facts.map((d) => (
-                <span key={d!.key}>
-                  {d!.label}: <span className="text-ivory">{d!.value.replace(/\s*\(.*\)\s*$/, "")}</span> · {STATUS_WORD[d!.status]}
-                </span>
-              ))}
-            </p>
-          ) : null}
-          <div className="rise rise-4 mt-10 flex flex-wrap gap-3">
-            <LinkButton href="/themes#suggest" size="lg">Share a theme or problem</LinkButton>
-            {user ? (
-              <LinkButton href="/people" size="lg" variant="secondary">See who is here</LinkButton>
-            ) : (
-              <LinkButton href="/join" size="lg" variant="secondary">Join by invitation</LinkButton>
-            )}
-          </div>
-        </div>
-      </section>
+      <Hero
+        lead="A public lab for imagining, building and financing peace."
+        eventLine={["Fri 22", "Jan 2027"]}
+        place="13:00 to 17:00 / De Waag Society, Amsterdam"
+        description="An inaugural AI Hackathon: bringing together creative thinkers, technologists, artists and peacebuilders to imagine and build new possibilities for peace."
+      />
 
       <section className="wrap py-16 sm:py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

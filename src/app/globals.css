@@ -249,3 +249,30 @@ body {
 .wp-foot nav { display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; }
 .wp-foot a { text-decoration: none; }
 .wp-foot a:hover { color: var(--signal); }
+
+/* ==========================================================================
+   Home hero (scroll-driven words and pen sketches), scoped to .wph
+   ========================================================================== */
+.wph { position: relative; --h-ink: #0e1230; }
+.wph-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.wph .word { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.wph .row { position: absolute; left: 0; top: 0; overflow: hidden; }
+.wph .ltr { position: absolute; font-family: var(--font-head); font-weight: 800; font-stretch: 112.5%; color: var(--h-ink); white-space: nowrap; will-change: transform; text-transform: uppercase; }
+.skw { position: absolute; pointer-events: none; overflow: visible; display: block; }
+.skw svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.skw path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.skw .h path { stroke: var(--ink); }
+.skw .i path { stroke: var(--signal); }
+.wph-hud { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--gutter) 18px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 5; }
+.wph-cap { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.wph-hint { position: absolute; right: var(--gutter); bottom: 44px; z-index: 5; text-align: right; }
+.wph-hint br { display: none; }
+.wph-info { position: absolute; z-index: 4; opacity: 0; }
+.wph-info .lead { font-size: clamp(17px, 1.9vw, 32px); line-height: 1.1; margin: 0 0 0.9em; font-weight: 500; letter-spacing: -0.01em; }
+.wph-info p { margin: 0 0 0.3em; }
+.wph-info.fl { display: flex; flex-direction: column; justify-content: space-between; }
+.wph-info.fl .lead, .wph-info.fl .desc { margin: 0; }
+.wph-info .desc { font-size: clamp(17px, 1.9vw, 32px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; margin: 1.1em 0 0; }
+.wph-info .A, .wph .A { font-family: var(--font-head); font-weight: 800; font-stretch: 112.5%; text-transform: uppercase; }
+.mono-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.5; }
+@media (max-width: 760px) { .wph-cap { bottom: 44px; } .wph-hint { bottom: 72px; right: auto; left: var(--gutter); text-align: left; } }

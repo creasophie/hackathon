@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/shell/site-footer";
 import "./globals.css";
 
 // Geneva (a system font, see globals.css) comes first; these embedded faces are the fallback everywhere else.
-const archivo = localFont({ src: "./fonts/Archivo.woff2", variable: "--font-archivo", weight: "100 900", display: "swap" });
+const archivo = localFont({ src: "./fonts/Archivo.woff2", variable: "--font-archivo", weight: "100 900", display: "swap", declarations: [{ prop: "font-stretch", value: "62% 125%" }] });
 const grotesk = localFont({
   src: [
     { path: "./fonts/SpaceGrotesk-400.woff2", weight: "400" },

@@ -52,7 +52,7 @@ class Word{
 const scenes=$('.wph-scenes'),hero=root,lockinfo=$('.wph-info');
 const WORDS=['WORLD','PEACE','GOES','PUBLIC'];
 const CAPS=['(1) one planet, no spare','(2) a bird with opinions, not a logo','(3) a verb. keep moving','(4) arms up. we agree on that much'];
-const L=2.2,LS=4*L,TOTAL=LS+2.0;
+const L=2.2,LS=4*L,TOTAL=LS+2.0,SPEED=TOTAL/26; /* plays by itself, about 26 seconds */
 let VW=0,VH=0,port=false,S=[],LK=null,tau=0,tauT=0,t0=performance.now(),lastScene=-9;
 
 function build(){
@@ -115,7 +115,7 @@ function build(){
   const li=lockinfo;
   if(!port){const lx=colX+Math.min(sw,cap*1.6)+VW*.045;li.style.left=lx+'px';li.classList.add('fl');const fpx=parseFloat(getComputedStyle(li.querySelector('.lead')).fontSize);const cap0=topY+LKw[0].pad;li.style.top=(cap0-fpx*.2)+'px';li.style.height=(totalH+fpx*.47)+'px';li.style.width=Math.max(220,VW-lx-VW*.05)+'px';li.style.right='auto';li.style.bottom='auto'}
   else{li.classList.remove('fl');li.style.height='auto';li.style.left=left0+'px';li.style.top=(topY+totalH+VH*.05)+'px';li.style.width=(VW-left0*2)+'px'}
-  hero.style.height=reduce?'100vh':Math.round(TOTAL*56+100)+'vh';
+  hero.style.height='100vh';
 }
 
 function updHero(el,T){
@@ -163,17 +163,15 @@ let el=0,running=false,inView=true,alive=true;
 function frame(now){
   if(!alive)return;
   el=(now-t0)/1000;
+  tauT=reduce?TOTAL:Math.min(TOTAL,Math.max(0,el-.6)*SPEED);
   tau+=(tauT-tau)*(reduce?1:.12);if(Math.abs(tauT-tau)<5e-4)tau=tauT;
-  const intro=reduce?99:Math.min(1.5,el*.7);
+  const intro=0;
   const T=reduce?TOTAL:Math.max(tau,intro);
   const r=hero.getBoundingClientRect();inView=r.bottom>0&&r.top<innerHeight;
   if(inView&&S.length)updHero(el,T);
   requestAnimationFrame(frame);
 }
-function onScroll(){
-  const r=hero.getBoundingClientRect(),span=hero.offsetHeight-innerHeight;
-  tauT=(span>0?clamp(-r.top/span):0)*TOTAL;
-}
+function onScroll(){}
 let rt;
 const onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{lastScene=-9;build();onScroll()},150)};
 function init(){
@@ -184,7 +182,7 @@ function init(){
   requestAnimationFrame(frame);
 }
 const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load(FONT),document.fonts.ready]):Promise.resolve();
-fontsReady.then(init,init);
+fontsReady.then(()=>{t0=performance.now();init()},()=>{t0=performance.now();init()});
 return()=>{alive=false;clearTimeout(rt);removeEventListener('scroll',onScroll);removeEventListener('resize',onResize);scenes.innerHTML=''};
 
 }

@@ -36,7 +36,7 @@ export function Hero({ lead, eventLine, place, description }: { lead: string; ev
           <span>Amsterdam / 2027</span>
         </div>
         <div className="wph-hint mono-label" aria-hidden="true">
-          Hold. Scroll. Walk past.
+          Scroll
           <br />
           &darr;
         </div>

@@ -52,10 +52,10 @@ function WaysToSupport() {
 }
 
 const PROPOSALS: { n: string; t: string; sk: SketchName; w: number }[] = [
-  { n: "A", t: "Tools for peacebuilders", sk: "t_dove", w: 84 },
+  { n: "A", t: "Innovations for peacebuilders", sk: "t_dove", w: 84 },
   { n: "B", t: "Developing investable solutions for peace", sk: "mybull", w: 62 },
   { n: "C", t: "Mobilising a global movement of peacebuilders", sk: "fig3", w: 40 },
-  { n: "D", t: "Collective intelligence for unforeseen paradigm shifts", sk: "globe", w: 64 },
+  { n: "D", t: "Rethinking possibilities for peace", sk: "globe", w: 64 },
 ];
 
 export function Proposals() {

@@ -6,6 +6,7 @@ import { Constellation } from "@/components/people/constellation";
 import { ActivityList } from "@/components/home/activity-list";
 import { Hero } from "@/components/home/hero";
 import { Invitation, Support, Proposals, HowItWorks, LatestActivity, EndSection } from "@/components/home/sections";
+import { SnapScroll } from "@/components/home/snap-scroll";
 import { Reveal, Lines } from "@/components/home/reveal";
 import { DISCIPLINES } from "@/lib/taxonomy";
 
@@ -22,6 +23,7 @@ export default async function Home() {
 
   return (
     <div className="hm">
+      <SnapScroll />
       <Hero
         lead="A public lab for imagining, building and financing peace."
         eventLine={["Fri 22", "Jan 2027"]}

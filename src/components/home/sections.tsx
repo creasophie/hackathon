@@ -126,8 +126,15 @@ export function EndSection() {
           <LinkButtonLike href="/themes#suggest">Share a theme or problem</LinkButtonLike>
         </div>
       </div>
-      <Ticker phrase="What if peace went public?" />
     </section>
+  );
+}
+
+export function EndTicker() {
+  return (
+    <div className="endticker">
+      <Ticker phrase="What if peace went public?" />
+    </div>
   );
 }
 

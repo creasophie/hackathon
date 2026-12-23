@@ -448,3 +448,8 @@ body {
 .hm .ways:hover, .hm .ways:focus-within { --bd: var(--navy); background: transparent; color: var(--navy); }
 .hm .ways .way, .hm .ways .way + .way { border-left-color: var(--bd); }
 .hm .ways .way:hover { background: var(--navy); color: var(--paper); }
+.hm .endticker { overflow: hidden; padding: clamp(14px, 2.5vw, 34px) 0 clamp(10px, 1.5vw, 24px); }
+.hm .endticker .ticker { width: 100%; max-width: 100%; margin: 0; contain: paint; display: block; color: var(--navy); }
+@media (min-width: 821px) {
+  .hm .end .endin { min-height: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw + 270px); padding-bottom: clamp(24px, 3vw, 48px); }
+}

@@ -8,7 +8,7 @@ export function Invitation() {
       <div className="hd">
         <p className="eyebrow mono-label"><span>Friday 22 January 2027</span><span>13:00 to 17:00</span><span>De Waag Society, Amsterdam</span></p>
         <Reveal as="h2" className="big"><Lines lines={["What if", "peace", "went public?"]} /></Reveal>
-        <Sketch name="t_dove" width={330} className="abs hidden sm:block" style={{ right: "5%", top: "6vw" }} />
+        <Sketch name="t_dove" width={330} className="abs hidden sm:block" style={{ left: "5%", top: "2vh" }} />
       </div>
       <div className="cols">
         <p className="lead">World peace is increasingly disappearing from our collective imagination. As geopolitical debate becomes dominated by military strategy, arms and security, it is becoming harder to imagine a different future. While governments focus on defence, it is up to us as a public to explore new ways of building peace.</p>

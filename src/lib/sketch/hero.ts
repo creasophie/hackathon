@@ -72,7 +72,7 @@ function build(){
     w.layout(size);
     const sc={w,i,sk:[]};
     const rot=port?-90:0;
-    w.place(port?(i===0?VW*2/3:i===1?VW/3:i===2?VW/2:VW-w.H/2-VW*.04):VW/2,port?VH/2:VH*[.52,.63,.45,.63][i],rot);
+    w.place(VW/2,port?VH/2:VH*[.52,.63,.45,.63][i],rot);
     const top=w.pad,bot=w.pad+w.cap,b=Math.max(w.cap,w.W*(port?.2:.19));
     if(i===0){const s=mkSk(D.globe,w.el,b*1.0);s.put(w.cx(1),top+w.cap*.5);s.kind='globe';sc.sk.push(s)}
     if(i===1){const s=mkSk(D.t_dove,w.el,b*.95);s.put(w.cx(2),top+w.cap*.02,'b');s.kind='dove';sc.sk.push(s)}

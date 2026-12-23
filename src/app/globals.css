@@ -396,7 +396,7 @@ body {
 .hm .end .asm { font-family: "Reenie Beanie", "Segoe Print", "Bradley Hand", cursive; font-style: normal; }
 
 /* end section: handwritten line, bull beside the text */
-.hm .writeon { display: block; width: min(76vw, 1400px); height: auto; margin: 0 0 clamp(20px, 3vw, 50px); overflow: visible; fill: none; stroke: var(--paper); stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
+.hm .writeon { display: block; width: min(68vw, 1250px); height: auto; margin: 0 0 clamp(20px, 3vw, 50px); overflow: visible; fill: none; stroke: var(--paper); stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 821px) {
   .hm .end .endbull { top: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw) !important; }
   .hm .end .endin { min-height: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw + 340px); }

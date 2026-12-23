@@ -3,7 +3,7 @@ import { getCommunity } from "@/lib/people";
 import { getCurrentUser } from "@/lib/session";
 import { Constellation } from "@/components/people/constellation";
 import { Hero } from "@/components/home/hero";
-import { Invitation, Proposals, HowItWorks, EndSection, EndTicker } from "@/components/home/sections";
+import { Invitation, Proposals, HowItWorks, EndSection } from "@/components/home/sections";
 import { SnapScroll } from "@/components/home/snap-scroll";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +43,6 @@ export default async function Home() {
       <HowItWorks />
 
       <EndSection />
-      <EndTicker />
     </div>
   );
 }

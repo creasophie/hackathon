@@ -116,17 +116,19 @@ export function LatestActivity({ children }: { children: React.ReactNode }) {
 
 export function EndSection() {
   return (
-    <section className="dark end" id="end">
-      <div className="endin">
-        <WriteOn />
-        <Reveal as="h2" className="big"><Lines lines={["Peace deserves", "the same speed,", "talent and", "ambition"]} /></Reveal>
-        <Sketch name="mybull" width={250} className="abs endbull" style={{ right: "3.5%" }} />
-        <div className="cta">
-          <LinkButtonLike href="/join">Join by invitation</LinkButtonLike>
-          <LinkButtonLike href="/themes#suggest">Share a theme or problem</LinkButtonLike>
+    <>
+      <section className="dark end" id="end">
+        <div className="endin">
+          <WriteOn />
+          <Reveal as="h2" className="big"><Lines lines={["Peace deserves", "the same speed,", "talent and", "ambition"]} /></Reveal>
+          <Sketch name="mybull" width={320} className="abs endbull" style={{ right: "3.5%" }} />
         </div>
+      </section>
+      <div className="endcta">
+        <Link href="/join">Join by invitation &rarr;</Link>
+        <Link href="/themes#suggest">Share a theme or problem &rarr;</Link>
       </div>
-    </section>
+    </>
   );
 }
 

@@ -72,7 +72,7 @@ export function Proposals() {
           </Link>
         ))}
       </div>
-      <p className="note">Have a theme or a problem that is missing? That is the point of the day. <Link href="/themes#suggest">Share it</Link>.</p>
+      <Link href="/themes#suggest" className="share big">Share a theme <b>&rarr;</b></Link>
     </section>
   );
 }

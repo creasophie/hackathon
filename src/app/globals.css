@@ -456,3 +456,6 @@ body {
 .hm .ways-label { margin-top: 0; margin-bottom: clamp(6px, 1vh, 12px); }
 .hm #invitation .cols .art { margin-bottom: -4vh; }
 .hm #invitation .cols .art { margin-bottom: 2vh; }
+.hm .share { display: inline-block; margin-top: clamp(18px, 2.5vw, 40px); color: var(--pen); text-decoration: none; font-size: clamp(17px, 2.4vw, 56px); line-height: 1.05; border-bottom: 3px solid var(--pen); padding-bottom: 0.12em; }
+.hm .share:hover { color: var(--navy); border-color: var(--navy); }
+.hm .share b { font-weight: 400; }

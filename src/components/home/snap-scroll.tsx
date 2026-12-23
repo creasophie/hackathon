@@ -28,14 +28,18 @@ export function SnapScroll() {
       const page = hero.offsetTop + hero.offsetHeight; // top of the invitation
       const span = page - vh; // hero fully scrubbed, still one full screen
       const points = [span, page];
-      if (inv && next && inv.offsetHeight <= vh + 2) points.push(next.getBoundingClientRect().top + scrollY);
+      if (inv) {
+        if (inv.offsetHeight > vh + 2) points.push(page + inv.offsetHeight - vh); // bottom of the invitation
+        if (next) points.push(next.getBoundingClientRect().top + scrollY);
+      }
+      points.sort((a, b) => a - b);
       const y = scrollY;
       if (y >= span - vh * 0.35 && y < span) {
         if (dir > 0) go(span);
         return;
       }
       for (let i = 0; i < points.length - 1; i++) {
-        if (y > points[i] + 2 && y < points[i + 1] - 2) {
+        if (y > points[i] + 2 && y < points[i + 1] - 2 && points[i + 1] - points[i] <= vh * 1.2) {
           go(dir >= 0 ? points[i + 1] : points[i]);
           return;
         }

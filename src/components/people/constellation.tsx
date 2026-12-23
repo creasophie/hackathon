@@ -64,21 +64,6 @@ function place(p: StarPerson) {
 }
 
 
-/** A pen-drawn line: nearly straight, with a small hand wobble. Seeded so server and client agree. */
-function pen(x1: number, y1: number, x2: number, y2: number, seed: string) {
-  const h = hash(seed);
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len;
-  const ny = dx / len;
-  const amp = Math.min(3.2, len * 0.02);
-  const j = (k: number) => (((h >>> k) % 1000) / 1000 - 0.5) * 2 * amp;
-  const s = (n: number) => n.toFixed(1);
-  const pt = (f: number, k: number) => `${s(x1 + dx * f + nx * j(k))} ${s(y1 + dy * f + ny * j(k))}`;
-  return `M${s(x1)} ${s(y1)} Q${pt(0.25, 0)} ${pt(0.5, 5)} T${pt(0.75, 11)} T${s(x2)} ${s(y2)}`;
-}
-
 /** Faint background stars: decoration only, deterministic so server and client agree. */
 const SKY = Array.from({ length: 140 }, (_, i) => {
   const h = hash(`sky-${i}`);
@@ -164,9 +149,7 @@ export function Constellation({ people, meId }: { people: StarPerson[]; meId?: s
               const o = matches(p) ? (hover === p.id ? 0.95 : 0.4) : 0.06;
               const w = hover === p.id ? 1.8 : 1;
               return (
-                <g key={`${p.id}-${d}`} fill="none" stroke={DISCIPLINE_COLOR[d].dark} strokeLinecap="round" opacity={o} aria-hidden>
-                  <path d={pen(x, y, CENTERS[d].x, CENTERS[d].y, `${p.id}-${d}`)} strokeWidth={w} />
-                </g>
+                <line key={`${p.id}-${d}`} x1={x} y1={y} x2={CENTERS[d].x} y2={CENTERS[d].y} stroke={DISCIPLINE_COLOR[d].dark} strokeWidth={w} strokeLinecap="round" opacity={o} aria-hidden />
               );
             }),
           )}

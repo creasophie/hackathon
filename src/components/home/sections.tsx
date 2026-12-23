@@ -117,6 +117,7 @@ export function EndSection() {
       <div className="endin">
         <Reveal as="h2" className="big"><Lines lines={["Peace deserves", "the same speed,", "talent and", "ambition"]} /></Reveal>
         <Sketch name="mybull" width={250} className="abs endbull" style={{ right: "3.5%", top: "clamp(360px,38vw,720px)" }} />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" />
         <span className="asm">as money</span>
         <div className="cta">
           <LinkButtonLike href="/join">Join by invitation</LinkButtonLike>

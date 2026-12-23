@@ -381,3 +381,16 @@ body {
 @media (min-width: 901px) { .hm .way h3 { font-size: clamp(11px, 1.12vw, 22px); white-space: nowrap; } }
 .hm .sec { padding-top: clamp(40px, 5.5vw, 96px); padding-bottom: clamp(40px, 5.5vw, 96px); }
 .hm #invitation.sec { padding-top: clamp(70px, 9vw, 150px); }
+
+/* round 2: sizes closer to the original on wide screens */
+.wph-info .lead, .wph-info .desc { font-size: clamp(17px, 2.3vw, 80px); max-width: 14em; }
+.wph-info .mono-label { font-size: clamp(11.5px, 1.1vw, 30px); max-width: 24em; }
+.hm .sec, .hm .join .inner, .hm .end .endin { max-width: none; }
+.hm .cols .lead { font-size: clamp(20px, 2.6vw, 60px); }
+.hm .cols .t { font-size: clamp(14px, 1.3vw, 28px); line-height: 1.3; }
+.hm .th h3 { font-size: clamp(17px, 2.4vw, 56px); }
+.hm .th .mono-label { font-size: clamp(11.5px, 1vw, 24px); }
+.hm .way p { font-size: clamp(14px, 1.2vw, 26px); max-width: 22em; }
+@media (min-width: 901px) { .hm .way h3 { font-size: clamp(11px, 1.3vw, 30px); } }
+.hm .step p { font-size: clamp(14px, 1.3vw, 28px); }
+.hm .end .asm { font-family: "Reenie Beanie", "Segoe Print", "Bradley Hand", cursive; font-style: normal; }

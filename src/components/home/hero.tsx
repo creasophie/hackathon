@@ -20,8 +20,8 @@ export function Hero({ lead, eventLine, place, description }: { lead: string; ev
         <div className="wph-info">
           <p className="lead">{lead}</p>
           <div className="grp">
-            <p className="A" style={{ fontSize: "clamp(17px,2.1vw,76px)", lineHeight: 1, margin: "0 0 .5em", color: "var(--signal)" }}>Launch event</p>
-            <p className="A" style={{ fontSize: "clamp(24px,3.7vw,132px)", lineHeight: 0.98, margin: ".1em 0 .35em" }}>
+            <p className="A" style={{ fontSize: "clamp(17px,2.4vw,84px)", lineHeight: 1, margin: "0 0 .5em", color: "var(--signal)" }}>Launch event</p>
+            <p className="A" style={{ fontSize: "clamp(24px,4.3vw,150px)", lineHeight: 0.98, margin: ".1em 0 .35em" }}>
               {eventLine[0]}
               <br />
               {eventLine[1]}

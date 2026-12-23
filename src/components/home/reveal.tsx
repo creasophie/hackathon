@@ -34,3 +34,29 @@ export function Lines({ lines }: { lines: string[] }) {
     </>
   );
 }
+
+/** Handwritten line that writes itself from left to right as it scrolls into view. */
+export function WriteOn() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.style.setProperty("--p", "1"); return; }
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.5)));
+      el.style.setProperty("--p", p.toFixed(3));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    tick();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div ref={ref} className="writeon" role="img" aria-label="The world is accelerating" />
+  );
+}

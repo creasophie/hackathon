@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sketch, type SketchName } from "@/components/sketch/sketch";
-import { Reveal, Lines } from "@/components/home/reveal";
+import { Reveal, Lines, WriteOn } from "@/components/home/reveal";
 
 export function Invitation() {
   return (
@@ -115,10 +115,9 @@ export function EndSection() {
   return (
     <section className="dark end" id="end">
       <div className="endin">
+        <WriteOn />
         <Reveal as="h2" className="big"><Lines lines={["Peace deserves", "the same speed,", "talent and", "ambition"]} /></Reveal>
-        <Sketch name="mybull" width={250} className="abs endbull" style={{ right: "3.5%", top: "clamp(360px,38vw,720px)" }} />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" />
-        <span className="asm">as money</span>
+        <Sketch name="mybull" width={250} className="abs endbull" style={{ right: "3.5%" }} />
         <div className="cta">
           <LinkButtonLike href="/join">Join by invitation</LinkButtonLike>
           <LinkButtonLike href="/themes#suggest">Share a theme or problem</LinkButtonLike>

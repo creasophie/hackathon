@@ -394,3 +394,10 @@ body {
 @media (min-width: 901px) { .hm .way h3 { font-size: clamp(11px, 1.3vw, 30px); } }
 .hm .step p { font-size: clamp(14px, 1.3vw, 28px); }
 .hm .end .asm { font-family: "Reenie Beanie", "Segoe Print", "Bradley Hand", cursive; font-style: normal; }
+
+/* end section: handwritten line, bull beside the text */
+.hm .writeon { --p: 0; width: min(62vw, 1100px); aspect-ratio: 1600 / 185; margin: 0 0 clamp(20px, 3vw, 50px); background: url(/world-accelerating.png) left center / 100% 100% no-repeat; -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 108% - 8%), transparent calc(var(--p) * 108%)); mask-image: linear-gradient(90deg, #000 calc(var(--p) * 108% - 8%), transparent calc(var(--p) * 108%)); }
+@media (min-width: 821px) {
+  .hm .end .endbull { top: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw) !important; }
+  .hm .end .endin { min-height: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw + 340px); }
+}

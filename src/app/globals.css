@@ -463,3 +463,4 @@ body {
 .hm .join .inner { padding-bottom: clamp(30px, 4vw, 70px); }
 .hm .join .jlink { display: inline-block; color: var(--paper); text-decoration: none; margin-bottom: clamp(4px, 1vw, 16px); transition: color 0.2s; }
 .hm .join .jlink:hover { color: var(--pen); }
+.hm #how .ptitle { font-size: clamp(28px, 6.4vw, 130px); }

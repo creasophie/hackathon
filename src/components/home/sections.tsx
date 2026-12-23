@@ -87,7 +87,7 @@ export function HowItWorks() {
   return (
     <section className="sec" id="how">
       <p className="eyebrow mono-label"><span>Collect, experiment, realise</span></p>
-      <Reveal as="h2" className="big ptitle"><Lines lines={["How it works"]} /></Reveal>
+      <Reveal as="h2" className="big ptitle"><Lines lines={["How the", "hackathon works"]} /></Reveal>
       <div>
         {STEPS.map((s) => (
           <div key={s.n} className="step">

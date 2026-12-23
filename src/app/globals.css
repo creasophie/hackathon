@@ -480,3 +480,6 @@ body {
 .hm .join .jline { margin: 0 0 clamp(4px, 1vw, 16px); color: var(--paper); }
 .hm .join .jlink { display: inline; margin: 0; color: var(--pen); border-bottom: clamp(3px, 0.5vw, 8px) solid var(--pen); padding-bottom: 0.02em; text-decoration: none; }
 .hm .join .jlink:hover { color: var(--paper); border-color: var(--paper); }
+.hm .th .dance { display: block; animation: wp-dance 4.2s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes wp-dance { 0%, 100% { transform: rotate(-2deg) translateY(0); } 25% { transform: rotate(1.5deg) translateY(-4px); } 50% { transform: rotate(2.5deg) translateY(0); } 75% { transform: rotate(-1deg) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .hm .th .dance, .hm .fly { animation: none; } }

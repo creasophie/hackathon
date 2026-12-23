@@ -64,11 +64,11 @@ export function Proposals() {
       <p className="eyebrow mono-label"><span>Four themes</span></p>
       <Reveal as="h2" className="big ptitle"><Lines lines={["Proposals", "we\u2019ll work on"]} /></Reveal>
       <div>
-        {PROPOSALS.map((p) => (
+        {PROPOSALS.map((p, i) => (
           <Link key={p.n} href="/themes" className="th">
             <span className="mono-label">{p.n}</span>
             <h3 className="big">{p.t}</h3>
-            <Sketch name={p.sk} width={p.w} />
+            <span className="dance" style={{ animationDelay: `${-i * 1.3}s` }}><Sketch name={p.sk} width={p.w} /></span>
           </Link>
         ))}
       </div>

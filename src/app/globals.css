@@ -414,10 +414,12 @@ body {
 @keyframes wp-ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .hm .ticker .track { animation: none; } }
 .hm #invitation .cols { margin-top: clamp(14px, 3vh, 44px); position: relative; }
-.hm #invitation .cols .t { grid-column: 8 / span 4; grid-row: 1 / span 2; }
+.hm #invitation .cols .t { grid-column: 8 / span 4; grid-row: 1 / span 2; font-size: clamp(15px, 1.65vw, 36px); line-height: 1.25; }
 .hm #invitation .cols .t p { margin-bottom: 0.7em; }
-.hm #invitation .cols .art { grid-column: 1 / span 6; grid-row: 2; display: flex; align-items: flex-end; gap: 6vw; margin-top: clamp(10px, 3vh, 40px); }
-.hm #invitation .cols .art .sk { transform: scale(0.75); transform-origin: left bottom; }
+.hm #invitation .cols .art { grid-column: 1 / span 6; grid-row: 2; display: flex; align-items: flex-end; justify-content: flex-end; margin-top: clamp(10px, 3vh, 40px); }
+.hm .fly { display: block; animation: wp-fly 5.5s ease-in-out infinite; transform-origin: 60% 60%; }
+@keyframes wp-fly { 0%, 100% { transform: translate(0, 0) rotate(-2.5deg); } 25% { transform: translate(5px, -9px) rotate(1.5deg); } 50% { transform: translate(0, -3px) rotate(3deg); } 75% { transform: translate(-5px, -10px) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .hm .fly { animation: none; } }
 @media (max-width: 820px) {
   .hm #invitation.sec { min-height: 0; display: block; }
   .hm .ticker { font-size: 14vw; }

@@ -84,7 +84,7 @@ export function Ticker({ phrase }: { phrase: string }) {
     if (!el || !tr) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let x = 0, speed = 0, target = 0, raf = 0, last = performance.now();
-    const FAST = 1 / 38, SLOW = 1 / 110; // fractions of one loop per second
+    const FAST = 1 / 38, SLOW = 1 / 260; // fractions of one loop per second
     target = speed = SLOW;
     const over = () => { target = FAST; };
     const out = () => { target = SLOW; };

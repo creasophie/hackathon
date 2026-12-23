@@ -11,8 +11,7 @@ export function Invitation() {
       <div className="cols">
         <p className="lead">World peace is increasingly disappearing from our collective imagination. As geopolitical debate becomes dominated by military strategy, arms and security, it is becoming harder to imagine a different future. While governments focus on defence, it is up to us as a public to explore new ways of building peace.</p>
         <div className="art">
-          <Sketch name="t_dove" width={300} />
-          <Sketch name="mybull" width={200} />
+          <span className="fly"><Sketch name="t_dove" width={420} /></span>
         </div>
         <div className="t">
           <p>World Peace Goes Public started with a question from social innovator Elena Simons:</p>

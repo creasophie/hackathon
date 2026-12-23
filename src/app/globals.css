@@ -402,4 +402,3 @@ body {
   .hm .end .endin { min-height: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw + 340px); }
 }
 
-.hm #invitation .big { color: var(--pen); }

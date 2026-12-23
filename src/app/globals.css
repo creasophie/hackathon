@@ -379,3 +379,5 @@ body {
 }
 .wph-info .mono-label { font-size: clamp(11.5px, 1vw, 28px); }
 @media (min-width: 901px) { .hm .way h3 { font-size: clamp(11px, 1.12vw, 22px); white-space: nowrap; } }
+.hm .sec { padding-top: clamp(40px, 5.5vw, 96px); padding-bottom: clamp(40px, 5.5vw, 96px); }
+.hm #invitation.sec { padding-top: clamp(70px, 9vw, 150px); }

@@ -1,24 +1,18 @@
 import Link from "next/link";
-import { getRecentActivity } from "@/lib/art-pulse";
-import { getCommunity, peopleStats } from "@/lib/people";
+import { getCommunity } from "@/lib/people";
 import { getCurrentUser } from "@/lib/session";
 import { Constellation } from "@/components/people/constellation";
-import { ActivityList } from "@/components/home/activity-list";
 import { Hero } from "@/components/home/hero";
-import { Invitation, Proposals, HowItWorks, LatestActivity, EndSection, EndTicker } from "@/components/home/sections";
+import { Invitation, Proposals, HowItWorks, EndSection, EndTicker } from "@/components/home/sections";
 import { SnapScroll } from "@/components/home/snap-scroll";
-import { DISCIPLINES } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [user, community, stats, recent] = await Promise.all([
+  const [user, community] = await Promise.all([
     getCurrentUser(),
     getCommunity(),
-    peopleStats(),
-    getRecentActivity(6),
   ]);
-  const fields = DISCIPLINES.filter((d) => stats.disciplineCounts[d] > 0).length;
 
   return (
     <div className="hm">
@@ -46,10 +40,6 @@ export default async function Home() {
       </section>
 
       <HowItWorks />
-
-      <LatestActivity>
-        <ActivityList rows={recent} dense />
-      </LatestActivity>
 
       <EndSection />
       <EndTicker />

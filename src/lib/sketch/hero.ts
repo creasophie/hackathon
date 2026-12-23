@@ -52,7 +52,7 @@ class Word{
 const scenes=$('.wph-scenes'),hero=root,lockinfo=$('.wph-info');
 const WORDS=['WORLD','PEACE','GOES','PUBLIC'];
 const CAPS=['(1) one planet, no spare','(2) a bird with opinions, not a logo','(3) a verb. keep moving','(4) arms up. we agree on that much'];
-const L=2.2,LS=4*L,TOTAL=LS+2.0,SPEED=TOTAL/26; /* plays by itself, about 26 seconds */
+const L=2.2,LS=4*L,TOTAL=LS+2.0,SPEED=TOTAL/13; /* plays by itself, about 13 seconds */
 let VW=0,VH=0,port=false,S=[],LK=null,tau=0,tauT=0,t0=performance.now(),lastScene=-9;
 
 function build(){

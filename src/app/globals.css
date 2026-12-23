@@ -443,3 +443,8 @@ body {
 .hm .ways-label { font-size: inherit; }
 .hm #invitation .cols .art { margin-right: 1vw; margin-top: 1vh; }
 .hm .ways-label { font-size: clamp(15px, 1.7vw, 34px); color: var(--pen); letter-spacing: 0.06em; }
+.hm .ways-label { font-size: clamp(30px, 3.4vw, 68px); color: var(--navy); letter-spacing: 0.04em; line-height: 1; }
+.hm .ways { --bd: var(--paper); background: var(--navy); color: var(--paper); transition: background 0.3s, color 0.3s; }
+.hm .ways:hover, .hm .ways:focus-within { --bd: var(--navy); background: transparent; color: var(--navy); }
+.hm .ways .way, .hm .ways .way + .way { border-left-color: var(--bd); }
+.hm .ways .way:hover { background: var(--navy); color: var(--paper); }

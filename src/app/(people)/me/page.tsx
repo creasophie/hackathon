@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "My profile" };
 const NEXT_STEPS = [
   { href: "/themes#suggest", label: "Share a theme or problem", body: "One or two sentences about what we should work on." },
   { href: "/people", label: "See who is here", body: "The community map: who knows what." },
-  { href: "/programme", label: "How the day works", body: "Collect, experiment, realize." },
+  { href: "/programme", label: "How the day works", body: "Collect, experiment, realise." },
   { href: "/experts", label: "Meet the experts", body: "Or add yourself as one." },
   { href: "/funding#contribute", label: "Offer support", body: "Time, a space, a network, funding." },
 ];

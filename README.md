@@ -2,7 +2,7 @@
 
 **What if peace went public?** The platform where people, knowledge, technology, creativity and resources
 come together to build positive peace. It starts with a hackathon and continues as a collaborative process:
-**Collect → Experiment → Realize**.
+**Collect → Experiment → Realise**.
 
 - Live: https://world-peace-goes-public-platform.vercel.app (Vercel project `world-peace-goes-public-platform`)
 - Code: https://github.com/worldpeacegoespublic/hackathon. **Every push to `main` deploys to production.**

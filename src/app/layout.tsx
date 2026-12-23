@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · World Peace Goes Public",
   },
   description:
-    "What if peace went public? People, knowledge, technology and resources coming together to build positive peace: collect, experiment, realize.",
+    "What if peace went public? People, knowledge, technology and resources coming together to build positive peace: collect, experiment, realise.",
 };
 
 export const viewport: Viewport = {

@@ -1,7 +1,7 @@
 import { STAGE_INFO } from "@/lib/taxonomy";
 import type { LabContext } from "./types";
 
-const VISION = `World Peace Goes Public asks: what if peace went public? Exponential technology is changing everything, and peace deserves the same speed, talent and ambition. Multidisciplinary groups (technologists, peace negotiators, financial professionals, artists, researchers) work on positive peace: not only the absence of violence, but actively building the conditions for peace. The work follows three stages: COLLECT (go broad: gather knowledge and perspectives), EXPERIMENT (go broad and deep: explore several possibilities) and REALIZE (go narrow: choose a direction and make something tangible).`;
+const VISION = `World Peace Goes Public asks: what if peace went public? Exponential technology is changing everything, and peace deserves the same speed, talent and ambition. Multidisciplinary groups (technologists, peace negotiators, financial professionals, artists, researchers) work on positive peace: not only the absence of violence, but actively building the conditions for peace. The work follows three stages: COLLECT (go broad: gather knowledge and perspectives), EXPERIMENT (go broad and deep: explore several possibilities) and REALISE (develop and specify: choose a direction and make something tangible).`;
 
 /** Stable instructions. Kept separate from the per-conversation material so it can be cached. */
 export const LAB_SYSTEM = `You are the creative facilitator for groups at World Peace Goes Public.

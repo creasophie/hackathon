@@ -24,7 +24,7 @@ Block 1 · Collect. Each group talks without screens, with a recorder in the mid
 
 Break, about twenty minutes.
 
-Block 2 · Experiment and realize. AI proposes several directions, not one. The group picks one, improves it and shapes it into something tangible. Two groups on the same subtheme may swap a member halfway.
+Block 2 · Experiment and realise. AI proposes several directions, not one. The group picks one, improves it and shapes it into something tangible. Two groups on the same subtheme may swap a member halfway.
 
 16:00 · Presentations, and what happens next.
 

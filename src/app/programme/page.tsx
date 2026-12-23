@@ -53,8 +53,8 @@ export default async function ProgrammePage() {
     <>
       <PageHeader sketch="globe"
         eyebrow="Programme"
-        title="Collect, experiment, realize"
-        lede="The hackathon is the start of a collaborative process. We go broad to gather knowledge, broad and deep to explore possibilities, and narrow to make something tangible."
+        title="Collect, experiment, realise"
+        lede="The hackathon is the start of a collaborative process. We go broad to gather knowledge, broad and deep to explore possibilities, and develop and specify to make something tangible."
         actions={
           <>
             <LinkButton href="/programme/schedule#propose">{steward ? "Add a session" : "Suggest something for the programme"}</LinkButton>

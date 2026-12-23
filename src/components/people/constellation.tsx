@@ -63,6 +63,21 @@ function place(p: StarPerson) {
   return { x: x + Math.cos(angle) * r, y: y + Math.sin(angle) * r * 0.8 };
 }
 
+
+/** A pen-drawn line: a slightly wandering curve, seeded so it is the same on server and client. */
+function pen(x1: number, y1: number, x2: number, y2: number, seed: string, pass = 0) {
+  const h = hash(seed + pass);
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const j = (k: number) => (((h >>> k) % 1000) / 1000 - 0.5) * Math.min(14, len * 0.09);
+  const a = j(0), b = j(8), c = j(16), d = j(4);
+  const s = (n: number) => n.toFixed(1);
+  return `M${s(x1 + nx * d * 0.4)} ${s(y1 + ny * d * 0.4)} C${s(x1 + dx * 0.3 + nx * a)} ${s(y1 + dy * 0.3 + ny * a)} ${s(x1 + dx * 0.7 + nx * b)} ${s(y1 + dy * 0.7 + ny * b)} ${s(x2 + nx * c * 0.4)} ${s(y2 + ny * c * 0.4)}`;
+}
+
 /** Faint background stars: decoration only, deterministic so server and client agree. */
 const SKY = Array.from({ length: 140 }, (_, i) => {
   const h = hash(`sky-${i}`);
@@ -144,19 +159,16 @@ export function Constellation({ people, meId }: { people: StarPerson[]; meId?: s
 
           {/* Threads from each person to every field they belong to: bridges become visible. */}
           {stars.map(({ p, x, y }) =>
-            p.disciplines.map((d) => (
-              <line
-                key={`${p.id}-${d}`}
-                x1={x}
-                y1={y}
-                x2={CENTERS[d].x}
-                y2={CENTERS[d].y}
-                stroke={DISCIPLINE_COLOR[d].dark}
-                strokeWidth={hover === p.id ? 1.6 : 0.8}
-                opacity={matches(p) ? (hover === p.id ? 0.9 : 0.35) : 0.06}
-                aria-hidden
-              />
-            )),
+            p.disciplines.map((d) => {
+              const o = matches(p) ? (hover === p.id ? 0.95 : 0.5) : 0.07;
+              const w = hover === p.id ? 2 : 1.3;
+              return (
+                <g key={`${p.id}-${d}`} fill="none" stroke={DISCIPLINE_COLOR[d].dark} strokeLinecap="round" opacity={o} aria-hidden>
+                  <path d={pen(x, y, CENTERS[d].x, CENTERS[d].y, `${p.id}-${d}`, 0)} strokeWidth={w} />
+                  <path d={pen(x, y, CENTERS[d].x, CENTERS[d].y, `${p.id}-${d}`, 1)} strokeWidth={w * 0.6} opacity={0.7} />
+                </g>
+              );
+            }),
           )}
 
           {stars.map(({ p, x, y }) => {

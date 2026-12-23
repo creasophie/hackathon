@@ -51,7 +51,7 @@ export default function VisionPage() {
       </section>
 
       <p className="wrap pb-16 text-ivory-dim sm:pb-24">
-        The hackathon is the start of a collaborative process: collect, experiment, realize.{" "}
+        The hackathon is the start of a collaborative process: collect, experiment, realise.{" "}
         <Link href="/programme" className="text-signal underline">How the day works</Link>
       </p>
 

@@ -26,6 +26,10 @@ class Word{
     this.row=document.createElement('div');this.row.className='row';
     this.ls=[...text].map(c=>{const s=document.createElement('span');s.className='ltr';s.textContent=c;this.row.appendChild(s);return s});
     this.el.appendChild(this.row);parent.appendChild(this.el);
+    {const sp=this.ls;sp.forEach(s=>{s.style.position='static';s.style.display='inline-block';s.style.fontSize='100px'});
+     const ws=sp.map(s=>s.getBoundingClientRect().width/100);
+     sp.forEach(s=>{s.style.position='';s.style.display='';s.style.fontSize=''});
+     if(ws.every(w=>w>0)){this.adv=ws;this.em=ws.reduce((a,b)=>a+b,0)}}
     this.sk=[];this.pos={cx:0,cy:0,rot:0,dx:0};
   }
   layout(size){

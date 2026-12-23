@@ -68,11 +68,11 @@ function build(){
     const target=port?VH*.9:VW*.92;
     let size=target/w.em;
     const capMax=[.64,.5,.5,.5][i];
-    if(!port){size=Math.min(size,VH*capMax/capR);if(i<2)size=Math.min(size,VW*.6/w.em)}else size=Math.min(size,VW*[.56,.46,.54,.46][i]/capR);
+    if(!port)size=Math.min(size,VH*capMax/capR);else size=Math.min(size,VW*[.56,.46,.54,.46][i]/capR);
     w.layout(size);
     const sc={w,i,sk:[]};
     const rot=port?-90:0;
-    w.place(port?VW*[.5,.64,.46,.64][i]:(i===0?VW*2/3:i===1?VW/3:i===2?VW/2:VW-w.W/2-VW*.04),port?VH/2:VH*[.52,.63,.45,.63][i],rot);
+    w.place(port?(i===0?VW*2/3:i===1?VW/3:i===2?VW/2:VW-w.H/2-VW*.04):VW/2,port?VH/2:VH*[.52,.63,.45,.63][i],rot);
     const top=w.pad,bot=w.pad+w.cap,b=Math.max(w.cap,w.W*(port?.2:.19));
     if(i===0){const s=mkSk(D.globe,w.el,b*1.0);s.put(w.cx(1),top+w.cap*.5);s.kind='globe';sc.sk.push(s)}
     if(i===1){const s=mkSk(D.t_dove,w.el,b*.95);s.put(w.cx(2),top+w.cap*.02,'b');s.kind='dove';sc.sk.push(s)}

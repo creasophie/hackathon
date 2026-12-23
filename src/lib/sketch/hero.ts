@@ -163,7 +163,7 @@ let el=0,running=false,inView=true,alive=true;
 function frame(now){
   if(!alive)return;
   el=(now-t0)/1000;
-  tauT=reduce?TOTAL:Math.min(TOTAL,Math.max(0,el-.6)*SPEED);
+  {const e=Math.max(0,el-.6),FAST=TOTAL/9.5,SLOW=TOTAL/13,tf=LS/FAST;tauT=reduce?TOTAL:Math.min(TOTAL,e<=tf?e*FAST:LS+(e-tf)*SLOW);}
   if(tauT>=TOTAL-1e-6)hero.classList.add('done');
   tau+=(tauT-tau)*(reduce?1:.12);if(Math.abs(tauT-tau)<5e-4)tau=tauT;
   const intro=0;

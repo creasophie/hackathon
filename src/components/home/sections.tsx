@@ -120,7 +120,7 @@ export function EndSection() {
         <div className="endin">
           <WriteOn />
           <Reveal as="h2" className="big"><Lines lines={["Peace deserves", "the same speed,", "talent and", "ambition"]} /></Reveal>
-          <Sketch name="mybull" width={320} className="abs endbull" style={{ right: "3.5%" }} />
+          <Sketch name="mybull" timed width={320} className="abs endbull" style={{ right: "3.5%" }} />
         </div>
       </section>
       <div className="endcta">

@@ -516,3 +516,11 @@ body {
 }
 @media (max-width: 820px) { .hm .endcta a + a { align-self: flex-start; } }
 @media (min-width: 821px) { .hm .end .endbull { width: min(20vw, 370px); right: 0.5% !important; top: min(19vw, 350px) !important; } }
+@media (min-width: 821px) {
+  .hm .end .endin { min-height: min(62vw, 1180px); }
+  .hm .end .endbull { width: min(24vw, 440px); top: min(28.7vw, 530px) !important; right: 3% !important; }
+}
+@media (min-width: 821px) {
+  .hm .endcta { flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: baseline; gap: 3.8em; font-size: clamp(16px, 2.6vw, 48px); }
+  .hm .endcta a, .hm .endcta a + a { font-size: 1em; align-self: auto; }
+}

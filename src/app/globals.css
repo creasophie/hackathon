@@ -459,3 +459,7 @@ body {
 .hm .share { display: inline-block; margin-top: clamp(18px, 2.5vw, 40px); color: var(--pen); text-decoration: none; font-size: clamp(17px, 2.4vw, 56px); line-height: 1.05; border-bottom: 3px solid var(--pen); padding-bottom: 0.12em; }
 .hm .share:hover { color: var(--navy); border-color: var(--navy); }
 .hm .share b { font-weight: 400; }
+.hm .join { padding-top: clamp(28px, 3.5vw, 56px); }
+.hm .join .inner { padding-bottom: clamp(30px, 4vw, 70px); }
+.hm .join .jlink { display: inline-block; color: var(--paper); text-decoration: none; margin-bottom: clamp(4px, 1vw, 16px); transition: color 0.2s; }
+.hm .join .jlink:hover { color: var(--pen); }

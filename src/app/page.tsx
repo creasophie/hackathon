@@ -7,7 +7,6 @@ import { ActivityList } from "@/components/home/activity-list";
 import { Hero } from "@/components/home/hero";
 import { Invitation, Proposals, HowItWorks, LatestActivity, EndSection, EndTicker } from "@/components/home/sections";
 import { SnapScroll } from "@/components/home/snap-scroll";
-import { Reveal, Lines } from "@/components/home/reveal";
 import { DISCIPLINES } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
@@ -36,22 +35,13 @@ export default async function Home() {
 
       <section className="dark join" id="people">
         <div className="inner">
-          <p className="eyebrow mono-label"><span>Collective intelligence</span><span>{stats.total} {stats.total === 1 ? "person" : "people"}, {fields} {fields === 1 ? "field" : "fields"}</span></p>
-          <Reveal as="h2" className="big jh"><Lines lines={["Join us"]} /></Reveal>
-          <div className="intro">
-            <p>Every star is someone, placed near their field. Lines connect people to everything they bring.</p>
-            <p className="mono-label">Join by request. A steward approves, then your invitation arrives by email.</p>
-          </div>
+          <Link href="/join" className="big jh jlink">Join</Link>
           {community.length ? (
             <Constellation
               meId={user?.id}
               people={community.map((p) => ({ id: p.id, name: p.name, handle: p.handle, organisation: p.organisation, roles: p.participationRoles, disciplines: p.disciplines }))}
             />
           ) : null}
-          <div className="cta2">
-            <Link href="/join">Join by invitation <b>&rarr;</b></Link>
-            <Link href="/people">The community <b>&rarr;</b></Link>
-          </div>
         </div>
       </section>
 

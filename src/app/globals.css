@@ -441,3 +441,5 @@ body {
 .hm .way, .hm .way + .way { width: clamp(340px, 31vw, 540px); }
 .hm .way h3, .hm .way h3.big { font-size: clamp(18px, 1.7vw, 32px); }
 .hm .ways-label { font-size: inherit; }
+.hm #invitation .cols .art { margin-right: 1vw; margin-top: 1vh; }
+.hm .ways-label { font-size: clamp(15px, 1.7vw, 34px); color: var(--pen); letter-spacing: 0.06em; }

@@ -116,7 +116,7 @@ export function Ticker({ phrase }: { phrase: string }) {
 }
 
 /** Slowly drifting row of links, standing still while the pointer is on it. */
-export function Drift({ children, loop = 70 }: { children: ReactNode; loop?: number }) {
+export function Drift({ children, loop = 42 }: { children: ReactNode; loop?: number }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   useEffect(() => {

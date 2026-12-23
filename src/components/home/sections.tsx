@@ -3,16 +3,25 @@ import { Sketch, type SketchName } from "@/components/sketch/sketch";
 import { Reveal, Lines, WriteOn } from "@/components/home/reveal";
 
 export function Invitation() {
+  const phrase = "What if peace went public?";
   return (
     <section className="sec" id="invitation">
-      <div className="hd">
-        <p className="eyebrow mono-label"><span>Friday 22 January 2027</span><span>13:00 to 17:00</span><span>De Waag Society, Amsterdam</span></p>
-        <Reveal as="h2" className="big"><Lines lines={["What if", "peace", "went public?"]} /></Reveal>
-        <Sketch name="t_dove" width={330} className="abs hidden sm:block" style={{ right: "5%", top: "6vw" }} />
-      </div>
+      <p className="eyebrow mono-label"><span>Friday 22 January 2027</span><span>13:00 to 17:00</span><span>De Waag Society, Amsterdam</span></p>
+      <h2 className="ticker big" aria-label={phrase}>
+        <span className="track" aria-hidden="true">
+          {[0, 1].map((k) => (
+            <span key={k} className="grp">
+              {[0, 1, 2].map((n) => (<span key={n}>{phrase}<i>&bull;</i></span>))}
+            </span>
+          ))}
+        </span>
+      </h2>
       <div className="cols">
         <p className="lead">World peace is increasingly disappearing from our collective imagination. As geopolitical debate becomes dominated by military strategy, arms and security, it is becoming harder to imagine a different future. While governments focus on defence, it is up to us as a public to explore new ways of building peace.</p>
-        <div className="bullw"><Sketch name="mybull" width={230} /></div>
+        <div className="art">
+          <Sketch name="t_dove" width={300} />
+          <Sketch name="mybull" width={200} />
+        </div>
         <div className="t">
           <p>World Peace Goes Public started with a question from social innovator Elena Simons:</p>
           <p className="q">If peace creates enormous economic value, could we use part of that value to finance peace today?</p>
@@ -23,13 +32,6 @@ export function Invitation() {
     </section>
   );
 }
-
-const PROPOSALS: { n: string; t: string; sk: SketchName; w: number }[] = [
-  { n: "A", t: "Tools for peacebuilders", sk: "t_dove", w: 84 },
-  { n: "B", t: "Developing investable solutions for peace", sk: "mybull", w: 62 },
-  { n: "C", t: "Mobilising a global movement of peacebuilders", sk: "fig3", w: 40 },
-  { n: "D", t: "Collective intelligence for unforeseen paradigm shifts", sk: "globe", w: 64 },
-];
 
 const WAYS = [
   { k: "Time & expertise", body: "Mentor a group, give an opening talk, help organise." },
@@ -54,6 +56,13 @@ export function Support() {
     </section>
   );
 }
+
+const PROPOSALS: { n: string; t: string; sk: SketchName; w: number }[] = [
+  { n: "A", t: "Tools for peacebuilders", sk: "t_dove", w: 84 },
+  { n: "B", t: "Developing investable solutions for peace", sk: "mybull", w: 62 },
+  { n: "C", t: "Mobilising a global movement of peacebuilders", sk: "fig3", w: 40 },
+  { n: "D", t: "Collective intelligence for unforeseen paradigm shifts", sk: "globe", w: 64 },
+];
 
 export function Proposals() {
   return (

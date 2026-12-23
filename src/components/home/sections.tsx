@@ -98,7 +98,6 @@ export function HowItWorks() {
           </div>
         ))}
       </div>
-      <p className="note"><Link href="/programme">How the day works &rarr;</Link></p>
     </section>
   );
 }

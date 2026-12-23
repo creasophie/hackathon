@@ -34,7 +34,6 @@ export default async function Home() {
       <Invitation />
       <Support />
       <Proposals />
-      <HowItWorks />
 
       <section className="dark join" id="people">
         <div className="inner">
@@ -56,6 +55,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <HowItWorks />
 
       <LatestActivity>
         <ActivityList rows={recent} dense />

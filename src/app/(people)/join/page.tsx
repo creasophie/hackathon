@@ -72,8 +72,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             "Already invited? Use the link in your email. Not yet? Tell us who you are and what you bring."
           )
         }
-        sketch="duo"
-        sketchWidth={150}
+        sketch="t_dove"
+        sketchWidth={230}
+        sketchClassName="sk-fly"
       />
       <div className="wrap py-12">
         {!registering ? (

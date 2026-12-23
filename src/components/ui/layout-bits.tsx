@@ -14,6 +14,7 @@ export function PageHeader({
   actions,
   sketch,
   sketchWidth = 220,
+  sketchClassName,
   children,
 }: {
   eyebrow?: string;
@@ -25,6 +26,7 @@ export function PageHeader({
   artAlt?: string;
   sketch?: SketchName;
   sketchWidth?: number;
+  sketchClassName?: string;
   children?: ReactNode;
 }) {
   return (
@@ -38,7 +40,7 @@ export function PageHeader({
       </div>
       {sketch ? (
         <div className="hidden sm:block" aria-hidden="true">
-          <Sketch name={sketch} width={sketchWidth} className="abs right-[5%] top-[22%]" />
+          <Sketch name={sketch} width={sketchWidth} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
         </div>
       ) : null}
     </header>

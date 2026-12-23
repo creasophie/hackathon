@@ -535,3 +535,5 @@ body {
   .hm #invitation .cols .t { order: 5; margin-top: 28px; }
 }
 @media (min-width: 821px) { .hm #invitation .cols .t { align-self: end; } }
+.sk-fly { animation: wp-fly 5.5s ease-in-out infinite; transform-origin: 60% 60%; }
+@media (prefers-reduced-motion: reduce) { .sk-fly { animation: none; } }

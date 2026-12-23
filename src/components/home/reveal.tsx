@@ -74,3 +74,43 @@ export function WriteOn() {
     </svg>
   );
 }
+
+/** Ticker title: drifts slowly, a little faster while the pointer is on it. */
+export function Ticker({ phrase }: { phrase: string }) {
+  const root = useRef<HTMLHeadingElement>(null);
+  const track = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = root.current, tr = track.current;
+    if (!el || !tr) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let x = 0, speed = 0, target = 0, raf = 0, last = performance.now();
+    const FAST = 1 / 38, SLOW = 1 / 110; // fractions of one loop per second
+    target = speed = SLOW;
+    const over = () => { target = FAST; };
+    const out = () => { target = SLOW; };
+    el.addEventListener("pointerenter", over);
+    el.addEventListener("pointerleave", out);
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      speed += (target - speed) * Math.min(1, dt * 2.5);
+      const half = tr.scrollWidth / 2;
+      x = (x + speed * dt * half) % half;
+      tr.style.transform = `translateX(${-x}px)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointerenter", over); el.removeEventListener("pointerleave", out); };
+  }, []);
+  return (
+    <h2 ref={root} className="ticker big" aria-label={phrase}>
+      <span ref={track} className="track" aria-hidden="true">
+        {[0, 1].map((k) => (
+          <span key={k} className="grp">
+            {[0, 1, 2].map((n) => (<span key={n}>{phrase}<i>&bull;</i></span>))}
+          </span>
+        ))}
+      </span>
+    </h2>
+  );
+}

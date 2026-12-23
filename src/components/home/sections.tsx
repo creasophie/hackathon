@@ -1,21 +1,13 @@
 import Link from "next/link";
 import { Sketch, type SketchName } from "@/components/sketch/sketch";
-import { Reveal, Lines, WriteOn } from "@/components/home/reveal";
+import { Reveal, Lines, WriteOn, Ticker } from "@/components/home/reveal";
 
 export function Invitation() {
   const phrase = "What if peace went public?";
   return (
     <section className="sec" id="invitation">
       <p className="eyebrow mono-label"><span>Friday 22 January 2027</span><span>13:00 to 17:00</span><span>De Waag Society, Amsterdam</span></p>
-      <h2 className="ticker big" aria-label={phrase}>
-        <span className="track" aria-hidden="true">
-          {[0, 1].map((k) => (
-            <span key={k} className="grp">
-              {[0, 1, 2].map((n) => (<span key={n}>{phrase}<i>&bull;</i></span>))}
-            </span>
-          ))}
-        </span>
-      </h2>
+      <Ticker phrase={phrase} />
       <div className="cols">
         <p className="lead">World peace is increasingly disappearing from our collective imagination. As geopolitical debate becomes dominated by military strategy, arms and security, it is becoming harder to imagine a different future. While governments focus on defence, it is up to us as a public to explore new ways of building peace.</p>
         <div className="art">

@@ -534,3 +534,4 @@ body {
   .hm #invitation .ways { order: 4; }
   .hm #invitation .cols .t { order: 5; margin-top: 28px; }
 }
+@media (min-width: 821px) { .hm #invitation .cols .t { align-self: end; } }

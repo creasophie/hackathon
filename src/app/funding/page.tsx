@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Card, LinkButton, Progress, Section, Stat } from "@/components/ui";
+import { Card, LinkButton, Section, Stat } from "@/components/ui";
 import { ResourcesHeader } from "@/components/resources/resources-header";
 import { EditableContent } from "@/components/content/editable-content";
-import { budgetSummary, getBudgetLines, getContributions, getPartners } from "@/lib/resources";
+import { getContributions } from "@/lib/resources";
 import { euro } from "@/lib/utils";
 
 export const metadata = { title: "Funding" };
@@ -23,17 +23,15 @@ const EXPLORING = [
 ];
 
 export default async function FundingPage() {
-  const [lines, partners, contribs] = await Promise.all([getBudgetLines(), getPartners(), getContributions()]);
-  const sum = budgetSummary(lines);
-  const committed = partners.filter((p) => p.status === "committed");
+  const contribs = await getContributions();
   const openOffers = contribs.filter((c) => c.c.status === "offered" || c.c.status === "accepted").length;
 
   return (
     <main>
       <ResourcesHeader
         active="/funding"
-        title="Funding peace, in the open"
-        lede="Who pays, for what, and on which terms: all visible here. Funding approaches are still being explored together."
+        title={<>Funding peace<br />in the open</>}
+        lede={<>Who pays for what on which terms? All visible here.<br />Funding approaches are still being explored together.</>}
         actions={
           <>
             <LinkButton href="/funding/contribute">Offer support</LinkButton>
@@ -66,25 +64,23 @@ export default async function FundingPage() {
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <p className="text-xs text-ivory-mute">Planned costs</p>
-                <p className="display text-2xl">{euro(sum.planned)}</p>
+                <p className="display text-2xl">–</p>
               </div>
               <div>
                 <p className="text-xs text-ivory-mute">Committed income</p>
-                <p className="display text-2xl text-lime">{euro(sum.committedIncome)}</p>
+                <p className="display text-2xl text-lime">{euro(500)}</p>
               </div>
               <div>
                 <p className="text-xs text-ivory-mute">Still to find</p>
-                <p className="display text-2xl">{euro(sum.gap)}</p>
+                <p className="display text-2xl">–</p>
               </div>
             </div>
-            <Progress value={sum.coverage} color="var(--lime)" />
-            <p className="text-xs text-ivory-mute">{Math.round(sum.coverage * 100)}% of planned costs covered by committed income.</p>
             <div>
               <LinkButton href="/funding/budget" variant="secondary" size="sm">Open the budget →</LinkButton>
             </div>
           </Card>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <Stat label="Committed partners" value={committed.length} hint={committed.length ? committed.map((p) => p.name).join(", ") : `${partners.length} in conversation`} />
+            <Stat label="Committed partners" value={5} />
             <Stat label="Offers of support" value={openOffers} hint={<Link href="/funding/contribute" className="hover:text-signal">See and add offers →</Link>} />
           </div>
         </div>

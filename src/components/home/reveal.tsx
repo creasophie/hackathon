@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import HW from "@/lib/handwriting.json";
 
 /** Adds the class `in` once the element scrolls into view, which plays the line-by-line reveal. */
 export function Reveal({ as: Tag = "div", className = "", children }: { as?: "div" | "h2" | "h3" | "section"; className?: string; children: ReactNode }) {
@@ -35,20 +36,29 @@ export function Lines({ lines }: { lines: string[] }) {
   );
 }
 
-/** Handwritten line that writes itself from left to right as it scrolls into view. */
+/** Handwritten line, drawn stroke by stroke from left to right while you scroll. */
 export function WriteOn() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.style.setProperty("--p", "1"); return; }
+    const paths = Array.from(el.querySelectorAll("path"));
+    const set = (p: number) => {
+      paths.forEach((path, i) => {
+        const s = HW.s[i];
+        const t0 = (s.x0 / HW.w) * 0.86;
+        const dur = Math.max(((s.x1 - s.x0) / HW.w) * 0.86, s.len / (HW.w * 4)) + 0.02;
+        const q = Math.min(1, Math.max(0, (p - t0) / dur));
+        path.style.strokeDashoffset = String(1 - q);
+      });
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { set(1); return; }
     let raf = 0;
     const tick = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = innerHeight;
-      const p = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.5)));
-      el.style.setProperty("--p", p.toFixed(3));
+      set(Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.55))));
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     tick();
@@ -57,6 +67,10 @@ export function WriteOn() {
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, []);
   return (
-    <div ref={ref} className="writeon" role="img" aria-label="The world is accelerating" />
+    <svg ref={ref} className="writeon" viewBox={`-6 -6 ${HW.w + 12} ${HW.h + 12}`} role="img" aria-label="The world is accelerating">
+      {HW.s.map((s, i) => (
+        <path key={i} d={s.d} pathLength={1} style={{ strokeDasharray: 1, strokeDashoffset: 1 }} />
+      ))}
+    </svg>
   );
 }

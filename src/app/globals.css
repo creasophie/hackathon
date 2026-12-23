@@ -453,3 +453,6 @@ body {
 @media (min-width: 821px) {
   .hm .end .endin { min-height: calc(clamp(90px, 12vw, 200px) + 9vw + 20vw + 270px); padding-bottom: clamp(24px, 3vw, 48px); }
 }
+.hm .ways-label { margin-top: 0; margin-bottom: clamp(6px, 1vh, 12px); }
+.hm #invitation .cols .art { margin-bottom: -4vh; }
+.hm #invitation .cols .art { margin-bottom: 2vh; }

@@ -378,3 +378,4 @@ body {
   .hm .end .endin { min-height: calc(clamp(470px, 44.5vw, 830px) + 400px); }
 }
 .wph-info .mono-label { font-size: clamp(11.5px, 1vw, 28px); }
+@media (min-width: 901px) { .hm .way h3 { font-size: clamp(11px, 1.12vw, 22px); white-space: nowrap; } }

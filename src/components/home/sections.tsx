@@ -33,7 +33,7 @@ const PROPOSALS: { n: string; t: string; sk: SketchName; w: number }[] = [
 
 const WAYS = [
   { k: "Time & expertise", body: "Mentor a group, give an opening talk, help organise." },
-  { k: "A space or equipment", body: "Rooms, screens, laptops, catering." },
+  { k: "Space or equipment", body: "Rooms, screens, laptops, catering." },
   { k: "A network", body: "Introductions to people who should be in the room." },
   { k: "Funding", body: "As a person or organisation. Pledges are an intention; we follow up personally." },
 ];

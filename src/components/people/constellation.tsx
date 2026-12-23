@@ -94,10 +94,7 @@ export function Constellation({ people, meId }: { people: StarPerson[]; meId?: s
 
   return (
     <figure className="sky overflow-hidden rounded-[var(--radius)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
-        <figcaption className="text-sm text-sky-fg-dim">
-          {people.length} {people.length === 1 ? "person" : "people"} · each star is someone in the community, placed near their field
-        </figcaption>
+      <div className="flex flex-wrap items-center justify-end gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
         <div role="group" aria-label="Colour stars by" className="inline-flex rounded-full p-0.5 ring-1 ring-inset ring-sky-line">
           {(["discipline", "role"] as const).map((c) => (
             <button

@@ -64,18 +64,19 @@ function place(p: StarPerson) {
 }
 
 
-/** A pen-drawn line: a slightly wandering curve, seeded so it is the same on server and client. */
-function pen(x1: number, y1: number, x2: number, y2: number, seed: string, pass = 0) {
-  const h = hash(seed + pass);
+/** A pen-drawn line: nearly straight, with a small hand wobble. Seeded so server and client agree. */
+function pen(x1: number, y1: number, x2: number, y2: number, seed: string) {
+  const h = hash(seed);
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len;
   const ny = dx / len;
-  const j = (k: number) => (((h >>> k) % 1000) / 1000 - 0.5) * Math.min(14, len * 0.09);
-  const a = j(0), b = j(8), c = j(16), d = j(4);
+  const amp = Math.min(3.2, len * 0.02);
+  const j = (k: number) => (((h >>> k) % 1000) / 1000 - 0.5) * 2 * amp;
   const s = (n: number) => n.toFixed(1);
-  return `M${s(x1 + nx * d * 0.4)} ${s(y1 + ny * d * 0.4)} C${s(x1 + dx * 0.3 + nx * a)} ${s(y1 + dy * 0.3 + ny * a)} ${s(x1 + dx * 0.7 + nx * b)} ${s(y1 + dy * 0.7 + ny * b)} ${s(x2 + nx * c * 0.4)} ${s(y2 + ny * c * 0.4)}`;
+  const pt = (f: number, k: number) => `${s(x1 + dx * f + nx * j(k))} ${s(y1 + dy * f + ny * j(k))}`;
+  return `M${s(x1)} ${s(y1)} Q${pt(0.25, 0)} ${pt(0.5, 5)} T${pt(0.75, 11)} T${s(x2)} ${s(y2)}`;
 }
 
 /** Faint background stars: decoration only, deterministic so server and client agree. */
@@ -160,12 +161,11 @@ export function Constellation({ people, meId }: { people: StarPerson[]; meId?: s
           {/* Threads from each person to every field they belong to: bridges become visible. */}
           {stars.map(({ p, x, y }) =>
             p.disciplines.map((d) => {
-              const o = matches(p) ? (hover === p.id ? 0.95 : 0.5) : 0.07;
-              const w = hover === p.id ? 2 : 1.3;
+              const o = matches(p) ? (hover === p.id ? 0.95 : 0.4) : 0.06;
+              const w = hover === p.id ? 1.8 : 1;
               return (
                 <g key={`${p.id}-${d}`} fill="none" stroke={DISCIPLINE_COLOR[d].dark} strokeLinecap="round" opacity={o} aria-hidden>
-                  <path d={pen(x, y, CENTERS[d].x, CENTERS[d].y, `${p.id}-${d}`, 0)} strokeWidth={w} />
-                  <path d={pen(x, y, CENTERS[d].x, CENTERS[d].y, `${p.id}-${d}`, 1)} strokeWidth={w * 0.6} opacity={0.7} />
+                  <path d={pen(x, y, CENTERS[d].x, CENTERS[d].y, `${p.id}-${d}`)} strokeWidth={w} />
                 </g>
               );
             }),

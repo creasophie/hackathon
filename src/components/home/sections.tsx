@@ -31,6 +31,30 @@ const PROPOSALS: { n: string; t: string; sk: SketchName; w: number }[] = [
   { n: "D", t: "Collective intelligence for unforeseen paradigm shifts", sk: "globe", w: 64 },
 ];
 
+const WAYS = [
+  { k: "Time & expertise", body: "Mentor a group, give an opening talk, help organise." },
+  { k: "A space or equipment", body: "Rooms, screens, laptops, catering." },
+  { k: "A network", body: "Introductions to people who should be in the room." },
+  { k: "Funding", body: "As a person or organisation. Pledges are an intention; we follow up personally." },
+];
+
+export function Support() {
+  return (
+    <section className="sec" id="support">
+      <p className="eyebrow mono-label"><span>Contribute</span></p>
+      <Reveal as="h2" className="big ptitle"><Lines lines={["Ways to support"]} /></Reveal>
+      <div className="ways">
+        {WAYS.map((w) => (
+          <Link key={w.k} href="/funding/contribute" className="way">
+            <h3 className="big">{w.k} <b>&rarr;</b></h3>
+            <p>{w.body}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Proposals() {
   return (
     <section className="sec" id="themes">

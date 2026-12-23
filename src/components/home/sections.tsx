@@ -19,7 +19,7 @@ export function Invitation() {
           <p>We invite curious minds who are willing to look beyond familiar perspectives, share their expertise and explore what we can build together.</p>
         </div>
       </div>
-      <Ticker phrase={phrase} />
+      <WaysToSupport />
     </section>
   );
 }
@@ -31,20 +31,16 @@ const WAYS = [
   { k: "Funding", body: "As a person or organisation. Pledges are an intention; we follow up personally." },
 ];
 
-export function Support() {
+function WaysToSupport() {
   return (
-    <section className="sec" id="support">
-      <p className="eyebrow mono-label"><span>Contribute</span></p>
-      <Reveal as="h2" className="big ptitle"><Lines lines={["Ways to support"]} /></Reveal>
-      <div className="ways">
-        {WAYS.map((w) => (
-          <Link key={w.k} href="/funding/contribute" className="way">
-            <h3 className="big">{w.k} <b>&rarr;</b></h3>
-            <p>{w.body}</p>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <div className="ways">
+      {WAYS.map((w) => (
+        <Link key={w.k} href="/funding/contribute" className="way">
+          <h3 className="big">{w.k} <b>&rarr;</b></h3>
+          <p>{w.body}</p>
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -123,6 +119,7 @@ export function EndSection() {
           <LinkButtonLike href="/themes#suggest">Share a theme or problem</LinkButtonLike>
         </div>
       </div>
+      <Ticker phrase="What if peace went public?" />
     </section>
   );
 }

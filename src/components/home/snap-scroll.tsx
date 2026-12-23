@@ -24,7 +24,7 @@ export function SnapScroll() {
       if (busy) return;
       const vh = innerHeight;
       const inv = document.getElementById("invitation");
-      const next = document.getElementById("support");
+      const next = document.getElementById("themes");
       const page = hero.offsetTop + hero.offsetHeight; // top of the invitation
       const span = page - vh; // hero fully scrubbed, still one full screen
       const points = [span, page];

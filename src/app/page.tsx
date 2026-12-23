@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { Constellation } from "@/components/people/constellation";
 import { ActivityList } from "@/components/home/activity-list";
 import { Hero } from "@/components/home/hero";
-import { Invitation, Support, Proposals, HowItWorks, LatestActivity, EndSection } from "@/components/home/sections";
+import { Invitation, Proposals, HowItWorks, LatestActivity, EndSection } from "@/components/home/sections";
 import { SnapScroll } from "@/components/home/snap-scroll";
 import { Reveal, Lines } from "@/components/home/reveal";
 import { DISCIPLINES } from "@/lib/taxonomy";
@@ -32,7 +32,6 @@ export default async function Home() {
       />
 
       <Invitation />
-      <Support />
       <Proposals />
 
       <section className="dark join" id="people">

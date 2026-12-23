@@ -29,7 +29,7 @@ export default async function Home() {
 
       <section className="dark join" id="people">
         <div className="inner">
-          <Link href="/join" className="big jh jlink">Join</Link>
+          <p className="big jh jline">Join <Link href="/join" className="jlink">here</Link></p>
           {community.length ? (
             <Constellation
               meId={user?.id}

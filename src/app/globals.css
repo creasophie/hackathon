@@ -475,3 +475,8 @@ body {
   .hm #invitation .cols .art { justify-content: flex-start; margin: 0 0 24px; }
   .hm #invitation .cols .art .sk { width: 230px !important; }
 }
+.wph-skip { position: absolute; right: var(--gutter); top: 64px; z-index: 6; background: none; border: 0; border-bottom: 2px solid var(--signal); color: var(--h-ink); padding: 0 0 2px; cursor: pointer; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; transition: opacity 0.4s; }
+.wph.done .wph-skip { opacity: 0; pointer-events: none; }
+.hm .join .jline { margin: 0 0 clamp(4px, 1vw, 16px); color: var(--paper); }
+.hm .join .jlink { display: inline; margin: 0; color: var(--pen); border-bottom: clamp(3px, 0.5vw, 8px) solid var(--pen); padding-bottom: 0.02em; text-decoration: none; }
+.hm .join .jlink:hover { color: var(--paper); border-color: var(--paper); }

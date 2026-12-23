@@ -52,7 +52,7 @@ class Word{
 const scenes=$('.wph-scenes'),hero=root,lockinfo=$('.wph-info');
 const WORDS=['WORLD','PEACE','GOES','PUBLIC'];
 const CAPS=['(1) one planet, no spare','(2) a bird with opinions, not a logo','(3) a verb. keep moving','(4) arms up. we agree on that much'];
-const L=2.2,LS=4*L,TOTAL=LS+2.0,SPEED=TOTAL/13; /* plays by itself, about 13 seconds */
+const L=2.2,LS=4*L,TOTAL=LS+2.0,SPEED=TOTAL/9.5; /* plays by itself, about 9.5 seconds */
 let VW=0,VH=0,port=false,S=[],LK=null,tau=0,tauT=0,t0=performance.now(),lastScene=-9;
 
 function build(){
@@ -164,6 +164,7 @@ function frame(now){
   if(!alive)return;
   el=(now-t0)/1000;
   tauT=reduce?TOTAL:Math.min(TOTAL,Math.max(0,el-.6)*SPEED);
+  if(tauT>=TOTAL-1e-6)hero.classList.add('done');
   tau+=(tauT-tau)*(reduce?1:.12);if(Math.abs(tauT-tau)<5e-4)tau=tauT;
   const intro=0;
   const T=reduce?TOTAL:Math.max(tau,intro);
@@ -172,6 +173,9 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function onScroll(){}
+const skipBtn=hero.querySelector('.wph-skip');
+const onSkip=()=>{t0=performance.now()-1e6;tau=TOTAL;tauT=TOTAL};
+if(skipBtn)skipBtn.addEventListener('click',onSkip);
 let rt;
 const onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{lastScene=-9;build();onScroll()},150)};
 function init(){
@@ -183,6 +187,6 @@ function init(){
 }
 const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load(FONT),document.fonts.ready]):Promise.resolve();
 fontsReady.then(()=>{t0=performance.now();init()},()=>{t0=performance.now();init()});
-return()=>{alive=false;clearTimeout(rt);removeEventListener('scroll',onScroll);removeEventListener('resize',onResize);scenes.innerHTML=''};
+return()=>{if(skipBtn)skipBtn.removeEventListener('click',onSkip);alive=false;clearTimeout(rt);removeEventListener('scroll',onScroll);removeEventListener('resize',onResize);scenes.innerHTML=''};
 
 }

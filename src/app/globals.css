@@ -275,11 +275,11 @@ body {
 .wph-hint { position: absolute; right: var(--gutter); bottom: 44px; z-index: 5; text-align: right; }
 .wph-hint br { display: none; }
 .wph-info { position: absolute; z-index: 4; opacity: 0; }
-.wph-info .lead { font-size: clamp(17px, 1.9vw, 32px); line-height: 1.1; margin: 0 0 0.9em; font-weight: 500; letter-spacing: -0.01em; }
+.wph-info .lead { font-size: clamp(17px, 2vw, 72px); line-height: 1.1; margin: 0 0 0.9em; font-weight: 500; letter-spacing: -0.01em; }
 .wph-info p { margin: 0 0 0.3em; }
 .wph-info.fl { display: flex; flex-direction: column; justify-content: space-between; }
 .wph-info.fl .lead, .wph-info.fl .desc { margin: 0; }
-.wph-info .desc { font-size: clamp(17px, 1.9vw, 32px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; margin: 1.1em 0 0; }
+.wph-info .desc { font-size: clamp(17px, 2vw, 72px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; margin: 1.1em 0 0; }
 .wph-info .A, .wph .A { font-family: var(--font-head); font-weight: 800; font-stretch: 112.5%; text-transform: uppercase; }
 .mono-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.5; }
 @media (max-width: 760px) { .wph-cap { bottom: 44px; } .wph-hint { bottom: 72px; right: auto; left: var(--gutter); text-align: left; } }
@@ -377,3 +377,4 @@ body {
   .hm .end .asm { top: calc(clamp(470px, 44.5vw, 830px) + clamp(130px, 12vw, 210px)); }
   .hm .end .endin { min-height: calc(clamp(470px, 44.5vw, 830px) + 400px); }
 }
+.wph-info .mono-label { font-size: clamp(11.5px, 1vw, 28px); }

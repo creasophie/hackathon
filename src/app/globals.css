@@ -426,6 +426,18 @@ body {
   .hm #invitation .cols .t { font-size: 15px; }
   .hm #invitation .cols .art { grid-column: 1 / -1; grid-row: auto; }
 }
-.hm #invitation .ways { margin-top: clamp(24px, 5vh, 70px); }
 .hm .end .ticker { margin-top: 0; margin-bottom: clamp(20px, 4vh, 50px); }
 .hm .end .ticker { width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; contain: paint; display: block; } .hm .end { max-width: 100vw; }
+
+/* ways: slow drifting bar */
+.hm .ways { display: block; overflow: hidden; border-top: 2px solid var(--navy); border-bottom: 2px solid var(--navy); margin-top: 0 !important; }
+.hm .wtrack { display: flex; width: max-content; will-change: transform; }
+.hm .wgrp { display: flex; flex: none; }
+.hm .way, .hm .way + .way { flex: none; width: clamp(280px, 26vw, 460px); border-left: 2px solid var(--navy); padding: clamp(16px, 2vw, 30px) var(--pad); }
+.hm .way h3, .hm .way h3.big { font-size: clamp(18px, 1.9vw, 34px); white-space: nowrap; }
+.hm .way p { white-space: normal; }
+.hm .ways-label { margin: clamp(24px, 5vh, 70px) 0 clamp(8px, 1.4vh, 16px); font-size: clamp(11.5px, 1.1vw, 30px); }
+.hm #invitation .cols .art { margin-right: -5vw; margin-top: -5vh; }
+.hm .way, .hm .way + .way { width: clamp(340px, 31vw, 540px); }
+.hm .way h3, .hm .way h3.big { font-size: clamp(18px, 1.7vw, 32px); }
+.hm .ways-label { font-size: inherit; }

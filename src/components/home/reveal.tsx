@@ -114,3 +114,37 @@ export function Ticker({ phrase }: { phrase: string }) {
     </h2>
   );
 }
+
+/** Slowly drifting row of links, standing still while the pointer is on it. */
+export function Drift({ children, loop = 70 }: { children: ReactNode; loop?: number }) {
+  const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current, tr = track.current;
+    if (!el || !tr) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let x = 0, speed = 1 / loop, target = speed, raf = 0, last = performance.now();
+    const stop = () => { target = 0; };
+    const go = () => { target = 1 / loop; };
+    el.addEventListener("pointerenter", stop);
+    el.addEventListener("pointerleave", go);
+    el.addEventListener("focusin", stop);
+    el.addEventListener("focusout", go);
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      speed += (target - speed) * Math.min(1, dt * 4);
+      const half = tr.scrollWidth / 2;
+      x = (x + speed * dt * half) % half;
+      tr.style.transform = `translateX(${-x}px)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener("pointerenter", stop); el.removeEventListener("pointerleave", go); el.removeEventListener("focusin", stop); el.removeEventListener("focusout", go); };
+  }, [loop]);
+  return (
+    <div ref={root} className="ways">
+      <div ref={track} className="wtrack">{children}</div>
+    </div>
+  );
+}

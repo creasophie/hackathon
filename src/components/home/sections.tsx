@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sketch, type SketchName } from "@/components/sketch/sketch";
-import { Reveal, Lines, WriteOn, Ticker } from "@/components/home/reveal";
+import { Reveal, Lines, WriteOn, Ticker, Drift } from "@/components/home/reveal";
 
 export function Invitation() {
   const phrase = "What if peace went public?";
@@ -33,14 +33,21 @@ const WAYS = [
 
 function WaysToSupport() {
   return (
-    <div className="ways">
-      {WAYS.map((w) => (
-        <Link key={w.k} href="/funding/contribute" className="way">
-          <h3 className="big">{w.k} <b>&rarr;</b></h3>
-          <p>{w.body}</p>
-        </Link>
-      ))}
-    </div>
+    <>
+      <p className="eyebrow mono-label ways-label"><span>Ways to support</span></p>
+      <Drift>
+        {[0, 1].map((k) => (
+          <div key={k} className="wgrp" aria-hidden={k === 1 ? true : undefined}>
+            {WAYS.map((w) => (
+              <Link key={w.k} href="/funding/contribute" className="way" tabIndex={k === 1 ? -1 : undefined}>
+                <h3 className="big">{w.k} <b>&rarr;</b></h3>
+                <p>{w.body}</p>
+              </Link>
+            ))}
+          </div>
+        ))}
+      </Drift>
+    </>
   );
 }
 

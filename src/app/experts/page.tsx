@@ -56,7 +56,7 @@ export default async function ExpertsPage() {
           mine ? <LinkButton href={`/experts/${mine.id}`}>My expert page</LinkButton> : user ? <LinkButton href="#offer">Become a contributor</LinkButton> : null
         }
       />
-      <Section eyebrow={`${confirmed.length} confirmed`} title="Opening the hackathon">
+      <Section title="Opening the hackathon">
         {confirmed.length ? (
           <ul className="grid gap-3 md:grid-cols-2">{confirmed.map(item)}</ul>
         ) : (

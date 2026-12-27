@@ -5,7 +5,7 @@ import { Sketch } from "@/components/sketch/sketch";
 
 export const metadata: Metadata = {
   title: "Vision",
-  description: "What if peace went public? Because exponential technology is changing everything, and peace deserves the same speed, talent and ambition.",
+  description: "What if peace went public? Exponential technology is changing everything. Peace deserves the same speed, talent and ambition.",
 };
 
 const POINTS = [
@@ -36,7 +36,7 @@ export default function VisionPage() {
             What if peace <span className="text-signal">went public?</span>
           </h1>
           <p className="rise rise-2 mt-8 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug text-ivory-dim">
-            Because exponential technology is changing everything, and peace deserves the same speed, talent and ambition.
+            Exponential technology is changing everything. Peace deserves the same speed, talent and ambition.
           </p>
         </div>
         <div className="wrap flex justify-end pb-8 sm:hidden" aria-hidden="true">

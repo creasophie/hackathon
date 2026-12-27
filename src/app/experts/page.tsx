@@ -48,7 +48,7 @@ export default async function ExpertsPage() {
 
   return (
     <>
-      <PageHeader sketch="fig1"
+      <PageHeader sketch="t_dove" sketchWidth={260} sketchClassName="sk-fly"
         eyebrow="Experts & speakers"
         title="People who know the problem"
         lede="The hackathon opens with short introductions by people who work on these problems every day. Experts share their experience, bring concrete challenges and context, and can be consulted during the hackathon."

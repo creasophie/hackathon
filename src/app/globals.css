@@ -545,3 +545,15 @@ body {
   .wp-menu a.act { font-size: clamp(20px, 6vw, 30px); }
   .wp-menu .gate { flex-basis: 100%; font-size: 12px; margin: 3px 0 12px 36px; letter-spacing: 0.06em; }
 }
+
+/* programme page, members */
+.hm .prog { padding-top: clamp(110px, 12vw, 190px); }
+.hm .prog .mtag { display: inline-block; margin: 0 0 clamp(16px, 2.4vw, 32px); border: 1.5px solid currentColor; padding: 0.25em 0.8em; border-radius: 99px; opacity: 0.75; }
+.hm .prog .ptitle { font-size: clamp(34px, 8.6vw, 170px); margin: 0 0 clamp(28px, 4vw, 64px); }
+.hm .pr { display: grid; grid-template-columns: clamp(90px, 15vw, 260px) minmax(0, 3fr) minmax(0, 2fr); gap: var(--pad); align-items: baseline; border-top: 2px solid var(--paper-ink, var(--navy)); padding: clamp(12px, 1.4vw, 20px) 0; }
+.hm .pr:last-child { border-bottom: 2px solid var(--navy); }
+.hm .pr .tm { white-space: nowrap; text-transform: uppercase; font-family: var(--font-head); font-weight: 800; font-stretch: 112.5%; font-size: clamp(16px, 2vw, 32px); line-height: 0.95; letter-spacing: -0.01em; }
+.hm .pr h3 { font-size: clamp(16px, 2vw, 32px); }
+.hm .pr p { margin: 0; max-width: 26em; }
+@media (max-width: 820px) { .hm .pr { grid-template-columns: 1fr; gap: 0.5em; } }
+.hm .pr h3 { line-height: 1.12; }

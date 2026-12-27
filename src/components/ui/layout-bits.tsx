@@ -42,9 +42,14 @@ export function PageHeader({
         {children}
       </div>
       {sketch ? (
-        <div className="hidden sm:block" aria-hidden="true">
-          <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
-        </div>
+        <>
+          <div className="hidden sm:block" aria-hidden="true">
+            <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
+          </div>
+          <div className="wrap flex justify-end pb-8 sm:hidden" aria-hidden="true">
+            <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={sketchClassName?.includes("sk-fly") ? "sk-fly" : ""} />
+          </div>
+        </>
       ) : null}
     </header>
   );

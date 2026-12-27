@@ -28,9 +28,9 @@ export default function VisionPage() {
     <>
       <header className="relative isolate overflow-hidden border-b-2 border-ivory">
         <div className="hidden sm:block" aria-hidden="true">
-          <Sketch name="t_dove" width={300} className="abs right-[5%] top-[22%]" />
+          <Sketch name="t_dove" width={400} className="abs right-[3%] top-[16%]" />
         </div>
-        <div className="wrap pb-16 pt-32 sm:pb-24 sm:pt-44">
+        <div className="wrap pb-8 pt-32 sm:pb-24 sm:pt-44">
           <p className="eyebrow mb-6">Vision</p>
           <h1 className="display rise max-w-5xl text-[clamp(3rem,9vw,7.5rem)]">
             What if peace <span className="text-signal">went public?</span>
@@ -38,6 +38,9 @@ export default function VisionPage() {
           <p className="rise rise-2 mt-8 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug text-ivory-dim">
             Because exponential technology is changing everything, and peace deserves the same speed, talent and ambition.
           </p>
+        </div>
+        <div className="wrap flex justify-end pb-8 sm:hidden" aria-hidden="true">
+          <Sketch name="t_dove" width={300} />
         </div>
       </header>
 

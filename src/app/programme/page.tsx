@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MembersOnly } from "@/components/ui";
+import { Sketch } from "@/components/sketch/sketch";
 import { Reveal } from "@/components/home/reveal";
 import { getCurrentUser } from "@/lib/session";
 
@@ -24,6 +25,9 @@ export default async function ProgrammePage() {
         <Reveal as="h2" className="big ptitle">
           <span className="ln"><span>Programme</span></span>
         </Reveal>
+        <div className="progglobe" aria-hidden="true">
+          <Sketch name="globe" width={160} />
+        </div>
         {ROWS.map((r) => (
           <div key={r.tm} className={`pr${r.soft ? " soft" : ""}`}>
             <div className="tm">{r.tm}</div>

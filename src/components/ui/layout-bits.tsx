@@ -36,7 +36,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="relative isolate overflow-hidden border-b-2 border-ivory bg-[#f3e5c5]">
+    <header className="relative isolate overflow-hidden border-b-2 border-ivory bg-[#f9eed6]">
       <div className="wrap pt-28 pb-10 sm:pt-36 sm:pb-14">
         {eyebrow ? <p className="eyebrow mb-6">{eyebrow}</p> : null}
         <h1 className="display rise max-w-[18ch] text-[clamp(2.4rem,8vw,7.5rem)]">{title}</h1>

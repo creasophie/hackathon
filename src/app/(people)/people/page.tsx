@@ -32,8 +32,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader
-        eyebrow="The community"
-        title="Who is here"
+        title="The community"
         lede="People who bring knowledge, experience and imagination. See what the group knows at a glance, and where you fit in."
         actions={
           me ? (

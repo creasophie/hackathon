@@ -64,7 +64,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader sketch="mybull"
+      <PageHeader sketch="globe" sketchWidth={320} sketchClassName="sk-fly right-[14%]! top-[47%]!"
         eyebrow="Themes & challenges"
         title="What should we work on?"
         lede="Real problems and promising directions, shared by the community. You don't have to join the hackathon to contribute: one or two sentences is enough. The organisers review, group and select themes for the day."

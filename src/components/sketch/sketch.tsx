@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import DATA from "@/lib/sketch/data.json";
-import { mkSk, clamp } from "@/lib/sketch/ink";
+import { mkSk, clamp, curly } from "@/lib/sketch/ink";
 import { trackSketch } from "@/lib/sketch/scroll";
 
-export type SketchName = "bird" | "globe" | "fig1" | "fig2" | "fig3" | "t_dove" | "t_globe" | "t_pup1" | "t_pup2" | "pups" | "mybull" | "duoA" | "duoB" | "duo" | "waag";
+export type SketchName = "bird" | "globe" | "fig1" | "fig2" | "fig3" | "t_dove" | "t_globe" | "t_pup1" | "t_pup2" | "pups" | "mybull" | "duoA" | "duoB" | "duo" | "waag" | "curl";
 
 /**
  * A hand-drawn pen sketch that is drawn while it scrolls into view.
@@ -16,11 +16,11 @@ export function Sketch({ name, width, className, style, timed }: { name: SketchN
   const host = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = host.current;
-    const def = (DATA as Record<string, unknown>)[name];
+    const def = name === "curl" ? curly(3, 12, 102) : (DATA as Record<string, unknown>)[name];
     if (!el || !def) return;
     const w = width * clamp(innerWidth / 1100, 0.6, 1);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const s: any = mkSk(def, el, w, true, name.startsWith("fig") ? 2.6 : null);
+    const s: any = mkSk(def, el, w, true, name.startsWith("fig") ? 2.6 : name === "curl" ? 3.2 : null);
     s.el.style.position = "relative";
     el.style.width = w + "px";
     el.style.height = s.h + "px";

@@ -38,7 +38,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             {me.organisation ? <p className="mt-1 text-ivory-dim">{me.organisation}</p> : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            <LinkButton href="/people/invite" size="sm">{left === null ? "Invite people" : `Invite someone · ${left} left`}</LinkButton>
+            {left === null ? <LinkButton href="/people/invite" size="sm">Invite people</LinkButton> : null}
             <LinkButton href={`/people/${me.handle}`} variant="secondary" size="sm">View public profile</LinkButton>
             <form action={logoutAction}>
               <SubmitButton variant="ghost" size="sm" pendingLabel="Signing out…">Sign out</SubmitButton>

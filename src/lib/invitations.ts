@@ -13,6 +13,9 @@ const sha = (t: string) => createHash("sha256").update(t).digest("hex");
 /** Members grow the network too ("we invite people who invite others"), a few invitations each. */
 export const MEMBER_INVITE_QUOTA = 3;
 
+/** For now only the core group (stewards and admins) invites people. Set to true to let members use their quota. */
+export const MEMBERS_CAN_INVITE = false;
+
 /** Invitations that count against someone's quota: everything not revoked, plus revoked ones that were used. */
 const counted = (userId: string) =>
   and(eq(invitations.invitedById, userId), or(isNull(invitations.revokedAt), gt(invitations.uses, 0)));

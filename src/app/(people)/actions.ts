@@ -12,7 +12,7 @@ import { createSession, destroySession, getCurrentUser, isSteward } from "@/lib/
 import { logActivity } from "@/lib/activity";
 import { optInt, optStr, optUuid, slugify, str } from "@/lib/utils";
 import { parsePrivacy, parseProfile, profileErrors, safeNext } from "@/lib/people";
-import { MEMBER_INVITE_QUOTA, claimInvitation, createInvitation, findOpenInvitation, releaseInvitation } from "@/lib/invitations";
+import { MEMBERS_CAN_INVITE, MEMBER_INVITE_QUOTA, claimInvitation, createInvitation, findOpenInvitation, releaseInvitation } from "@/lib/invitations";
 import { appUrl, consumeToken, emailEnabled, sendInvitationEmail, sendResetEmail, sendVerificationEmail } from "@/lib/email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -175,6 +175,7 @@ export async function createInvitationAction(_prev: ActionState, fd: FormData): 
   const me = await getCurrentUser();
   if (!me) return { error: "Sign in to invite people." };
   const steward = isSteward(me);
+  if (!steward && !MEMBERS_CAN_INVITE) return { error: "For now only the core group can invite people." };
   const email = optStr(fd.get("email"))?.toLowerCase() ?? null;
   if (email && !EMAIL_RE.test(email)) return { error: "Please fix the highlighted fields.", fieldErrors: { email: "Enter a valid email address, or leave it empty." } };
   const maxUses = steward ? Math.min(Math.max(optInt(fd.get("maxUses")) ?? 1, 1), 100) : 1;

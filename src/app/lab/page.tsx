@@ -21,8 +21,8 @@ export default function LabPage() {
         title="From conversation to direction"
         lede="Groups record their conversations and use AI as a creative facilitator: it summarises and suggests possibilities, and the group stays in control of what to develop."
         sketch="atom"
-        sketchWidth={240}
-        sketchClassName="sk-fly !top-[calc(22%+18vw)]"
+        sketchWidth={170}
+        sketchClassName="sk-fly !top-[calc(22%-2.5vw)]"
         sketchOnPhone={false}
       >
         <div className="mt-8 sm:hidden" aria-hidden="true">
@@ -39,6 +39,7 @@ export default function LabPage() {
             </li>
           ))}
         </ol>
+        <p className="display mt-12 text-3xl">More to come</p>
       </Section>
     </>
   );

@@ -8,11 +8,11 @@ export default function FundingPage() {
     <main>
       <ResourcesHeader
         active="/funding"
-        title={<>Funding peace<br />in the open</>}
+        title="Funding peace"
         lede={<>Who pays for what on which terms? All visible here.<br />Funding approaches are still being explored together.</>}
       />
       <Section>
-        <p className="display text-3xl">In the making</p>
+        <p className="display text-3xl">More to come</p>
       </Section>
     </main>
   );

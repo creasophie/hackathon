@@ -60,7 +60,7 @@ export default async function ExpertsPage() {
         {confirmed.length ? (
           <ul className="grid gap-3 md:grid-cols-2">{confirmed.map(item)}</ul>
         ) : (
-          <EmptyState title="In the making" body="The organisers confirm experts once they said yes." />
+          <EmptyState title="More to come" body="The organisers confirm experts once they said yes." />
         )}
       </Section>
       {others.length ? (

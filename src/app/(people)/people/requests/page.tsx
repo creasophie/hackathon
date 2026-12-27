@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Requests to join" };
 export const dynamic = "force-dynamic";
 
 export default async function RequestsPage() {
-  await requireSteward("/people/requests");
+  const me = await requireSteward("/people/requests");
   const rows = await db.select().from(joinRequests).orderBy(desc(joinRequests.createdAt)).limit(200);
   const pending = rows.filter((r) => r.status === "pending");
   const done = rows.filter((r) => r.status !== "pending");
@@ -23,6 +23,21 @@ export default async function RequestsPage() {
         eyebrow="Stewards"
         title="Requests to join"
         lede="Read each request. Approving it creates an invitation for that email address and sends it. Declining closes it without a message."
+        actions={
+          me.platformRole === "admin" ? (
+            <div className="flex flex-wrap gap-2">
+              {[
+                ["requests", "Export requests"],
+                ["members", "Export members"],
+                ["all", "Export both"],
+              ].map(([t, label]) => (
+                <a key={t} href={`/people/requests/export?type=${t}`} download className="rounded-full bg-ivory/8 px-4 py-2 text-sm ring-1 ring-inset ring-line-strong hover:bg-ivory/14">
+                  {label} (CSV)
+                </a>
+              ))}
+            </div>
+          ) : undefined
+        }
       />
       <Section eyebrow={`${pending.length} waiting`} title="To read">
         {pending.length === 0 ? <EmptyState title="Nothing waiting" body="New requests appear here." /> : null}

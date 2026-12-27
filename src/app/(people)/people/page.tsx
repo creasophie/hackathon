@@ -43,7 +43,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
               <LinkButton href="/me#edit" variant="secondary">Edit my profile</LinkButton>
             </>
           ) : (
-            <LinkButton href="/join">Joining is by invitation</LinkButton>
+            <LinkButton href="/join">Join by invitation</LinkButton>
           )
         }
       />

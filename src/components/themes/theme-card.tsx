@@ -15,6 +15,7 @@ export function ThemeCard({
   parentTitle,
   subCount = 0,
   experts = [],
+  showVote = true,
 }: {
   theme: Theme;
   votes: number;
@@ -24,13 +25,16 @@ export function ThemeCard({
   parentTitle?: string | null;
   subCount?: number;
   experts?: string[];
+  showVote?: boolean;
 }) {
   const field = theme.discipline ? normalizeDiscipline(theme.discipline) : null;
   return (
     <article className="group relative flex gap-4 rounded-[var(--radius)] bg-ink-1 p-5 ring-1 ring-inset ring-line transition hover:ring-line-strong">
-      <div className="relative z-10">
-        <UpvoteButton targetType="theme" targetId={theme.id} count={votes} upvoted={upvoted} signedIn={signedIn} path="/themes" />
-      </div>
+      {showVote ? (
+        <div className="relative z-10">
+          <UpvoteButton targetType="theme" targetId={theme.id} count={votes} upvoted={upvoted} signedIn={signedIn} path="/themes" />
+        </div>
+      ) : null}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ivory-mute">
           <span className={theme.status === "adopted" ? "font-medium text-signal" : undefined}>{STATUS_LABEL[theme.status] ?? theme.status}</span>

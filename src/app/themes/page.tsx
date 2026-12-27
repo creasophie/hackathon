@@ -48,7 +48,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
     { href: "/themes?view=cloud", label: "Cloud", on: cloud },
   ];
 
-  const card = (r: (typeof rows)[number]) => (
+  const card = (r: (typeof rows)[number], showVote = true) => (
     <ThemeCard
       key={r.theme.id}
       theme={r.theme}
@@ -59,6 +59,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
       parentTitle={r.theme.parentId ? byId.get(r.theme.parentId)?.title : null}
       subCount={subCount(r.theme.id)}
       experts={(experts.get(r.theme.id) ?? []).map((e) => e.name)}
+      showVote={showVote}
     />
   );
 
@@ -111,7 +112,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
         <>
           <Section eyebrow={`${selected.length} selected`} title="Selected for the hackathon">
             {selected.length ? (
-              <div className="grid gap-3 md:grid-cols-2">{selected.map(card)}</div>
+              <div className="grid gap-3 md:grid-cols-2">{selected.map((r) => card(r, false))}</div>
             ) : (
               <EmptyState title="No themes selected yet" body="The organisers select themes from what the community shares below. Support the ones you care about." />
             )}
@@ -119,7 +120,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
 
           <Section eyebrow={`${review.length} under review`} title="Shared by the community">
             {review.length ? (
-              <div className="grid gap-3 md:grid-cols-2">{review.map(card)}</div>
+              <div className="grid gap-3 md:grid-cols-2">{review.map((r) => card(r))}</div>
             ) : (
               <EmptyState title={field ? "Nothing in this field yet" : "Nothing shared yet"} body="Be the first: what problem should people with your background work on?" action={<LinkButton href="#suggest">Share a theme</LinkButton>} />
             )}
@@ -152,7 +153,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
         <Section>
           <details>
             <summary className="cursor-pointer text-sm text-ivory-dim hover:text-ivory">{parked.length} parked for now</summary>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">{parked.map(card)}</div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">{parked.map((r) => card(r))}</div>
           </details>
         </Section>
       ) : null}

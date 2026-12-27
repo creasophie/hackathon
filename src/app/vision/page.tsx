@@ -56,7 +56,7 @@ export default function VisionPage() {
           <div className="grid gap-3 text-ivory-dim">
             <p>
               World Peace Goes Public builds on the PEACE IPO concept: treat peace as an asset, the most valuable one we have, and invite everyone to
-              invest in it. Not with a slogan, but with work.
+              build it and invest in it.
             </p>
             <a href="https://world-peace-goes-public.vercel.app/" target="_blank" rel="noreferrer" className="text-sm text-signal underline">
               The PEACE IPO concept ↗

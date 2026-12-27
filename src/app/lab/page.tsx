@@ -20,8 +20,12 @@ export default function LabPage() {
         eyebrow="Lab · experiment"
         title="From conversation to direction"
         lede="Groups record their conversations and use AI as a creative facilitator: it summarises and suggests possibilities, and the group stays in control of what to develop."
+        sketch="curl"
+        sketchWidth={300}
+        sketchClassName="sk-fly"
+        sketchOnPhone={false}
       >
-        <div className="mt-8" aria-hidden="true">
+        <div className="mt-8 sm:hidden" aria-hidden="true">
           <Sketch name="curl" width={220} />
         </div>
       </PageHeader>

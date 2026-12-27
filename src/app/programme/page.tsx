@@ -25,8 +25,11 @@ export default async function ProgrammePage() {
         <Reveal as="h2" className="big ptitle">
           <span className="ln"><span>Programme</span></span>
         </Reveal>
-        <div className="progglobe" aria-hidden="true">
+        <div className="progglobe sm:hidden" aria-hidden="true">
           <Sketch name="globe" width={160} />
+        </div>
+        <div className="hidden sm:block" aria-hidden="true">
+          <Sketch name="mybull" timed width={200} className="abs sk-fly" style={{ right: "6%", top: "clamp(70px, 8vw, 130px)" }} />
         </div>
         {ROWS.map((r) => (
           <div key={r.tm} className={`pr${r.soft ? " soft" : ""}`}>

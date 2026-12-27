@@ -28,8 +28,8 @@ export default async function ProgrammePage() {
         <div className="progglobe sm:hidden" aria-hidden="true">
           <Sketch name="globe" width={160} />
         </div>
-        <div className="hidden sm:block" aria-hidden="true">
-          <Sketch name="mybull" timed width={200} className="abs sk-fly" style={{ right: "6%", top: "clamp(70px, 8vw, 130px)" }} />
+        <div className="hidden sm:block" aria-hidden="true" style={{ position: "absolute", right: "6%", top: "clamp(70px, 8vw, 130px)", transform: "scaleX(-1)" }}>
+          <Sketch name="mybull" timed width={200} className="sk-fly" />
         </div>
         {ROWS.map((r) => (
           <div key={r.tm} className={`pr${r.soft ? " soft" : ""}`}>

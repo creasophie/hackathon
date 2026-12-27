@@ -26,7 +26,7 @@ const POINTS = [
 export default function VisionPage() {
   return (
     <>
-      <header className="relative isolate overflow-hidden border-b-2 border-ivory bg-[#f9eed6]">
+      <header className="relative isolate overflow-hidden border-b-2 border-ivory bg-[#fffcf3]">
         <div className="hidden sm:block" aria-hidden="true">
           <Sketch name="t_dove" width={380} className="abs sk-fly right-[6%] top-[36%] max-[1400px]:right-[1%] max-[1400px]:top-[56%]" />
         </div>

@@ -559,7 +559,7 @@ body {
 .hm .pr h3 { line-height: 1.12; }
 .hm .prog .ptitle { margin-bottom: clamp(12px, 1.6vw, 24px); }
 .hm .progglobe { margin: 0 0 clamp(24px, 3.4vw, 52px); }
-.hm #invitation { background: #f9eed6; }
+.hm #invitation { background: #fffcf3; }
 @media (min-width: 821px) { .hm .end .endbull { right: 11% !important; } }
 @media (min-width: 1300px) { .hm .end .endbull { top: calc(min(28.7vw, 530px) - 1.5vw) !important; } }
 @media (min-width: 821px) { .hm .end .endin { min-height: min(55vw, 1040px); } }

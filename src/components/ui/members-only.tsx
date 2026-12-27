@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LinkButton } from "./button";
 import { PageHeader } from "./layout-bits";
 
@@ -8,11 +9,11 @@ export function MembersOnly({ eyebrow, title, next }: { eyebrow: string; title: 
       <PageHeader
         eyebrow={`${eyebrow} · members only`}
         title={title}
-        lede="This part is for members of the platform. Members are invited, or can ask to join."
-        actions={
+        lede={
           <>
-            <LinkButton href={`/login?next=${encodeURIComponent(next)}`}>Log in</LinkButton>
-            <LinkButton href="/join" variant="secondary">Join</LinkButton>
+            This part is for members of the platform.{" "}
+            <Link href={`/login?next=${encodeURIComponent(next)}`} className="underline hover:text-signal">Login</Link>, or{" "}
+            <Link href="/join" className="underline hover:text-signal">ask to join</Link>.
           </>
         }
       />

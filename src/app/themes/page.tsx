@@ -80,7 +80,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
           ))}
         </div>
         {cloud ? null : (
-          <nav aria-label="Filter by field" className="flex flex-1 flex-wrap gap-1.5">
+          <nav aria-label="Filter by field" className="flex w-full flex-wrap gap-1.5 sm:w-auto sm:flex-1">
             <Link href="/themes" className={cn("rounded-full px-3 py-1 text-sm ring-1 ring-inset", !field ? "bg-ivory text-ink ring-ivory" : "ring-line hover:ring-line-strong")}>
               All fields
             </Link>

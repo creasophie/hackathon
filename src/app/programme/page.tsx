@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, LinkButton, MembersNote, PageHeader, Section, StatusBadge } from "@/components/ui";
+import { Card, LinkButton, MembersNote, MembersOnly, PageHeader, Section, StatusBadge } from "@/components/ui";
 import { ProgrammeTabs } from "@/components/programme/nav";
 import { MethodStages } from "@/components/method/stages";
 import { EditableContent } from "@/components/content/editable-content";
@@ -25,6 +25,7 @@ const CIRCLE_EXAMPLES = [
 
 export default async function ProgrammePage() {
   const [user, sessions, speakers, themes, kd] = await Promise.all([getCurrentUser(), getSessions(), getSpeakers(), getThemes(), getKeyDecisionMap()]);
+  if (!user) return <MembersOnly eyebrow="Programme" title="How the day works" next="/programme" />;
   const placed = sessions
     .filter((s) => s.status === "scheduled" || s.status === "accepted")
     .sort((a, b) => (a.day ?? 9) - (b.day ?? 9) || (a.startTime ?? "99").localeCompare(b.startTime ?? "99"));
@@ -127,7 +128,7 @@ export default async function ProgrammePage() {
           })}
         </div>
         <p className="mt-3 text-xs text-ivory-mute">
-          These are kept as open decisions until confirmed. {user ? <><Link href="/venue" className="underline">Venue details</Link> · </> : null}<Link href="/decide" className="underline">All decisions</Link>
+          These are kept as open decisions until confirmed. <Link href="/venue" className="underline">Venue details</Link>
         </p>
       </Section>
 

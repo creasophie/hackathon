@@ -118,7 +118,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
             )}
           </Section>
 
-          <Section eyebrow={`${review.length} under review`} title="Shared by the community">
+          <Section title="Shared by the community">
             {review.length ? (
               <div className="grid gap-3 md:grid-cols-2">{review.map((r) => card(r))}</div>
             ) : (

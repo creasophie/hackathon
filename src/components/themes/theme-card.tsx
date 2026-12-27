@@ -54,7 +54,7 @@ export function ThemeCard({
         {(theme.tagline ?? theme.description) ? <p className="mt-1 line-clamp-3 text-sm text-ivory-dim">{theme.tagline ?? theme.description}</p> : null}
         <p className="mt-3 text-xs text-ivory-mute">
           {[
-            submitter ? `shared by ${submitter}` : null,
+            submitter && submitter.trim().toLowerCase() !== "the community" ? `shared by ${submitter}` : null,
             subCount ? `${subCount} subtheme${subCount === 1 ? "" : "s"}` : null,
             experts.length ? `with ${experts.join(", ")}` : null,
           ]

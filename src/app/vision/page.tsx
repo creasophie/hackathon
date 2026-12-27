@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 const POINTS = [
   {
-    t: "Anyone can build now",
-    b: "Exponential technology, AI above all, lets almost anyone make software. A peace negotiator, a financial expert, an artist and a developer at one table can make digital products none of them could make alone.",
+    t: "We build peace",
+    b: "AI has radically lowered the threshold for building digital products. Peace negotiators, artists, financial experts and others can now turn their ideas into working applications, prototypes and platforms without needing a team of developers. Technology puts the power to build peace within reach.",
   },
   {
     t: "From narrow to expanded peace",

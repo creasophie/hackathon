@@ -9,7 +9,7 @@ import { curateTheme, suggestTheme } from "@/app/programme/actions";
 type Option = { id: string; title: string };
 
 /** The low-threshold form: a title and one or two sentences are enough. */
-export function SuggestThemeForm({ parents, defaultParent }: { parents: Option[]; defaultParent?: string }) {
+export function SuggestThemeForm({ parents, defaultParent, canShowName = true, defaultCredit = false }: { parents: Option[]; defaultParent?: string; canShowName?: boolean; defaultCredit?: boolean }) {
   const [state, action] = useActionState(suggestTheme, initialActionState);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -43,6 +43,15 @@ export function SuggestThemeForm({ parents, defaultParent }: { parents: Option[]
       <Field label="Expertise you could bring, or that it needs (optional)" htmlFor="st-exp">
         <Input id="st-exp" name="expertise" maxLength={600} placeholder="e.g. I negotiated ceasefires; it needs people who know sensor data" />
       </Field>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="creditName" defaultChecked={canShowName && defaultCredit} disabled={!canShowName} className="mt-1.5 size-4 accent-[var(--signal)]" />
+        <span>
+          Put my name with this idea.
+          <span className="block text-sm text-ivory-mute">
+            {canShowName ? "Otherwise it is shown as shared by the community." : "Your profile shows expertise only, so your name stays hidden."}
+          </span>
+        </span>
+      </label>
       <FormMessage state={state} />
       <div>
         <SubmitButton pendingLabel="Sharing…">Share it</SubmitButton>

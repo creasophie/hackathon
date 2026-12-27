@@ -132,7 +132,7 @@ export default async function ThemesPage({ searchParams }: { searchParams: Promi
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <Card>
             {user ? (
-              <SuggestThemeForm parents={mainThemes} defaultParent={parent} />
+              <SuggestThemeForm parents={mainThemes} defaultParent={parent} canShowName={user.showName} defaultCredit={user.creditIdeas} />
             ) : (
               <EmptyState
                 title="For invited members"

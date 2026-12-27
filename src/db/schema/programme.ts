@@ -1,4 +1,4 @@
-import { integer, jsonb, pgTable, primaryKey, text, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, text, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 import { users } from "./people";
 import type { MethodStage } from "../../lib/taxonomy";
@@ -30,6 +30,8 @@ export const themes = pgTable("themes", {
   status: text("status").$type<ThemeStatus>().notNull().default("proposed"),
   sortOrder: integer("sort_order").notNull().default(0),
   proposedById: uuid("proposed_by_id").references(() => users.id, { onDelete: "set null" }),
+  /** The submitter chose to have their name shown with this idea (still hidden if their profile shows expertise only). */
+  creditName: boolean("credit_name").notNull().default(false),
   createdAt: createdAt(),
 });
 

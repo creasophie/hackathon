@@ -1,5 +1,5 @@
 import "server-only";
-import { creditedHandle, creditedName } from "@/lib/privacy";
+import { creditedHandle, creditedName, themeCreditedHandle, themeCreditedName } from "@/lib/privacy";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { challenges, conversations, groups, programmeSessions, projects, speakers, themeSpeakers, themes, users } from "@/db/schema";
@@ -22,7 +22,7 @@ export async function getThemes(opts: { includeArchived?: boolean } = {}) {
 /** Every theme with who shared it, for the themes overview (organisers see parked ones too). */
 export async function getThemesWithSubmitter() {
   return db
-    .select({ theme: themes, submitter: { name: creditedName, handle: creditedHandle } })
+    .select({ theme: themes, submitter: { name: themeCreditedName, handle: themeCreditedHandle } })
     .from(themes)
     .leftJoin(users, eq(users.id, themes.proposedById))
     .orderBy(asc(themes.sortOrder), desc(themes.createdAt));

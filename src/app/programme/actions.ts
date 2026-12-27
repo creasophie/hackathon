@@ -41,7 +41,7 @@ export async function suggestTheme(_p: ActionState, fd: FormData): Promise<Actio
   const slug = uniqueSlug(title);
   const [row] = await db
     .insert(themes)
-    .values({ slug, title, description, discipline, parentId, expertise: optStr(fd.get("expertise"))?.slice(0, 600) ?? null, proposedById: user.id, sortOrder: 100 })
+    .values({ slug, title, description, discipline, parentId, expertise: optStr(fd.get("expertise"))?.slice(0, 600) ?? null, proposedById: user.id, creditName: fd.get("creditName") === "on", sortOrder: 100 })
     .returning({ id: themes.id });
   await logActivity({ actorId: user.id, verb: "shared", targetType: "theme", targetId: row.id, summary: `shared the theme “${title}”`, href: `/themes/${slug}` });
   revalidatePath("/themes", "layout");

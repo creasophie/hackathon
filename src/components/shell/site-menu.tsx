@@ -25,7 +25,7 @@ export function SiteMenu({ signedIn, requests = null }: { signedIn: boolean; req
     };
   }, [open]);
 
-  const items = NAV.filter((n) => !n.members || signedIn);
+  const items = NAV;
 
   return (
     <>
@@ -43,6 +43,7 @@ export function SiteMenu({ signedIn, requests = null }: { signedIn: boolean; req
           <Link key={item.href} href={item.href}>
             <i>{String(i + 1).padStart(2, "0")}</i>
             {item.label}
+            {item.members && !signedIn ? <small className="gate"> (requires login)</small> : null}
           </Link>
         ))}
         {signedIn ? (

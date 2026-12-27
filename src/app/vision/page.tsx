@@ -50,11 +50,6 @@ export default function VisionPage() {
         ))}
       </section>
 
-      <p className="wrap pb-16 text-ivory-dim sm:pb-24">
-        The hackathon is the start of a collaborative process: collect, experiment, realise.{" "}
-        <Link href="/programme" className="text-signal underline">How the day works</Link>
-      </p>
-
       <section className="border-y border-line bg-ink-1">
         <div className="wrap grid gap-6 py-14 md:grid-cols-[1fr_1.2fr] md:items-center">
           <p className="display text-[clamp(1.8rem,3.6vw,2.8rem)]">Peace is the world&rsquo;s most valuable investment.</p>

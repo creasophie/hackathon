@@ -63,13 +63,11 @@ export default async function ExpertsPage() {
           <EmptyState title="No confirmed experts yet" body="The organisers confirm experts once they said yes. Suggested experts are below." />
         )}
       </Section>
-      <Section eyebrow={`${others.length} suggested or contacted`} title="Suggested experts">
-        {others.length ? (
+      {others.length ? (
+        <Section eyebrow={`${others.length} suggested or contacted`} title="Suggested experts">
           <ul className="grid gap-3 md:grid-cols-2">{others.map(item)}</ul>
-        ) : (
-          <EmptyState title="No suggestions yet" body="Know someone who should open the day or advise a group? Suggest them below." />
-        )}
-      </Section>
+        </Section>
+      ) : null}
       <Section id="offer" eyebrow="Contribute" title={user ? "Bring expertise" : "Sign in to contribute"}>
         {user ? (
           <div className="grid gap-6 lg:grid-cols-2">

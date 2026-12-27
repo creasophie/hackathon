@@ -47,7 +47,7 @@ export function ThemeCard({
             {theme.title}
           </Link>
         </h3>
-        <p className="mt-1 line-clamp-3 text-sm text-ivory-dim">{theme.tagline ?? theme.description}</p>
+        {(theme.tagline ?? theme.description) ? <p className="mt-1 line-clamp-3 text-sm text-ivory-dim">{theme.tagline ?? theme.description}</p> : null}
         <p className="mt-3 text-xs text-ivory-mute">
           {[
             submitter ? `shared by ${submitter}` : null,

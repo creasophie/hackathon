@@ -18,8 +18,8 @@ const POINTS = [
     b: "Narrow peace is the absence of violence. Expanded peace is what we build so that peace can last: trust, fair institutions, opportunity, shared stories. Building together is already building expanded peace.",
   },
   {
-    t: "A movement that builds",
-    b: "Many movements start with protest. This one starts with building. We imagine a yearly hackathon for peace, held in several cities at once, open to everyone with knowledge, skills or imagination to bring.",
+    t: "Collective Intelligence for Peace",
+    b: "A movement that brings multidisciplinary people together to turn ideas for peace into tangible initiatives, tools and possibilities.",
   },
 ];
 

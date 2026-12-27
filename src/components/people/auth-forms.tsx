@@ -169,54 +169,60 @@ export function InviteForm({ steward = false, left = null, quota = 0 }: { stewar
       ) : (
         <form action={action} className="grid gap-5" onSubmit={() => setCopied(false)}>
           {left !== null ? <p className="text-sm text-ivory-mute">{left} of {quota} invitations left · each link is personal and works once.</p> : null}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Name (optional)" htmlFor="inv-name">
-              <Input id="inv-name" name="name" maxLength={120} />
-            </Field>
-            <Field label="Email (optional)" htmlFor="inv-email" hint="With an email, only that person can use the link." error={e.email}>
-              <Input id="inv-email" name="email" type="email" />
-            </Field>
-          </div>
-          {steward ? (
-            <Field label="Suggested roles (optional)" hint="Pre-selected on their join form; they can change them.">
-              <ChipGroup name="participationRoles" options={PARTICIPATION_ROLES} labels={ROLE_INFO} />
-            </Field>
-          ) : null}
-          <Field label="Personal note (optional)" htmlFor="inv-note">
-            <Textarea id="inv-note" name="note" rows={2} maxLength={500} placeholder="Why you'd love them to be part of this" />
-          </Field>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {steward ? (
-              <Field label="How many people can use this link?" htmlFor="inv-uses" error={e.maxUses} hint="1 for a personal link; more for a small circle.">
-                <Input id="inv-uses" name="maxUses" type="number" min={1} max={100} defaultValue={1} />
-              </Field>
-            ) : null}
-            <Field label="Valid for (days)" htmlFor="inv-days">
-              <Input id="inv-days" name="days" type="number" min={1} max={365} defaultValue={30} />
-            </Field>
+          <p className="text-sm text-ivory-dim">Create a link and send it to the person yourself. They fill in the join form themselves.</p>
+          <div>
+            <SubmitButton pendingLabel="Creating…">Create invitation link</SubmitButton>
           </div>
           <FormMessage state={state} />
-          <div>
-            <SubmitButton pendingLabel="Creating…">Create invitation</SubmitButton>
-          </div>
+          {state.ok && state.link ? (
+            <div className="grid gap-2 rounded-[var(--radius)] bg-lime/10 p-4 ring-1 ring-inset ring-lime/30">
+              <p className="text-sm font-medium">Your invitation link</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input readOnly autoFocus value={state.link} aria-label="Invitation link" className="min-w-0 flex-1 rounded-[var(--radius-sm)] bg-ink px-3 py-2 font-mono text-xs ring-1 ring-inset ring-line" onFocus={(ev) => ev.currentTarget.select()} />
+                <button
+                  type="button"
+                  className="rounded-full bg-signal px-4 py-2 text-sm font-medium text-ink"
+                  onClick={() => navigator.clipboard?.writeText(state.link!).then(() => setCopied(true))}
+                >
+                  {copied ? "Copied" : "Copy link"}
+                </button>
+              </div>
+              <p className="text-xs text-ivory-mute">Shown only once: copy it now. Lost it? Revoke it below and create a new one.</p>
+            </div>
+          ) : null}
+          <details className="grid gap-5">
+            <summary className="cursor-pointer text-sm text-ivory-dim underline">More options (name, email, note{steward ? ", roles, uses" : ""}, validity)</summary>
+            <div className="mt-5 grid gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label="Name (optional)" htmlFor="inv-name">
+                  <Input id="inv-name" name="name" maxLength={120} />
+                </Field>
+                <Field label="Email (optional)" htmlFor="inv-email" hint="With an email, only that person can use the link." error={e.email}>
+                  <Input id="inv-email" name="email" type="email" />
+                </Field>
+              </div>
+              {steward ? (
+                <Field label="Suggested roles (optional)" hint="Pre-selected on their join form; they can change them.">
+                  <ChipGroup name="participationRoles" options={PARTICIPATION_ROLES} labels={ROLE_INFO} />
+                </Field>
+              ) : null}
+              <Field label="Personal note (optional)" htmlFor="inv-note">
+                <Textarea id="inv-note" name="note" rows={2} maxLength={500} placeholder="Why you'd love them to be part of this" />
+              </Field>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {steward ? (
+                  <Field label="How many people can use this link?" htmlFor="inv-uses" error={e.maxUses} hint="1 for a personal link; more for a small circle.">
+                    <Input id="inv-uses" name="maxUses" type="number" min={1} max={100} defaultValue={1} />
+                  </Field>
+                ) : null}
+                <Field label="Valid for (days)" htmlFor="inv-days">
+                  <Input id="inv-days" name="days" type="number" min={1} max={365} defaultValue={30} />
+                </Field>
+              </div>
+            </div>
+          </details>
         </form>
       )}
-      {state.ok && state.link ? (
-        <div className="grid gap-2 rounded-[var(--radius)] bg-lime/10 p-4 ring-1 ring-inset ring-lime/30">
-          <p className="text-sm font-medium">Invitation link</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <input readOnly value={state.link} aria-label="Invitation link" className="min-w-0 flex-1 rounded-[var(--radius-sm)] bg-ink px-3 py-2 font-mono text-xs ring-1 ring-inset ring-line" onFocus={(ev) => ev.currentTarget.select()} />
-            <button
-              type="button"
-              className="rounded-full bg-signal px-4 py-2 text-sm font-medium text-ink"
-              onClick={() => navigator.clipboard?.writeText(state.link!).then(() => setCopied(true))}
-            >
-              {copied ? "Copied" : "Copy link"}
-            </button>
-          </div>
-          <p className="text-xs text-ivory-mute">Shown only once. Lost it? Revoke it below and create a new one.</p>
-        </div>
-      ) : null}
     </div>
   );
 }

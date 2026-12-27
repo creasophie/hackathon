@@ -5,7 +5,7 @@ import DATA from "@/lib/sketch/data.json";
 import { mkSk, clamp, curly } from "@/lib/sketch/ink";
 import { trackSketch } from "@/lib/sketch/scroll";
 
-export type SketchName = "bird" | "globe" | "fig1" | "fig2" | "fig3" | "t_dove" | "t_globe" | "t_pup1" | "t_pup2" | "pups" | "mybull" | "duoA" | "duoB" | "duo" | "waag" | "curl";
+export type SketchName = "bird" | "globe" | "fig1" | "fig2" | "fig3" | "t_dove" | "t_globe" | "t_pup1" | "t_pup2" | "pups" | "mybull" | "duoA" | "duoB" | "duo" | "waag" | "curl" | "atom";
 
 /**
  * A hand-drawn pen sketch that is drawn while it scrolls into view.

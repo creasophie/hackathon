@@ -14,8 +14,8 @@ const POINTS = [
     b: "Exponential technology, AI above all, lets almost anyone make software. A peace negotiator, a financial expert, an artist and a developer at one table can make digital products none of them could make alone.",
   },
   {
-    t: "From negative to positive peace",
-    b: "Negative peace is the absence of violence. Positive peace is what we build so that peace can last: trust, fair institutions, opportunity, shared stories. Building together is already building positive peace.",
+    t: "From narrow to expanded peace",
+    b: "Narrow peace is the absence of violence. Expanded peace is what we build so that peace can last: trust, fair institutions, opportunity, shared stories. Building together is already building expanded peace.",
   },
   {
     t: "A movement that builds",

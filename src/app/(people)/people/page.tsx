@@ -28,7 +28,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     { label: "No field yet", n: stats.unspecified, color: UNSPECIFIED.light },
   ].filter((s) => s.n > 0);
   const totalMentions = segments.reduce((s, x) => s + x.n, 0);
-  const fieldsPresent = DISCIPLINES.filter((d) => stats.disciplineCounts[d] > 0).length;
 
   return (
     <>
@@ -49,24 +48,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       />
 
       <Section>
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          <div>
-            <p className="eyebrow">People</p>
-            <p className="display mt-1 text-4xl tabular-nums">{stats.total}</p>
-          </div>
-          <div>
-            <p className="eyebrow">Fields represented</p>
-            <p className="display mt-1 text-4xl tabular-nums">{fieldsPresent} <span className="text-xl text-ivory-mute">of {DISCIPLINES.length}</span></p>
-          </div>
-          <div>
-            <p className="eyebrow">Contributing knowledge, not hacking</p>
-            <p className="display mt-1 text-4xl tabular-nums">
-              {stats.total - stats.roleCounts.participant}
-              <span className="text-xl text-ivory-mute"> · {stats.roleCounts.participant} hacking</span>
-            </p>
-          </div>
-        </div>
-
         {totalMentions > 0 ? (
           <div className="mb-8">
             <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label={`Fields across the community: ${segments.map((s) => `${s.label} ${s.n}`).join(", ")}`}>
@@ -94,7 +75,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           <EmptyState title="The map fills as people join" body="Every invited person becomes a star here, placed near their field." />
         )}
         {stats.total > community.length ? (
-          <p className="mt-3 text-xs text-ivory-mute">{stats.total - community.length} {stats.total - community.length === 1 ? "person has" : "people have"} chosen not to appear on the map; they are counted above.</p>
+          <p className="mt-3 text-xs text-ivory-mute">{stats.total - community.length} {stats.total - community.length === 1 ? "person has" : "people have"} chosen not to appear on the map.</p>
         ) : null}
       </Section>
 

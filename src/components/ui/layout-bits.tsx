@@ -16,6 +16,7 @@ export function PageHeader({
   sketchWidth = 220,
   sketchClassName,
   sketchTimed,
+  sketchOnPhone = true,
   children,
 }: {
   eyebrow?: string;
@@ -30,6 +31,8 @@ export function PageHeader({
   sketchClassName?: string;
   /** Draws the sketch in over a few seconds when it appears, instead of following the scroll. */
   sketchTimed?: boolean;
+  /** Set to false to hide the sketch on phones. */
+  sketchOnPhone?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -46,9 +49,9 @@ export function PageHeader({
           <div className="hidden sm:block" aria-hidden="true">
             <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
           </div>
-          <div className="wrap flex justify-end pb-8 sm:hidden" aria-hidden="true">
+          {sketchOnPhone ? <div className="wrap flex justify-end pb-8 sm:hidden" aria-hidden="true">
             <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={sketchClassName?.includes("sk-fly") ? "sk-fly" : ""} />
-          </div>
+          </div> : null}
         </>
       ) : null}
     </header>

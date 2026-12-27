@@ -27,7 +27,7 @@ export default async function Home() {
       <Invitation />
       <Proposals />
 
-      <section className="dark join" id="people">
+      <section className="dark join cream" id="people">
         <div className="inner">
           <p className="big jh jline">The people</p>
           <p className="jline2"><Link href="/join" className="jall">Join us</Link></p>

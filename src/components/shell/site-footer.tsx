@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
-import { BACKSTAGE, NAV } from "./nav-config";
+import { NAV } from "./nav-config";
 
 export async function SiteFooter() {
   const user = await getCurrentUser();
@@ -14,13 +14,6 @@ export async function SiteFooter() {
         ))}
         <Link href="/privacy">Privacy</Link>
         {user ? <Link href="/logout">Log out</Link> : <Link href="/login">Log in</Link>}
-      </nav>
-      <nav aria-label="Behind the scenes">
-        {BACKSTAGE.map((n) => (
-          <Link key={n.href} href={n.href}>
-            {n.label}
-          </Link>
-        ))}
       </nav>
     </footer>
   );

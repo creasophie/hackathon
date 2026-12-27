@@ -31,9 +31,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader sketch="t_dove"
+      <PageHeader sketch="t_dove" sketchWidth={340} sketchClassName="!right-[2%] !top-[calc(22%+6vw)] max-[1300px]:!top-[calc(22%+9vw)]"
         eyebrow="Results"
-        title="What we make together"
+        title="The projects"
         lede="A growing archive of collective work: projects and prototypes, but also ideas, presentations, documentation and the initiatives that continue afterwards. Everything that comes out of a group belongs here."
         actions={<LinkButton href="#new">Add a result</LinkButton>}
       />

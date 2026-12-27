@@ -10,7 +10,7 @@ const PATH = "/venue";
 
 export default async function VenuePage() {
   const user = await getCurrentUser();
-  if (!user) return <MembersOnly eyebrow="Venue" title="De Waag" next={PATH} />;
+  if (!user) return <MembersOnly eyebrow="Venue" title="Venue" next={PATH} />;
   return (
     <main>
       <PageHeader

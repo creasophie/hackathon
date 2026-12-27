@@ -21,8 +21,8 @@ export default function LabPage() {
         title={<>From<br />conversation<br />to direction</>}
         lede="Groups record their conversations and use AI as a creative facilitator: it summarises and suggests possibilities, and the group stays in control of what to develop."
         sketch="atom"
-        sketchWidth={220}
-        sketchClassName="sk-fly !top-[calc(50%-110px)] !right-[3%]"
+        sketchWidth={290}
+        sketchClassName="sk-fly !top-[calc(50%-120px)] !right-[1%]"
         sketchOnPhone={false}
       >
         <div className="mt-8 sm:hidden" aria-hidden="true">

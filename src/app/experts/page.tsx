@@ -51,7 +51,7 @@ export default async function ExpertsPage() {
       <PageHeader sketch="fig1"
         eyebrow="Experts & speakers"
         title="People who know the problem"
-        lede="The hackathon opens with short introductions by people who work on these problems every day. Experts propose subthemes, bring concrete challenges and context, and can join a group."
+        lede="The hackathon opens with short introductions by people who work on these problems every day. Experts share their experience, bring concrete challenges and context, and can be consulted during the hackathon."
         actions={
           mine ? <LinkButton href={`/experts/${mine.id}`}>My expert page</LinkButton> : user ? <LinkButton href="#offer">Add yourself as an expert</LinkButton> : null
         }

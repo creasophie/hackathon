@@ -15,6 +15,7 @@ export function PageHeader({
   sketch,
   sketchWidth = 220,
   sketchClassName,
+  sketchTimed,
   children,
 }: {
   eyebrow?: string;
@@ -27,6 +28,8 @@ export function PageHeader({
   sketch?: SketchName;
   sketchWidth?: number;
   sketchClassName?: string;
+  /** Draws the sketch in over a few seconds when it appears, instead of following the scroll. */
+  sketchTimed?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -40,7 +43,7 @@ export function PageHeader({
       </div>
       {sketch ? (
         <div className="hidden sm:block" aria-hidden="true">
-          <Sketch name={sketch} width={sketchWidth} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
+          <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
         </div>
       ) : null}
     </header>

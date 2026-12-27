@@ -14,7 +14,7 @@ export default async function VenuePage() {
   return (
     <main>
       <PageHeader
-        sketch="waag" sketchWidth={300}
+        sketch="waag" sketchWidth={300} sketchTimed
         eyebrow="Venue"
         title="De Waag"
         lede="Friday 22 January 2027, 13:00 to 17:00, at Waag Futurelab (Waag Society) on the Nieuwmarkt in Amsterdam."

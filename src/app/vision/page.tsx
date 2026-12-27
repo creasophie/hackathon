@@ -28,9 +28,9 @@ export default function VisionPage() {
     <>
       <header className="relative isolate overflow-hidden border-b-2 border-ivory">
         <div className="hidden sm:block" aria-hidden="true">
-          <Sketch name="t_dove" width={400} className="abs right-[3%] top-[16%]" />
+          <Sketch name="t_dove" width={380} className="abs sk-fly right-[6%] top-[36%] max-[1400px]:right-[1%] max-[1400px]:top-[56%]" />
         </div>
-        <div className="wrap pb-8 pt-32 sm:pb-24 sm:pt-44">
+        <div className="wrap pb-8 pt-32 sm:pb-24 sm:pt-44 max-[1400px]:sm:pb-48">
           <p className="eyebrow mb-6">Vision</p>
           <h1 className="display rise max-w-5xl text-[clamp(3rem,9vw,7.5rem)]">
             What if peace <span className="text-signal">went public?</span>

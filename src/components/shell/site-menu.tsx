@@ -74,7 +74,6 @@ export function SiteMenu({ signedIn, requests = null }: { signedIn: boolean; req
             </Link>
           </>
         )}
-        <p className="foot">Friday 22 January 2027 / De Waag Society, Amsterdam</p>
       </nav>
     </>
   );

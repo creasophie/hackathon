@@ -6,7 +6,6 @@ export function Invitation() {
   const phrase = "What if peace went public?";
   return (
     <section className="sec" id="invitation">
-      <p className="eyebrow mono-label"><span>Friday 22 January 2027</span><span>13:00 to 17:00</span><span>De Waag Society, Amsterdam</span></p>
       <div className="cols">
         <p className="lead">World peace is increasingly disappearing from our collective imagination. As geopolitical debate becomes dominated by military strategy, arms and security, it is becoming harder to imagine a different future. While governments focus on defence, it is up to us as a public to explore new ways of building peace.</p>
         <div className="art">

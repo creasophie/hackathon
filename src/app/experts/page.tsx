@@ -73,7 +73,7 @@ export default async function ExpertsPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {!mine ? (
               <Card>
-                <h3 className="display mb-1 text-2xl">Add yourself</h3>
+                <h3 className="display mb-1 text-2xl">Introduce yourself</h3>
                 <p className="mb-4 text-sm text-ivory-dim">You get your own expert page, where you can link the themes you know about.</p>
                 <OfferExpertiseForm affiliation={user.organisation} />
               </Card>

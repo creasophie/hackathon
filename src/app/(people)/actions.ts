@@ -158,6 +158,16 @@ export async function updateProfileAction(_prev: ActionState, fd: FormData): Pro
   return { ok: true, message: "Profile saved." };
 }
 
+/** Change the answer to "are you taking part in the hackathon?" (yes | no | maybe). */
+export async function setAttendingAction(fd: FormData) {
+  const me = await getCurrentUser();
+  if (!me) return;
+  const v = str(fd.get("attending"));
+  if (!["yes", "no", "maybe"].includes(v)) return;
+  await db.update(users).set({ attendingHackathon: v }).where(eq(users.id, me.id));
+  revalidatePath("/me");
+}
+
 /** The first profile form asked much more. Let people remove those older details themselves. */
 export async function clearLegacyProfileAction() {
   const me = await getCurrentUser();

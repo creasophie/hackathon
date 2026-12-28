@@ -28,6 +28,8 @@ export const users = pgTable(
     /** Free text: what this person offers to contribute (time, expertise, network, money, space…). */
     offer: text("offer"),
     motivation: text("motivation"),
+    /** Answer to "Are you taking part in the hackathon on 22 January?": 'yes' | 'no' | null (not asked). */
+    attendingHackathon: text("attending_hackathon"),
     availability: text("availability"),
     links: jsonb("links").$type<{ label: string; url: string }[]>().notNull().default([]),
     /** Seed used for the generative avatar. */

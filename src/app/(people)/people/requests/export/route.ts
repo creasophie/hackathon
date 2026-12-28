@@ -19,15 +19,15 @@ export async function GET(req: Request) {
 
   const type = new URL(req.url).searchParams.get("type");
   const want = type === "requests" || type === "members" ? type : "all";
-  const rows: { source: string; name: string; email: string; status: string; date: string }[] = [];
+  const rows: { source: string; name: string; email: string; status: string; hackathon: string; date: string }[] = [];
 
   if (want !== "members") {
     const reqs = await db.select().from(joinRequests).orderBy(desc(joinRequests.createdAt));
-    for (const r of reqs) rows.push({ source: "request", name: r.name, email: r.email, status: r.status, date: r.createdAt.toISOString().slice(0, 10) });
+    for (const r of reqs) rows.push({ source: "request", name: r.name, email: r.email, status: r.status, hackathon: "", date: r.createdAt.toISOString().slice(0, 10) });
   }
   if (want !== "requests") {
     const members = await db.select().from(users).orderBy(desc(users.createdAt));
-    for (const u of members) rows.push({ source: "member", name: u.name, email: u.email, status: u.platformRole, date: u.createdAt.toISOString().slice(0, 10) });
+    for (const u of members) rows.push({ source: "member", name: u.name, email: u.email, status: u.platformRole, hackathon: u.attendingHackathon ?? "", date: u.createdAt.toISOString().slice(0, 10) });
   }
 
   const seen = new Set<string>();
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
     return true;
   });
 
-  const csv = ["source,name,email,status,date", ...unique.map((r) => [r.source, r.name, r.email, r.status, r.date].map(cell).join(","))].join("\r\n");
+  const csv = ["source,name,email,status,hackathon,date", ...unique.map((r) => [r.source, r.name, r.email, r.status, r.hackathon, r.date].map(cell).join(","))].join("\r\n");
   return new Response("\uFEFF" + csv + "\r\n", {
     headers: {
       "content-type": "text/csv; charset=utf-8",

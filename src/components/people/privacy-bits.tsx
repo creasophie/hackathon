@@ -24,8 +24,8 @@ export function PrivacyNotice({ headline = false }: { headline?: boolean }) {
           </div>
         </div>
         <div className="border-2 border-ivory px-6 py-5">
-          <h3 className="mono-label mb-2">Privacy</h3>
-          <p className="leading-snug">The short version: your expertise is shared, your name is your choice, your ideas serve the hackathon, and nothing is sold.</p>
+          <h2 className="display mb-3 text-[clamp(1rem,1.45vw,1.45rem)]">The short version</h2>
+          <p className="leading-snug">Your expertise is shared, your name is your choice, your ideas serve the hackathon, and nothing is sold.</p>
         </div>
       </div>
     );

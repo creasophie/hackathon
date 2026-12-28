@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlignFigures } from "@/components/people/align-figures";
 import { Badge, Card, EmptyState, PageHeader, Section } from "@/components/ui";
 import { InviteForm } from "@/components/people/auth-forms";
 import { requireUser, isSteward } from "@/lib/session";
@@ -19,11 +20,12 @@ export default async function InvitePage() {
 
   return (
     <>
+      <AlignFigures />
       <PageHeader
         sketch="duo"
         sketchWidth={220}
         sketchPhoneWidth={260}
-        sketchClassName="sk-fly right-[9%]! top-[34%]!"
+        sketchClassName="sk-fly right-[10.5%]! top-[34%]!"
         eyebrow={steward ? "Invitations · core group" : "Invitations"}
         title="Invite people"
         lede={

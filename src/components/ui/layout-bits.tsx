@@ -14,6 +14,7 @@ export function PageHeader({
   actions,
   sketch,
   sketchWidth = 220,
+  sketchPhoneWidth,
   sketchClassName,
   sketchTimed,
   sketchOnPhone = true,
@@ -28,6 +29,8 @@ export function PageHeader({
   artAlt?: string;
   sketch?: SketchName;
   sketchWidth?: number;
+  /** Width on phones, when it should differ from the desktop width. */
+  sketchPhoneWidth?: number;
   sketchClassName?: string;
   /** Draws the sketch in over a few seconds when it appears, instead of following the scroll. */
   sketchTimed?: boolean;
@@ -50,7 +53,7 @@ export function PageHeader({
             <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={`abs right-[5%] top-[22%] ${sketchClassName ?? ""}`} />
           </div>
           {sketchOnPhone ? <div className="wrap flex justify-end pb-8 sm:hidden" aria-hidden="true">
-            <Sketch name={sketch} width={sketchWidth} timed={sketchTimed} className={sketchClassName?.includes("sk-fly") ? "sk-fly" : ""} />
+            <Sketch name={sketch} width={sketchPhoneWidth ?? sketchWidth} timed={sketchTimed} className={sketchClassName?.includes("sk-fly") ? "sk-fly" : ""} />
           </div> : null}
         </>
       ) : null}

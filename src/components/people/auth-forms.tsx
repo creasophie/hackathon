@@ -31,7 +31,7 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
       <input type="hidden" name="next" value={next ?? ""} />
       <input type="hidden" name="invite" value={invite?.token ?? ""} />
       <input type="hidden" name="isPublic" value="on" />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-16">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,44rem)_minmax(0,36rem)] lg:items-start lg:justify-between lg:gap-12">
       <div className="order-first lg:order-last"><PrivacyNotice headline /></div>
       <fieldset className="grid gap-5">
         <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">1. Who are you?</legend>

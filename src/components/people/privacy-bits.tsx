@@ -1,16 +1,32 @@
 import Link from "next/link";
 import { Field } from "@/components/ui/form";
-import { PRIVACY_SHORT, privacyFacts } from "@/content/privacy";
+import { PRIVACY_SECTIONS, PRIVACY_SHORT, privacyFacts } from "@/content/privacy";
 
 /** What we do with your information, shown before anything is typed. */
 export function PrivacyNotice({ headline = false }: { headline?: boolean }) {
+  if (headline) {
+    const sections = [
+      ...PRIVACY_SECTIONS,
+      ...(privacyFacts.retention.startsWith("[") ? [] : [{ title: "How long we keep it", body: privacyFacts.retention }]),
+      { title: "Who is responsible", body: `${privacyFacts.organisation}. Contact: ${privacyFacts.contact}.` },
+    ];
+    return (
+      <div className="border-2 border-ivory px-6 py-5">
+        <h2 className="display mb-5 text-[clamp(1rem,1.45vw,1.45rem)] lg:whitespace-nowrap">What we do with your information</h2>
+        <div className="grid gap-4">
+          {sections.map((x) => (
+            <section key={x.title}>
+              <h3 className="mono-label mb-1">{x.title}</h3>
+              <p className="leading-snug">{x.body}</p>
+            </section>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="border-2 border-ivory px-5 py-4">
-      {headline ? (
-        <h2 className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">What we do with your information</h2>
-      ) : (
-        <p className="mono-label mb-3">What we do with your information</p>
-      )}
+      <p className="mono-label mb-3">What we do with your information</p>
       <ul className="grid list-disc gap-2 pl-5">
         {PRIVACY_SHORT.map((l) => (
           <li key={l}>{l}</li>

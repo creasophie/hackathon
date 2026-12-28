@@ -84,7 +84,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             <Way href="/join?mode=request" n="02" label="By request" title="Ask to join" text="Not invited yet? Tell us who you are. A steward reads every request and comes back to you by email." active={way === "request"} />
           </div>
         ) : null}
-        <div className={registering ? "max-w-6xl" : "max-w-3xl"}>
+        <div className={registering ? "" : "max-w-3xl"}>
           {registering ? (
             <>
               {bootstrap && !invite ? <p className="mb-6 text-ivory-dim">Nobody has joined yet: this first account becomes the administrator and can invite others.</p> : null}

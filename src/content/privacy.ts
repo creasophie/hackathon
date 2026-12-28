@@ -4,9 +4,9 @@
  * Until then the placeholders stay visible on purpose, so nobody publishes the page by accident.
  */
 export const privacyFacts = {
-  organisation: process.env.PRIVACY_ORGANISATION || "[ORGANISATION]",
-  contact: process.env.PRIVACY_CONTACT || "[CONTACT]",
-  retention: process.env.PRIVACY_RETENTION || "[RETENTION PERIOD]",
+  organisation: process.env.PRIVACY_ORGANISATION || "World Peace Goes Public core team",
+  contact: process.env.PRIVACY_CONTACT || "info@worldpeacegoespublic.com",
+  retention: process.env.PRIVACY_RETENTION || "Two years after your last contact with us.",
 };
 
 export const PRIVACY_SHORT = [

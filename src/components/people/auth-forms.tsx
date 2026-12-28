@@ -33,6 +33,7 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
       <input type="hidden" name="isPublic" value="on" />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,44rem)_minmax(0,36rem)] lg:items-start lg:justify-between lg:gap-12">
       <div className="order-first lg:order-last"><PrivacyNotice headline /></div>
+      <div className="grid gap-10">
       <fieldset className="grid gap-5">
         <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">1. Who are you?</legend>
         <Field label="Name" htmlFor="name" error={e.name}>
@@ -60,8 +61,6 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
           <Textarea id="bio" name="bio" rows={3} maxLength={1200} defaultValue={r?.about ?? ""} placeholder="Your work, your background, what drives you" />
         </Field>
       </fieldset>
-      </div>
-      <div className="grid max-w-3xl gap-10">
       <fieldset className="grid gap-5">
         <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">2. What expertise do you bring?</legend>
         <ProfileFields mapToggle={false} errors={e} d={{ participationRoles: invite?.roles ?? [], disciplines: r?.disciplines }} />
@@ -79,6 +78,7 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
         <p className="text-sm text-ivory-mute">
           Already in? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="text-signal underline">Sign in</Link>
         </p>
+      </div>
       </div>
       </div>
     </form>

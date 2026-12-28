@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, Section } from "@/components/ui";
+import { LabAlign } from "@/components/lab-align";
 import { Sketch } from "@/components/sketch/sketch";
 
 export const metadata: Metadata = { title: "Lab" };
@@ -16,13 +17,14 @@ const STEPS = [
 export default function LabPage() {
   return (
     <>
+      <LabAlign />
       <PageHeader
         eyebrow="Lab · experiment"
         title={<>From<br />conversation<br />to direction</>}
         lede="Groups record their conversations and use AI as a creative facilitator: it summarises and suggests possibilities, and the group stays in control of what to develop."
         sketch="atom"
         sketchWidth={290}
-        sketchClassName="sk-fly !top-[calc(50%-120px)] !right-[1%]"
+        sketchClassName="sk-fly !top-[calc(50%-75px)] !right-[5%]"
         sketchOnPhone={false}
       >
         <div className="mt-8 sm:hidden" aria-hidden="true">

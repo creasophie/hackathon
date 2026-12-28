@@ -5,6 +5,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { joinRequests, users } from "@/db/schema";
 import { PageHeader } from "@/components/ui";
+import { AlignDove } from "@/components/people/align-dove";
 import { InvitedStart, JoinForm, RequestForm } from "@/components/people/auth-forms";
 import { getCurrentUser } from "@/lib/session";
 import { findOpenInvitation } from "@/lib/invitations";
@@ -77,6 +78,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         sketchPhoneWidth={230}
         sketchClassName="sk-fly right-[1.15%]! top-[42.9%]!"
       />
+      {registering ? <AlignDove /> : null}
       <div className="wrap py-12">
         {!registering ? (
           <div className="mb-12 grid gap-4 sm:grid-cols-2">

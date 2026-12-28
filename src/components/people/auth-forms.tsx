@@ -62,7 +62,7 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
         </Field>
       </fieldset>
       <fieldset className="grid gap-5">
-        <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">2. What expertise do you bring?</legend>
+        <legend className="display mb-8 text-[clamp(1.2rem,1.9vw,1.9rem)]">2. What expertise do you bring?</legend>
         <ProfileFields mapToggle={false} errors={e} d={{ participationRoles: invite?.roles ?? [], disciplines: r?.disciplines }} />
       </fieldset>
       <fieldset className="grid gap-5">

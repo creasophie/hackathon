@@ -21,8 +21,9 @@ export default async function InvitePage() {
     <>
       <PageHeader
         sketch="duo"
-        sketchWidth={260}
-        sketchClassName="sk-fly right-[2%]! top-[32%]!"
+        sketchWidth={220}
+        sketchPhoneWidth={260}
+        sketchClassName="sk-fly right-[9%]! top-[34%]!"
         eyebrow={steward ? "Invitations · core group" : "Invitations"}
         title="Invite people"
         lede={

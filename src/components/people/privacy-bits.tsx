@@ -3,7 +3,7 @@ import { Field } from "@/components/ui/form";
 import { PRIVACY_SECTIONS, PRIVACY_SHORT, privacyFacts } from "@/content/privacy";
 
 /** What we do with your information, shown before anything is typed. */
-const SHORT_TEXT = "Your expertise is shared, your name is your choice, your ideas serve the hackathon, nothing is sold, and everything we make is open source.";
+const SHORT_TEXT = "Your expertise is shared, your name only if you choose, your ideas serve the hackathon, nothing is sold, and everything we make is open source.";
 
 /** The long version, every section. On phones it sits at the bottom of the join form. */
 export function PrivacyFull({ id, backToForm = false }: { id?: string; backToForm?: boolean }) {
@@ -35,8 +35,8 @@ export function PrivacyFull({ id, backToForm = false }: { id?: string; backToFor
 /** The dark blue short version. With a "Read more" link on phones that jumps to the full text. */
 export function PrivacyShort({ readMoreHref }: { readMoreHref?: string }) {
   return (
-    <div className="border-2 border-[#0e1230] bg-[#0e1230] px-6 py-5 text-[#fff8e7]">
-      {readMoreHref ? <p className="mono-label mb-2 opacity-80">Privacy</p> : null}
+    <div className={`border-2 px-6 py-5 ${readMoreHref ? "border-ivory" : "border-[#0e1230] bg-[#0e1230] text-[#fff8e7]"}`}>
+      {readMoreHref ? <p className="mono-label mb-2">Privacy</p> : null}
       <h2 className="display mb-3 text-[clamp(1rem,1.45vw,1.45rem)]">The short version</h2>
       <p className="leading-snug">{SHORT_TEXT}</p>
       {readMoreHref ? (

@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <PageHeader
         eyebrow="Privacy"
         title="Privacy"
-        lede="The short version: your expertise is shared, your name is your choice, your ideas serve the hackathon, and nothing is sold."
+        lede="The short version: your expertise is shared, your name only if you choose, your ideas serve the hackathon, and nothing is sold."
       />
       <div className="wrap max-w-4xl py-12">
         {[

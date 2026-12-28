@@ -23,7 +23,7 @@ export function PrivacyNotice({ headline = false }: { headline?: boolean }) {
             ))}
           </div>
         </div>
-        <div className="border-2 border-ivory px-6 py-5">
+        <div className="border-2 border-[#0e1230] bg-[#0e1230] px-6 py-5 text-[#fff8e7]">
           <h2 className="display mb-3 text-[clamp(1rem,1.45vw,1.45rem)]">The short version</h2>
           <p className="leading-snug">Your expertise is shared, your name is your choice, your ideas serve the hackathon, and nothing is sold.</p>
         </div>

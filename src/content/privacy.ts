@@ -21,5 +21,6 @@ export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
   { title: "What is shown on the platform", body: "Your fields of expertise, so people can find the right skills. Your name only if you choose to be shown. Your email address is never shown." },
   { title: "What happens to your ideas", body: "Ideas are edited and combined into the work of the hackathon. They are not linked to your name, unless you ask us to credit you." },
   { title: "What we never do", body: "We never sell your information, rent it out or pass it on to advertisers or other third parties." },
+  { title: "What we make together", body: "All products developed at the hackathon fall under an open source licence." },
   { title: "Your choices", body: "Choose to appear with your name or with your expertise only. You can change your mind, ask to see what we hold, or ask us to delete it, at any time." },
 ];

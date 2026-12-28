@@ -6,7 +6,7 @@ import { useActionState, useState } from "react";
 import { ChipGroup, Field, FormMessage, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { DISCIPLINES, DISCIPLINE_COLOR, PARTICIPATION_ROLES, ROLE_INFO } from "@/lib/taxonomy";
 import { buttonClass } from "@/components/ui/button";
-import { PrivacyChoices, PrivacyNotice } from "./privacy-bits";
+import { PrivacyChoices, PrivacyFull, PrivacyNotice, PrivacyShort } from "./privacy-bits";
 import { initialActionState } from "@/lib/action";
 import { createInvitationAction, forgotPasswordAction, loginAction, registerAction, requestJoinAction, resendVerificationAction, resetPasswordAction, updateProfileAction } from "@/app/(people)/actions";
 import { ProfileFields, type ProfileDefaults } from "./profile-fields";
@@ -27,12 +27,13 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
   const e = state.fieldErrors ?? {};
   const r = invite?.request;
   return (
-    <form action={action} className="grid gap-10">
+    <form id="join-form" action={action} className="grid scroll-mt-24 gap-10">
       <input type="hidden" name="next" value={next ?? ""} />
       <input type="hidden" name="invite" value={invite?.token ?? ""} />
       <input type="hidden" name="isPublic" value="on" />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,44rem)_minmax(0,36rem)] lg:items-start lg:justify-between lg:gap-12">
-      <div className="order-first lg:order-last"><PrivacyNotice headline /></div>
+      <div className="order-first lg:hidden"><PrivacyShort readMoreHref="#privacy-full" /></div>
+      <div className="hidden gap-4 lg:order-last lg:grid"><PrivacyFull /><PrivacyShort /></div>
       <div className="grid gap-10">
       <fieldset className="grid gap-5">
         <legend className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">1. Who are you?</legend>
@@ -81,6 +82,7 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
       </div>
       </div>
       </div>
+      <div className="lg:hidden"><PrivacyFull id="privacy-full" backToForm /></div>
     </form>
   );
 }

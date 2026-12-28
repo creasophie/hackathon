@@ -75,7 +75,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         sketch="t_dove"
         sketchWidth={280}
         sketchPhoneWidth={230}
-        sketchClassName="sk-fly right-[2.5%]! top-[54%]!"
+        sketchClassName="sk-fly right-[1.15%]! top-[42.9%]!"
       />
       <div className="wrap py-12">
         {!registering ? (

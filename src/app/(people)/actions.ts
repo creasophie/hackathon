@@ -51,7 +51,7 @@ export async function registerAction(_prev: ActionState, fd: FormData): Promise<
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2) fieldErrors.name = "Tell us your name.";
   const attending = str(fd.get("attending"));
-  if (attending !== "yes" && attending !== "no") fieldErrors.attending = "Please choose yes or no.";
+  if (!["yes", "no", "maybe"].includes(attending)) fieldErrors.attending = "Please choose one.";
   if (!EMAIL_RE.test(email)) fieldErrors.email = "Enter a valid email address.";
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
   const profile = parseProfile(fd);

@@ -39,7 +39,7 @@ export function JoinForm({ next, invite }: { next?: string; invite?: InviteDefau
         </Field>
         <Field label="Are you taking part in the hackathon on Friday 22 January?" error={e.attending}>
           <div className="flex flex-wrap gap-3" role="radiogroup">
-            {[["yes", "Yes, I'm coming"], ["no", "No, not this time"]].map(([v, l]) => (
+            {[["yes", "Yes, I'm coming"], ["no", "No, not this time"], ["maybe", "Maybe"]].map(([v, l]) => (
               <label key={v} className="flex cursor-pointer items-center gap-3 rounded-full border border-[var(--line,#0e123033)] px-5 py-3 text-sm has-[:checked]:border-[var(--signal)] has-[:checked]:text-[var(--signal)]">
                 <input type="radio" name="attending" value={v} required className="size-4 accent-[var(--signal)]" />
                 {l}

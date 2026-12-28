@@ -3,10 +3,14 @@ import { Field } from "@/components/ui/form";
 import { PRIVACY_SHORT, privacyFacts } from "@/content/privacy";
 
 /** What we do with your information, shown before anything is typed. */
-export function PrivacyNotice() {
+export function PrivacyNotice({ headline = false }: { headline?: boolean }) {
   return (
     <div className="border-2 border-ivory px-5 py-4">
-      <p className="mono-label mb-3">What we do with your information</p>
+      {headline ? (
+        <h2 className="display mb-4 text-[clamp(1.2rem,1.9vw,1.9rem)]">What we do with your information</h2>
+      ) : (
+        <p className="mono-label mb-3">What we do with your information</p>
+      )}
       <ul className="grid list-disc gap-2 pl-5">
         {PRIVACY_SHORT.map((l) => (
           <li key={l}>{l}</li>
